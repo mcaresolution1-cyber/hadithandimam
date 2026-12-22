@@ -31,6 +31,7 @@ import { healthRoutes, type HealthCheck } from './routes/health.js';
 import { libraryRoutes } from './routes/library.js';
 import { quranRoutes } from './routes/quran.js';
 import { searchRoutes } from './routes/search.js';
+import { dictionaryRoutes } from './routes/dictionary.js';
 import { pushRoutes } from './routes/push.js';
 import { contribRoutes } from './routes/contrib.js';
 import { adminRoutes } from './routes/admin.js';
@@ -217,6 +218,10 @@ export async function buildApp({
         { name: 'library', description: 'Books, chapters, hadith, narrators and pages' },
         { name: 'quran', description: 'Quran text, translations and word-by-word' },
         { name: 'search', description: 'Keyword search with Arabic and Urdu normalisation' },
+        {
+          name: 'dictionary',
+          description: 'Arabic word lookup: lemmas and roots (CAMeL Tools) and classical lexicons',
+        },
         { name: 'duas', description: 'Duas and ziyarat' },
         { name: 'offline', description: 'Versioned downloadable packs' },
         { name: 'auth', description: 'Accounts, sessions and tokens' },
@@ -334,9 +339,16 @@ export async function buildApp({
         }
         await v1.register(libraryRoutes, { db, cfg });
         await v1.register(quranRoutes, { db, cfg });
+        const searchEngine = meili === undefined ? meiliFromEnv(env) : meili;
         await v1.register(searchRoutes, {
           db,
-          meili: meili === undefined ? meiliFromEnv(env) : meili,
+          meili: searchEngine,
+          indexPrefix: env.MEILI_INDEX_PREFIX,
+          env: cfg.env,
+        });
+        await v1.register(dictionaryRoutes, {
+          db,
+          meili: searchEngine,
           indexPrefix: env.MEILI_INDEX_PREFIX,
           env: cfg.env,
         });

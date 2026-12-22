@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import {
+  BookA,
   BookOpen,
   Bookmark,
   Home,
@@ -30,6 +31,7 @@ export function Nav({ locale }: { locale: Locale }) {
   const library = item('/library', t('nav.library'), <BookOpen {...icon} />);
   const quran = item('/quran', t('nav.quran'), <BookText {...icon} />);
   const search = item('/search', t('nav.search'), <Search {...icon} />);
+  const dictionary = item('/dictionary', t('nav.dictionary'), <BookA {...icon} />);
   const ask = item('/ask', t('nav.ask'), <MessageCircleQuestion {...icon} />);
   const saved = item('/me/bookmarks', t('nav.saved'), <Bookmark {...icon} />);
   const profile = item('/me', t('nav.profile'), <User {...icon} />);
@@ -39,7 +41,7 @@ export function Nav({ locale }: { locale: Locale }) {
       <Sidebar
         label={t('nav.main')}
         brandHref={base}
-        items={[home, library, quran, search, ask, saved, profile]}
+        items={[home, library, quran, search, dictionary, ask, saved, profile]}
       />
       <BottomNav label={t('nav.main')} items={[home, library, search, ask, profile]} />
     </>

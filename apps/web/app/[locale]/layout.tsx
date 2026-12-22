@@ -15,6 +15,7 @@ import { LOCALES, appName } from '@hl/shared';
 import { ToastProvider } from '@hl/ui/client';
 import { Nav } from '@/components/Nav';
 import { PrefsProvider } from '@/components/Prefs';
+import { DictionaryTap } from '@/components/dictionary/DictionaryTap';
 import { SessionProvider } from '@/components/Session';
 import { SettingsSync } from '@/components/SettingsSync';
 import { PwaChrome } from '@/components/pwa/PwaChrome';
@@ -84,9 +85,10 @@ export default async function LocaleLayout({
               <PwaChrome locale={locale} />
               <div className="hl-shell">
                 <Nav locale={locale} />
-                <main id="main" className="hl-main">
+                <main id="main" className="hl-main" data-dict>
                   {children}
                 </main>
+                <DictionaryTap locale={locale} />
               </div>
             </SessionProvider>
           </ToastProvider>

@@ -22,3 +22,6 @@ playwright-report/
 **/public/swe-worker-*.js
 # Local file storage when S3 is not configured
 data/storage/
+
+# CAMeL Tools virtualenv (data/python/setup.sh)
+data/.venv/

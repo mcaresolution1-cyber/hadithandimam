@@ -3,3 +3,4 @@ export * from './normalize.js';
 export * from './citation.js';
 export * from './licence.js';
 export * from './i18n/index.js';
+export * from './dictionary.js';

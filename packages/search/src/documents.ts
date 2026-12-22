@@ -248,6 +248,26 @@ export async function* documents(
           death_year_ah: r.death_year_ah,
         }));
         break;
+      case 'dictionary':
+        if (opts.book) return;
+        // One document per CAMeL lemma; Lane articles are reached through the root.
+        rows = await exec(
+          db,
+          sql`select id, lemma, lemma_norm, root, pos, gloss_en, gloss_ur, freq from dictionary_entries
+              where lexicon = 'camel' and id > ${after} and pos not in ('noun_prop', 'punc', 'digit')
+              order by id limit ${size}`,
+        );
+        docs = rows.map((r) => ({
+          id: `d${r.id}`,
+          ar: r.lemma,
+          ar_norm: r.lemma_norm,
+          root: r.root ? String(r.root).replace(/#/g, '') : null,
+          pos: r.pos,
+          en: r.gloss_en,
+          ur: r.gloss_ur,
+          freq: n(r.freq),
+        }));
+        break;
     }
     if (docs.length) yield docs;
     if (rows.length < size) {

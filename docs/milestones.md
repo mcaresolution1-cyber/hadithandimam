@@ -13,8 +13,8 @@
 | 8   | PWA                                                                       | done        |
 | 9   | Admin + translation                                                       | done        |
 | 10  | PDF + OCR                                                                 | done        |
-| 11  | Dictionary                                                                | next        |
-| 12  | Audio                                                                     | not started |
+| 11  | Dictionary                                                                | done        |
+| 12  | Audio                                                                     | next        |
 | 13  | Ask AI                                                                    | not started |
 | 14  | Hardening                                                                 | not started |
 
@@ -360,3 +360,62 @@ Not done or stubbed:
 - Large PDFs are processed in one job (a page pool of 2). There is no resume from the middle of a
   failed run; "run again" starts over, and the pages already corrected are kept.
 - The PDF reader is not available offline (milestone 8 offline packs cover text books only).
+
+## Milestone 11: Arabic dictionary
+
+Built:
+
+- Lane's Lexicon importer (`pnpm run import lane`): the Perseus TEI edition with the Lane's
+  Lexicon project's corrections (`laneslexicon/xml`), 44,820 entries under 4,999 roots in article
+  order, Lane's Buckwalter variant converted to Arabic, Arabic runs marked inside the English
+  definitions. About 25 s, idempotent.
+- Lemma index (`pnpm run import word-index`): every distinct word form in the hadith and the
+  Quran is analysed once by CAMeL Tools (`calima-msa-r13` with its MLE disambiguator) through a
+  small Python helper (`data/python/`, set up by `setup.sh`). Lemmas become `camel` dictionary
+  entries (root, part of speech, English gloss, Urdu gloss from the glossary where it has one);
+  `word_forms` keeps each form's analysis and alternatives; `word_index` has one row per hadith
+  token. Incremental: forms already analysed are skipped. On the dev library: 220,408 forms,
+  83,818 lemmas, 2,184,672 index rows in about 6 minutes; 98.5% of tokens analysed; 90% of
+  analysed tokens have a Lane article for their root (weak letters and hamza folded into
+  `root_key`).
+- API: `GET /v1/dictionary/lookup` (exact form, dictionary form, unvowelled, then stacked clitics
+  stripped; analyses with alternatives, the Lane article that treats the word in full and the
+  rest of the root as excerpts, related lemmas, uses in the hadith, sources and licences),
+  `/dictionary/search` (Meilisearch `dictionary` index with frequency ranking, Postgres
+  fallback), `/dictionary/occurrences` (paged, word marked) and `/dictionary/entries/{id}`.
+  Entries from a source that is not cleared are never returned.
+- Search: a `dictionary` scope on `/v1/search` and the search page.
+- Web: tap any word in Arabic text (hadith, chain, Quran, duas, book pages, PDF text) to open a
+  sheet with the word, dictionary form, root, part of speech, meaning, other readings, the Lane
+  article, related words, sample uses and attribution; the tapped word is highlighted. Text
+  selection (annotations, copy), links, buttons and Urdu text are left alone. `/dictionary`
+  searches by Arabic, root or English meaning; `/dictionary/{word}` is the full entry with every
+  Lane article for the root (expand on request) and all uses, twenty at a time. Sidebar link.
+- Database: migration 0008 (lexicon/entry key, root key, trigram index on lemmas, `word_forms`).
+- Licence register: `camel-calima-msa` (GPL v2) and `lane-lexicon` (public-domain text, Perseus
+  edition CC BY-SA), with notes in `docs/data-licences.md`.
+- CI installs CAMeL Tools (cached) so the real-analyser test runs there too.
+
+Verified: 6 data tests (Lane conversion and parsing on a real excerpt of two roots, idempotent
+import with source on every row, CAMeL helpers, the word index built and rebuilt incrementally
+with a labelled stub analyser, and real CAMeL Tools on vowelled and cliticised words); 8 API
+tests (lookup, clitic stripping, weak roots, unknown words, a lexicon hidden when its source is
+not cleared, search, occurrences paging, full entries); one Playwright spec on desktop and phone
+(tap a word in a hadith, Escape, selection ignored, full entry with paging, search by meaning,
+Urdu not looked up). Full suite: 30 passed. CI: 224 unit and integration tests.
+
+Not done or stubbed:
+
+- Analyses are out of context (one reading per written form), so homographs can be wrong; the
+  sheet says the analysis is automatic and lists the other readings. CAMeL's model is for Modern
+  Standard Arabic, and 1.5% of hadith tokens get no analysis.
+- Lisan al-Arab is not imported: no digital edition with a clear licence was found.
+- The Quranic Arabic Corpus is still `pending` (terms to confirm), so Quran words use CAMeL too.
+- Urdu glosses exist only where the project glossary has the word; there is no Urdu dictionary
+  source yet.
+- There is no keyboard path to look up a word inside the reader (tapping needs a pointer);
+  keyboard users use `/dictionary` and search.
+- The dictionary data is not in the offline packs.
+- **Licence decision for the owner:** CAMeL's morphology data is GPL v2. Showing lemmas and
+  glosses per word is fine; publishing the tables in bulk would have to be under GPL v2. Lane's
+  digital edition is CC BY-SA (credit shown with every entry).

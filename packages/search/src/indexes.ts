@@ -1,7 +1,15 @@
 import type { Settings } from 'meilisearch';
 
-/** Search scopes, one Meilisearch index each. The dictionary index is added with milestone 11. */
-export const SCOPES = ['hadith', 'books', 'quran', 'pages', 'duas', 'narrators'] as const;
+/** Search scopes, one Meilisearch index each. */
+export const SCOPES = [
+  'hadith',
+  'books',
+  'quran',
+  'pages',
+  'duas',
+  'narrators',
+  'dictionary',
+] as const;
 export type Scope = (typeof SCOPES)[number];
 
 /** Index names carry a prefix so several environments can share one Meilisearch. */
@@ -79,6 +87,15 @@ const SPECIFIC: Record<Scope, Settings> = {
       { attributePatterns: ['name_ar', 'name_norm', 'kunya', 'laqab'], locales: ['ara'] },
     ],
   },
+  dictionary: {
+    searchableAttributes: ['ar', 'ar_norm', 'root', 'en', 'ur'],
+    filterableAttributes: ['pos', 'root'],
+    sortableAttributes: ['freq'],
+    displayedAttributes: ['*'],
+    // Common words first among equally good matches.
+    rankingRules: ['words', 'typo', 'proximity', 'attribute', 'exactness', 'freq:desc'],
+    localizedAttributes: [{ attributePatterns: ['ar', 'ar_norm', 'root'], locales: ['ara'] }],
+  },
 };
 
 /**
@@ -99,6 +116,7 @@ const ARABIC_SCRIPT_FIELDS = [
   'kunya',
   'laqab',
   'surah_name',
+  'root',
 ];
 
 export const SETTINGS = Object.fromEntries(

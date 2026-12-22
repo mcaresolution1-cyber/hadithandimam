@@ -21,19 +21,30 @@ The source of truth is `packages/db/src/seed/sources.ts`, loaded into the `sourc
   the translator and is shown with that credit. Before any commercial use, confirm terms for each
   translator.
 - **Thaqalayn translations** likewise belong to their named translators (CC BY 4.0 on the site).
+- **Dictionary data (milestone 11), for the owner to confirm.** The CAMeL Tools code is MIT, but
+  the `calima-msa-r13` morphology data it uses is GPL v2 (derived from Aramorph). The app stores
+  lemmas, roots and short English glosses taken from it and shows them per word with attribution.
+  Showing them is not distribution of the database, but offering the `dictionary_entries` /
+  `word_forms` tables for bulk download (an offline pack, a public dump) would be, and would have
+  to be under GPL v2. Lane's Lexicon text is public domain (1863–93); the Perseus digital edition
+  is CC BY-SA, so the credit line is shown with every entry and derived bulk copies must be
+  CC BY-SA. If either condition is unacceptable, set the source to `pending` in the admin: its
+  entries disappear from every route at once.
 
-| Key                    | Source                        | Licence                                              | Permission | Commercial | Use                                                     |
-| ---------------------- | ----------------------------- | ---------------------------------------------------- | ---------- | ---------- | ------------------------------------------------------- |
-| thaqalayn              | Thaqalayn                     | CC BY 4.0 (site); translations belong to translators | cleared    | yes        | Main hadith source; credit Thaqalayn and the translator |
-| thaqalayn-api-net      | ThaqalaynAPI                  | Code GPL-3.0; data from Thaqalayn                    | pending    | no         | Backup and cross-check only                             |
-| fawaz-quran-api        | fawazahmed0/quran-api         | Unlicense                                            | cleared    | yes        | Quran translations incl. Urdu                           |
-| tanzil                 | Tanzil Quran Text             | CC BY 3.0, verbatim only                             | cleared    | yes        | Canonical Quran Arabic                                  |
-| quran-foundation       | Quran.com API v4              | Quran Foundation terms                               | pending    | no         | Audio, tafsir, word-by-word (needs credentials)         |
-| fawaz-hadith-api       | fawazahmed0/hadith-api        | Unlicense                                            | cleared    | yes        | Optional comparative section                            |
-| islamshia-shia-hadith  | IslamShia-project/shia-hadith | none stated                                          | pending    | no         | Ask permission                                          |
-| ciyoku-bookscollection | Ciyoku/BooksCollection        | MIT                                                  | cleared    | yes        | Text books with page citations                          |
-| shiavault-library      | shiavault-library             | none stated                                          | pending    | no         | Check per book, ask permission                          |
-| openiti                | OpenITI                       | CC BY-NC-SA 4.0                                      | cleared    | no         | Only while free and non-profit                          |
-| camel-tools            | CAMeL Tools                   | MIT                                                  | cleared    | yes        | Morphology and lemmas                                   |
-| quranic-arabic-corpus  | Quranic Arabic Corpus         | GNU GPL (to confirm)                                 | pending    | no         | Word morphology after confirming terms                  |
-| dev-fixture            | Development fixture           | placeholder                                          | cleared    | no         | `pnpm seed:dev` only; never in production               |
+| Key                    | Source                                 | Licence                                              | Permission | Commercial | Use                                                                  |
+| ---------------------- | -------------------------------------- | ---------------------------------------------------- | ---------- | ---------- | -------------------------------------------------------------------- |
+| thaqalayn              | Thaqalayn                              | CC BY 4.0 (site); translations belong to translators | cleared    | yes        | Main hadith source; credit Thaqalayn and the translator              |
+| thaqalayn-api-net      | ThaqalaynAPI                           | Code GPL-3.0; data from Thaqalayn                    | pending    | no         | Backup and cross-check only                                          |
+| fawaz-quran-api        | fawazahmed0/quran-api                  | Unlicense                                            | cleared    | yes        | Quran translations incl. Urdu                                        |
+| tanzil                 | Tanzil Quran Text                      | CC BY 3.0, verbatim only                             | cleared    | yes        | Canonical Quran Arabic                                               |
+| quran-foundation       | Quran.com API v4                       | Quran Foundation terms                               | pending    | no         | Audio, tafsir, word-by-word (needs credentials)                      |
+| fawaz-hadith-api       | fawazahmed0/hadith-api                 | Unlicense                                            | cleared    | yes        | Optional comparative section                                         |
+| islamshia-shia-hadith  | IslamShia-project/shia-hadith          | none stated                                          | pending    | no         | Ask permission                                                       |
+| ciyoku-bookscollection | Ciyoku/BooksCollection                 | MIT                                                  | cleared    | yes        | Text books with page citations                                       |
+| shiavault-library      | shiavault-library                      | none stated                                          | pending    | no         | Check per book, ask permission                                       |
+| openiti                | OpenITI                                | CC BY-NC-SA 4.0                                      | cleared    | no         | Only while free and non-profit                                       |
+| camel-tools            | CAMeL Tools                            | MIT                                                  | cleared    | yes        | Morphology and lemmas (code)                                         |
+| camel-calima-msa       | CAMeL morphology data (calima-msa-r13) | GNU GPL v2                                           | cleared    | yes        | Lemmas, roots, English glosses; bulk redistribution must stay GPL v2 |
+| lane-lexicon           | Lane's Lexicon (Perseus XML)           | Public-domain text; Perseus edition CC BY-SA         | cleared    | yes        | Root articles; credit Perseus; ShareAlike                            |
+| quranic-arabic-corpus  | Quranic Arabic Corpus                  | GNU GPL (to confirm)                                 | pending    | no         | Word morphology after confirming terms                               |
+| dev-fixture            | Development fixture                    | placeholder                                          | cleared    | no         | `pnpm seed:dev` only; never in production                            |

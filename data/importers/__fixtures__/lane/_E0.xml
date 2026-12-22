@@ -1,0 +1,435 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI.2>
+   <teiHeader type="text" status="new">
+      <fileDesc>
+         <titleStmt>
+            <title>An Arabic-English Lexicon</title>
+            <title>
+               <foreign lang="ar">ع</foreign>
+            </title>
+            <author>Edward William Lane</author>
+            <funder n="org:USDeptEd">The U.S. Department of Education</funder>
+            <funder n="org:MaxPlanck">The Max Planck Society</funder>
+         </titleStmt>
+         <publicationStmt>
+            <publisher>Trustees of Tufts University</publisher>
+            <pubPlace>Medford, MA</pubPlace>
+            <authority>Perseus Project</authority>
+            <availability status="free">
+               <p>This text may be freely distributed, subject to the following
+                                            restrictions:</p>
+               <list>
+                  <item>You credit Perseus, as follows, whenever you use the document:
+                                                <quote>Text provided by Perseus Digital Library, with funding from The U.S. Department of Education and The Max Planck Society.</quote>
+                  </item>
+                  <item>You leave this availability statement intact.</item>
+                  <item>You offer Perseus any modifications you make.</item>
+               </list>
+            </availability>
+         </publicationStmt>
+         <notesStmt>
+            <note anchored="yes" place="unspecified">Additional XML cleanup by Alpheios Technical Services, LLC.</note>
+         </notesStmt>
+         <sourceDesc>
+            <listBibl>
+               <biblStruct>
+                  <analytic/>
+                  <monogr>
+                     <title>An Arabic-English Lexicon</title>
+                     <imprint>
+                        <pubPlace>London</pubPlace>
+                        <publisher>Williams and Norgate</publisher>
+                        <date>1863</date>
+                     </imprint>
+                  </monogr>
+               </biblStruct>
+            </listBibl>
+         </sourceDesc>
+      </fileDesc>
+      <encodingDesc>
+         <refsDecl doctype="TEI.2">
+            <state unit="entry"/>
+         </refsDecl>
+         <refsDecl doctype="TEI.2">
+            <state n="chunk" unit="root"/>
+            <state unit="entry"/>
+         </refsDecl>
+      </encodingDesc>
+      <profileDesc>
+         <langUsage default="NO">
+            <language id="en">
+                                        English
+                                    </language>
+            <language id="ar">
+                                        Arabic
+                                    </language>
+            <language id="xlar">
+                                        Transliterated Arabic
+                                    </language>
+            <language id="greek">
+                                        Greek
+                                    </language>
+            <language id="la">
+                                        Latin
+                                    </language>
+         </langUsage>
+      </profileDesc>
+   </teiHeader>
+   <text>
+      <body>
+         <div1 part="N" n="E" org="uniform" sample="complete" type="alphabetical letter"
+               TEIform="div1"> 
+            <head lang="ar" TEIform="head">E</head>   
+            <div2 n="Elm" type="root" org="uniform" sample="complete" part="N" TEIform="div2">
+               <head TEIform="head">
+                  <foreign lang="ar" TEIform="foreign">Elm</foreign>
+               </head>    
+               <entryFree id="n30340" key="Ealimahu" type="main">     
+                  <form>       
+                     <itype>1</itype>        
+                     <orth orig="" extent="full" lang="ar">Ealimahu</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>, aor.      
+    <form n="infl">       
+                     <orth orig="Ba" lang="ar">Ealama</orth>
+                  </form>, inf. n. <foreign lang="ar" TEIform="foreign">EilomN</foreign>, <hi rend="ital" TEIform="hi">He knew it;</hi> or <hi rend="ital" TEIform="hi">he was,</hi> or <hi rend="ital" TEIform="hi">became, acquainted with it;</hi> syn. <foreign lang="ar" TEIform="foreign">Earafahu</foreign>: (S, K:) or <hi rend="ital" TEIform="hi">he knew it</hi> (<foreign lang="ar" TEIform="foreign">Earafahu</foreign>) <hi rend="ital" TEIform="hi">truly,</hi> or <hi rend="ital" TEIform="hi">certainly:</hi> (B, TA:) by what is said above, and by what is afterwards said in the K, <foreign lang="ar" TEIform="foreign">AlEilomu</foreign> and <foreign lang="ar" TEIform="foreign">AlmaEorifapu</foreign> and <foreign lang="ar" TEIform="foreign">Al$~uEuwru</foreign> are made to have one meaning; and this is nearly what is said by most of the lexicologists: but most of the critics discriminate every one of these from the others; and <foreign lang="ar" TEIform="foreign">AlEilomu</foreign>, accord. to them, denotes the highest quality, because it is that which they allow to be an attribute of God; whereas they did not say [that He is] <foreign lang="ar" TEIform="foreign">EaArifN</foreign>, in the most correct language, nor <foreign lang="ar" TEIform="foreign">$aAEirN</foreign>: (TA:) [respecting other differences between <foreign lang="ar" TEIform="foreign">AlEilom</foreign> and <foreign lang="ar" TEIform="foreign">AlmaEorifap</foreign>, the former of which is more general in signification than the latter, see the first paragraph of art. <foreign lang="ar" TEIform="foreign">Erf</foreign>: much might be added to what is there stated on that subject, and in explanation of <foreign lang="ar" TEIform="foreign">AlEilom</foreign>, from the TA, but not without controversy:] or <foreign lang="ar" TEIform="foreign">Ealima</foreign> signifies <foreign lang="ar" TEIform="foreign">tayaq~ana</foreign> [i. e. <hi rend="ital" TEIform="hi">he knew</hi> a thing, <hi rend="ital" TEIform="hi">intuitively,</hi> and <hi rend="ital" TEIform="hi">inferentially,</hi> as expl. in the Msb in art. <foreign lang="ar" TEIform="foreign">yqn</foreign>]; <foreign lang="ar" TEIform="foreign">AlEilomu</foreign> being syn. with <foreign lang="ar" TEIform="foreign">Alyaqiynu</foreign>; but it occurs with the meaning of <foreign lang="ar" TEIform="foreign">AlamaEorifapu</foreign>, like as <foreign lang="ar" TEIform="foreign">AlmaEorifapu</foreign> occurs with the meaning of <foreign lang="ar" TEIform="foreign">AlElomu</foreign>, each being made to import the meaning of the other because each is preceded by ignorance [when not attributed to God]: Zuheyr says, [in his Mo'allakah,] <quote TEIform="quote">
+                     <L>
+                        <foreign lang="ar" TEIform="foreign">waA^aEolamu Eiloma Alyawomi waA@loA^amosi qabolahu</foreign>
+                     </L> 
+                     <L>
+                        <foreign lang="ar" TEIform="foreign">wal`kin~iniY Eano Eilomi maA fiY gadK Eami</foreign>
+                     </L> 
+                  </quote> meaning <foreign lang="ar" TEIform="foreign">waA^aEorifu</foreign> [i. e. <hi rend="ital" TEIform="hi">And I know the knowledge of the present day, and of yesterday before it; but to the knowledge of what will be to-morrow I am blind</hi>]: and it is said in the Kur [viii. 62], <foreign lang="ar" TEIform="foreign">laA taEolamuwnahumo Aall~`hu yaEolamuhumo</foreign>, meaning <foreign lang="ar" TEIform="foreign">laA taEorifuwnahumo Aall~`hu</foreign> 
+                  <foreign lang="ar" TEIform="foreign">yaEorifuhumo</foreign> [i. e. <hi rend="ital" TEIform="hi">Ye know them not,</hi> but <hi rend="ital" TEIform="hi">God knoweth them</hi>]; <foreign lang="ar" TEIform="foreign">AlmaEorifap</foreign> being attributed to God because it is one of the two kinds of <foreign lang="ar" TEIform="foreign">Eilom</foreign>, [the intuitive and the inferential,] and the discrimination between them is conventional, on account of their different dependencies, though He is declared to be free from the imputation of antecedent ignorance and from acquisition [of knowledge], for He knows what has been and what will be and how that which will not be would be if it were, his <foreign lang="ar" TEIform="foreign">Eilom</foreign> being an eternal and essential attribute: when <foreign lang="ar" TEIform="foreign">Ealima</foreign> denotes <foreign lang="ar" TEIform="foreign">Alyaqiyn</foreign>, it [sometimes] has two objective complements; but as syn. with <foreign lang="ar" TEIform="foreign">Earafa</foreign>, it has a single objective complement: (Msb:) it has two objective complements in the saying, in the Kur [lx. 10], <foreign lang="ar" TEIform="foreign">faA_ino Ealimotumuwhun~a muw^ominaAtK</foreign> [<hi rend="ital" TEIform="hi">And</hi> 
+                  <pb n="2139" TEIform="pb"/> 
+                  <hi rend="ital" TEIform="hi">if ye know them to be believers</hi>]; and [in like manner] they allowed one's saying <foreign lang="ar" TEIform="foreign">EalimotuniY</foreign> [meaning <hi rend="ital" TEIform="hi">I knew myself to be</hi>], like as they said <foreign lang="ar" TEIform="foreign">raA^ayotuniY</foreign> and <foreign lang="ar" TEIform="foreign">HasibotuniY</foreign> &amp;c.: (TA:) and sometimes it imports the meaning of <foreign lang="ar" TEIform="foreign">$aEara</foreign>, and is therefore followed by <foreign lang="ar" TEIform="foreign">bi</foreign>: (Msb:) [thus] <foreign lang="ar" TEIform="foreign">Ealima bihi</foreign> signifies <foreign lang="ar" TEIform="foreign">$aEara</foreign> or <foreign lang="ar" TEIform="foreign">$aEura</foreign> (accord. to different copies of the K) [i. e. <hi rend="ital" TEIform="hi">He knew it;</hi> as meaning <hi rend="ital" TEIform="hi">he knew,</hi> or <hi rend="ital" TEIform="hi">had knowledge, of it; was cognizant of it;</hi> or <hi rend="ital" TEIform="hi">understood it:</hi> or <hi rend="ital" TEIform="hi">he knew the minute particulars of it:</hi> or <hi rend="ital" TEIform="hi">he perceived it by means of any of the senses:</hi> and sometimes this means <hi rend="ital" TEIform="hi">he became informed,</hi> or <hi rend="ital" TEIform="hi">apprised, of it:</hi> and sometimes, <hi rend="ital" TEIform="hi">he was,</hi> or <hi rend="ital" TEIform="hi">became, knowing in it</hi>]: or in this case, [as meaning <foreign lang="ar" TEIform="foreign">$aEarotu bihi</foreign>,] you say, <foreign lang="ar" TEIform="foreign">Ealimotuhu</foreign> and <foreign lang="ar" TEIform="foreign">Ealimotu bihi</foreign> [<hi rend="ital" TEIform="hi">I knew it;</hi> &amp;c.]: (Msb:) and one says, <foreign lang="ar" TEIform="foreign">maA Ealimotu</foreign> 
+                  <foreign lang="ar" TEIform="foreign">bixabari quduwmihi</foreign>, meaning <foreign lang="ar" TEIform="foreign">maA $aEarotu</foreign> [<hi rend="ital" TEIform="hi">I knew not,</hi> &amp;c., <hi rend="ital" TEIform="hi">the tidings of his coming,</hi> or <hi rend="ital" TEIform="hi">arrival</hi>]. (TA.) ↓ 
+      <orth type="arrow" lang="ar">AEtlmhu</orth>, also, signifies <foreign lang="ar" TEIform="foreign">Ealimahu</foreign> [<hi rend="ital" TEIform="hi">He knew it;</hi> &amp;c.]. (K.) And one says ↓ 
+      <orth type="arrow" lang="ar">taEal~amo</orth> in the place of <foreign lang="ar" TEIform="foreign">AiEolamo</foreign> [<hi rend="ital" TEIform="hi">Know thou;</hi> &amp;c.]: ISk says, <foreign lang="ar" TEIform="foreign">taEal~amotu A^an~a fulaAnFA</foreign> 
+                  <foreign lang="ar" TEIform="foreign">xaArijN</foreign> is a phrase used in the place of <foreign lang="ar" TEIform="foreign">Ealimotu</foreign> [as meaning <hi rend="ital" TEIform="hi">I knew,</hi> or, emphatically, <hi rend="ital" TEIform="hi">I know, that such a one was,</hi> or <hi rend="ital" TEIform="hi">is, going forth</hi>]; adding, [however,] when it is said to thee, <foreign lang="ar" TEIform="foreign">AiEolamo A^an~a zayodFA xaArijN</foreign> [<hi rend="ital" TEIform="hi">Know thou that Zeyd is going forth</hi>], thou sayest <foreign lang="ar" TEIform="foreign">qado Ealimotu</foreign> [lit. <hi rend="ital" TEIform="hi">I have known,</hi> meaning <hi rend="ital" TEIform="hi">I do know</hi>]; but when it is said, <foreign lang="ar" TEIform="foreign">taEal~amo A^an~a zayodFA xaArijN</foreign>, thou dost not say, <foreign lang="ar" TEIform="foreign">qado taEal~amotu</foreign>; (S:) accord. to IB, these two verbs are not used as syn. except in the imperative forms: (TA:) [or] <foreign lang="ar" TEIform="foreign">Ealima AlA^amora</foreign> and ↓ 
+      <orth type="arrow" lang="ar">taEal~amahu</orth> are syn. as signifying <foreign lang="ar" TEIform="foreign">A^atoqanahu</foreign> [app. meaning <hi rend="ital" TEIform="hi">he knew,</hi> or <hi rend="ital" TEIform="hi">learned, the case,</hi> or <hi rend="ital" TEIform="hi">affair, soundly, thoroughly,</hi> or <hi rend="ital" TEIform="hi">well:</hi> see art. <foreign lang="ar" TEIform="foreign">tqn</foreign>: but I think it not improbable, though I do not find it in any copy of the K, that the right reading may be <foreign lang="ar" TEIform="foreign">A^ayoqanahu</foreign>, which is syn. with <foreign lang="ar" TEIform="foreign">tayaq~anahu</foreign>; an explanation of <foreign lang="ar" TEIform="foreign">Ealima</foreign> in the Msb, as mentioned above, being <foreign lang="ar" TEIform="foreign">tayaq~ana</foreign>]. (K, TA.) And <foreign lang="ar" TEIform="foreign">AljamiyEu</foreign> ↓ 
+      <orth type="arrow" lang="ar">tEAlmhu</orth> means <foreign lang="ar" TEIform="foreign">Ealimuwhu</foreign> [i. e. <hi rend="ital" TEIform="hi">All knew him;</hi> &amp;c.]. (S, K.) ―         -b2-  <foreign lang="ar" TEIform="foreign">Ealimotu Eilomahu</foreign> [lit. <hi rend="ital" TEIform="hi">I knew his knowledge,</hi> or <hi rend="ital" TEIform="hi">what he knew,</hi> app. meaning <hi rend="ital" TEIform="hi">I tried, proved,</hi> or <hi rend="ital" TEIform="hi">tested, him, and so knew what he knew;</hi> and hence <hi rend="ital" TEIform="hi">I knew his case</hi> or <hi rend="ital" TEIform="hi">state</hi> or <hi rend="ital" TEIform="hi">condition,</hi> or <hi rend="ital" TEIform="hi">his qualities;</hi>] is a phrase mentioned by Fr in explanation of <foreign lang="ar" TEIform="foreign">rabaA^otu fiyhi</foreign>. (TA voce <foreign lang="ar" TEIform="foreign">rabaA^a</foreign>, q. v. See also the explanation of <foreign lang="ar" TEIform="foreign">laA^a xoburan~a xabaraka</foreign>, in the first paragraph of art. <foreign lang="ar" TEIform="foreign">xbr</foreign>: and see <foreign lang="ar" TEIform="foreign">gabanuwA xabarahaA</foreign>, in art. <foreign lang="ar" TEIform="foreign">gbn</foreign>.) ―         -b3-  <foreign lang="ar" TEIform="foreign">Ealimotu</foreign> is also used in the manner of a verb signifying swearing, or asseveration, so as to have a similar complement; as in the saying, <quote TEIform="quote">
+                     <L>
+                        <foreign lang="ar" TEIform="foreign">walaqado Ealimotu lataA^otiyan~a Ea$iy~apF</foreign>
+                     </L> 
+                  </quote> [<hi rend="ital" TEIform="hi">And I certainly knew that thou wouldst,</hi> or <hi rend="ital" TEIform="hi">that she would, assuredly come in the evening</hi>]. (TA in art. <foreign lang="ar" TEIform="foreign">$hd</foreign>.) And <foreign lang="ar" TEIform="foreign">yaEolamu A@ll~`hu</foreign> [<hi rend="ital" TEIform="hi">God knoweth</hi>] is a form of asseveration. (IAth, TA voce <foreign lang="ar" TEIform="foreign">qayorawaAnN</foreign>: see an ex. in art. <foreign lang="ar" TEIform="foreign">qyr</foreign>.)       -A2-  <foreign lang="ar" TEIform="foreign">Ealuma</foreign>, agreeably with what is said in the M, which is <foreign lang="ar" TEIform="foreign">Ealuma huwa nafosuhu</foreign>, accord. to the K <foreign lang="ar" TEIform="foreign">Ealima huwa fiY nafosihi</foreign>, but the verb in this case is correctly like <foreign lang="ar" TEIform="foreign">karuma</foreign>, (TA,) <hi rend="ital" TEIform="hi">He was,</hi> or <hi rend="ital" TEIform="hi">became, such as is termed</hi> 
+                  <foreign lang="ar" TEIform="foreign">EaAlim</foreign> 
+                  <hi rend="ital" TEIform="hi">and</hi> 
+                  <foreign lang="ar" TEIform="foreign">Ealiym</foreign>; (M, * K, * TA;) meaning <hi rend="ital" TEIform="hi">he possessed knowledge</hi> (<foreign lang="ar" TEIform="foreign">AlEilom</foreign>) <hi rend="ital" TEIform="hi">as a faculty firmly rooted in his mind:</hi> (IJ, * TA:) accord. to IB, <hi rend="ital" TEIform="hi">i. q.</hi> ↓ 
+      <orth type="arrow" lang="ar">tEl~m</orth> [q. v., as intrans.]: and <hi rend="ital" TEIform="hi">he was,</hi> or <hi rend="ital" TEIform="hi">became, equal to the</hi> 
+                  <foreign lang="ar" TEIform="foreign">EulamaA='</foreign> [pl. of <foreign lang="ar" TEIform="foreign">EaAlimN</foreign> and of <foreign lang="ar" TEIform="foreign">EaliymN</foreign>]. (TA.)       -A3-  <foreign lang="ar" TEIform="foreign">EaAlamahu faEalamahu</foreign>, aor.      
+    <form n="infl">       
+                     <orth orig="Bu" lang="ar">Ealuma</orth>
+                  </form>: see 3.       -A4-  <foreign lang="ar" TEIform="foreign">Ealamahu</foreign>, aor.      
+    <form n="infl">       
+                     <orth orig="Bu" lang="ar">Ealuma</orth>
+                  </form> and      
+    <form n="infl">       
+                     <orth orig="Bi" lang="ar">Ealima</orth>
+                  </form>, (K,) inf. n. <foreign lang="ar" TEIform="foreign">EalomN</foreign>, (TA.) signifies <hi rend="ital" TEIform="hi">He marked it;</hi> syn. <foreign lang="ar" TEIform="foreign">wasamahu</foreign>. (K.) And one says, <foreign lang="ar" TEIform="foreign">Ealamotu Eim~atiY</foreign>, meaning <hi rend="ital" TEIform="hi">I wound my turban upon my head with a mark whereby its mode should be known.</hi> (TA.) [See also 4.]       -A5-  <foreign lang="ar" TEIform="foreign">Ealama $afatahu</foreign>, aor.      
+    <form n="infl">       
+                     <orth orig="Bi" lang="ar">Ealima</orth>
+                  </form>, (S, K,) inf. n. <foreign lang="ar" TEIform="foreign">EalomN</foreign>, (S,) <hi rend="ital" TEIform="hi">He slit his</hi> [upper] <hi rend="ital" TEIform="hi">lip.</hi> (S, K.)       -A6-  <foreign lang="ar" TEIform="foreign">Ealima</foreign>, aor.      
+    <form n="infl">       
+                     <orth orig="Ba" lang="ar">Ealama</orth>
+                  </form>, (S, Msb, K,) inf. n. <foreign lang="ar" TEIform="foreign">EalamN</foreign>, (S, Msb,) <hi rend="ital" TEIform="hi">He</hi> (a man, S) <hi rend="ital" TEIform="hi">had a fissure in his upper lip:</hi> (S, Msb, K:) or <hi rend="ital" TEIform="hi">in one of its two sides.</hi> (K.)    </entryFree> 
+               <entryFree id="n30341" key="El~mhu" type="main">     
+                  <form>       
+                     <itype>2</itype>        
+                     <orth orig="" extent="full" lang="ar">El~mhu</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> [<hi rend="ital" TEIform="hi">He,</hi> or <hi rend="ital" TEIform="hi">it, made him to be such as is termed</hi> 
+                  <foreign lang="ar" TEIform="foreign">EaAlim</foreign> 
+                  <hi rend="ital" TEIform="hi">and</hi> 
+                  <foreign lang="ar" TEIform="foreign">Ealiym</foreign>; i. e., <hi rend="ital" TEIform="hi">made him to possess knowledge</hi> (<foreign lang="ar" TEIform="foreign">AlEilom</foreign>) <hi rend="ital" TEIform="hi">as a faculty firmly rooted in his mind:</hi> and hence, <hi rend="ital" TEIform="hi">he taught him.</hi> And it generally has a second objective complement]. You say, <foreign lang="ar" TEIform="foreign">Eal~amotuhu Al$~aYo'a</foreign> [<hi rend="ital" TEIform="hi">I made him to know,</hi> or <hi rend="ital" TEIform="hi">taught him, the thing</hi>], in which case the teshdeed is [said to be] not for the purpose of denoting muchness [of the action; but see what follows]; (S;) and <foreign lang="ar" TEIform="foreign">Eal~amotuhu AlfaAtiHapa</foreign> [<hi rend="ital" TEIform="hi">I taught him the Opening Chapter of the Kur-án</hi>], and <foreign lang="ar" TEIform="foreign">AlS~anoEapa</foreign> [<hi rend="ital" TEIform="hi">the art,</hi> or <hi rend="ital" TEIform="hi">craft</hi>], &amp;c.; inf. n. <foreign lang="ar" TEIform="foreign">taEoliymN</foreign>; (Msb;) and <foreign lang="ar" TEIform="foreign">El~mhu</foreign> 
+                  <foreign lang="ar" TEIform="foreign">AlEiloma</foreign>, inf. n. <foreign lang="ar" TEIform="foreign">taEoliymN</foreign> and <foreign lang="ar" TEIform="foreign">Eil~aAmN</foreign>, the latter like <foreign lang="ar" TEIform="foreign">ki*~aAbN</foreign>; and <foreign lang="ar" TEIform="foreign">A_iy~aAhu</foreign> ↓ 
+      <orth type="arrow" lang="ar">AElmhu</orth>; (K;) both, accord. to the K, signifying the same [i. e. <hi rend="ital" TEIform="hi">he taught him knowledge,</hi> or <hi rend="ital" TEIform="hi">science</hi>]; but Sb makes a distinction between them, saying that <foreign lang="ar" TEIform="foreign">Eal~amotu</foreign> is like <foreign lang="ar" TEIform="foreign">A^a*~anotu</foreign>, and that ↓ 
+      <orth type="arrow" lang="ar">A^aEolamotu</orth> is like <foreign lang="ar" TEIform="foreign">A=*anotu</foreign>; and Er-Rághib says that ↓ 
+      <orth type="arrow" lang="ar">AlA_iEolaAmu</orth> is particularly applied to quick information; and <foreign lang="ar" TEIform="foreign">Alt~aEoliymu</foreign> is particularly applied to that which is repeated and much, so that an impression is produced thereby upon the mind of the <foreign lang="ar" TEIform="foreign">mutaEal~im</foreign>: and some say that the latter is <hi rend="ital" TEIform="hi">the exciting the attention of the mind to the conception of meanings;</hi> and sometimes it is used in the sense of <foreign lang="ar" TEIform="foreign">AlA_iEolaAm</foreign> when there is in it muchness: (TA:) you say, <foreign lang="ar" TEIform="foreign">Alxabara</foreign> ↓ 
+      <orth type="arrow" lang="ar">A^aEolamotuhu</orth> and <foreign lang="ar" TEIform="foreign">biAlxobari</foreign> [meaning <hi rend="ital" TEIform="hi">I made known,</hi> or <hi rend="ital" TEIform="hi">notified,</hi> or <hi rend="ital" TEIform="hi">announced, to him,</hi> or <hi rend="ital" TEIform="hi">I told him,</hi> or <hi rend="ital" TEIform="hi">I made him to know,</hi> or <hi rend="ital" TEIform="hi">have knowledge of, the news,</hi> or <hi rend="ital" TEIform="hi">piece of information; I acquainted him with it; told, informed, apprised, advertised,</hi> or <hi rend="ital" TEIform="hi">certified, him of it; gave him information, intelligence, notice,</hi> or <hi rend="ital" TEIform="hi">advice, of it</hi>]: (Msb:) see also 10: [hence the inf. n. ↓ 
+      <orth type="arrow" lang="ar">A_iEolaAmN</orth> is often used, as a simple subst., to signify <hi rend="ital" TEIform="hi">a notification, a notice, an announcement,</hi> or <hi rend="ital" TEIform="hi">an advertisement:</hi>] and sometimes ↓ 
+      <orth type="arrow" lang="ar">AElm</orth> has three objective complements, like <foreign lang="ar" TEIform="foreign">A^araY</foreign>; as in the saying, <foreign lang="ar" TEIform="foreign">A^aEolamotu zayodFA EamorFA munoTaliqFA</foreign> [<hi rend="ital" TEIform="hi">I made known,</hi> &amp;c., <hi rend="ital" TEIform="hi">to Zeyd that 'Amr was going away</hi>]. (I'Ak p. 117.) ―         -b2-  See also 4, in three places.    </entryFree> 
+               <entryFree>     
+                  <form>       
+                     <itype>3</itype>        
+                     <orth lang="ar">EaAolama</orth>
+                  </form> ↓ 
+      <orth type="arrow" lang="ar">EaAlamahu faEalamahu</orth>, aor. of the latter      
+    <form n="infl">       
+                     <orth orig="Bu" lang="ar">Ealuma</orth>
+                  </form>, means [<hi rend="ital" TEIform="hi">I contended with him,</hi> or <hi rend="ital" TEIform="hi">strove to surpass him, in</hi> 
+                  <foreign lang="ar" TEIform="foreign">Eilom</foreign>,] <hi rend="ital" TEIform="hi">and I surpassed him in</hi> 
+                  <foreign lang="ar" TEIform="foreign">Eilom</foreign> [i. e. <hi rend="ital" TEIform="hi">knowledge,</hi> &amp;c.]: (S, K:) [the measure <foreign lang="ar" TEIform="foreign">yafoEalu</foreign>,] and in like manner the measure <foreign lang="ar" TEIform="foreign">yafoEilu</foreign>, in every case of this kind, is changed into <foreign lang="ar" TEIform="foreign">yafoEulu</foreign>: so says Az: [but see 3 in art. <foreign lang="ar" TEIform="foreign">xSm</foreign>:] and Lh mentions the phrase, <foreign lang="ar" TEIform="foreign">maA kunotu A^araAniY A^ano A^aEolumahu</foreign> [<hi rend="ital" TEIform="hi">I did not think,</hi> or <hi rend="ital" TEIform="hi">know, that I should surpass him in knowledge</hi>]. (TA.)    </entryFree> 
+               <entryFree>     
+                  <form>       
+                     <itype>4</itype>        
+                     <orth lang="ar">A^aEolama</orth>
+                  </form> see 2, in six places. ―         -b2-  One says also, <foreign lang="ar" TEIform="foreign">AElm</foreign> 
+                  <foreign lang="ar" TEIform="foreign">Alv~awoba</foreign> (S, Mgh, TA) <hi rend="ital" TEIform="hi">He</hi> (i. e. a beater and washer and whitener of clothes, S, Mgh) <hi rend="ital" TEIform="hi">made the garment,</hi> or <hi rend="ital" TEIform="hi">piece of cloth, to have a mark;</hi> (Mgh;) or <hi rend="ital" TEIform="hi">he made upon it,</hi> or <hi rend="ital" TEIform="hi">in it, a mark.</hi> (TA.) [And, said of a weaver, or an embroiderer,] <hi rend="ital" TEIform="hi">He made to the garment,</hi> or <hi rend="ital" TEIform="hi">piece of cloth, a border,</hi> or <hi rend="ital" TEIform="hi">borders, of figured,</hi> or <hi rend="ital" TEIform="hi">variegated,</hi> or <hi rend="ital" TEIform="hi">embroidered, work,</hi> or <hi rend="ital" TEIform="hi">the like.</hi> (Msb.) ―         -b3-  And <foreign lang="ar" TEIform="foreign">AElm Ealayohi</foreign> 
+                  <hi rend="ital" TEIform="hi">He made,</hi> or <hi rend="ital" TEIform="hi">put,</hi> or <hi rend="ital" TEIform="hi">set, a mark upon it;</hi> namely, a writing, or book, &amp;c.: (Msb:) [or] <foreign lang="ar" TEIform="foreign">AElm EalaY mawoDiEi ka*aA mina AlkitaAbi EalaAmapF</foreign> [<hi rend="ital" TEIform="hi">He made,</hi> &amp;c., <hi rend="ital" TEIform="hi">a mark upon such a place of the writing,</hi> or <hi rend="ital" TEIform="hi">book</hi>]. (TA.) ―         -b4-  <foreign lang="ar" TEIform="foreign">AElm Alfarasa</foreign> 
+                  <hi rend="ital" TEIform="hi">He suspended upon the horse some coloured wool,</hi> (K, TA,) <hi rend="ital" TEIform="hi">red,</hi> or <hi rend="ital" TEIform="hi">white,</hi> (TA,) <hi rend="ital" TEIform="hi">in war,</hi> or <hi rend="ital" TEIform="hi">battle.</hi> (K, TA.) And <foreign lang="ar" TEIform="foreign">AElm nafosahu</foreign> 
+                  <hi rend="ital" TEIform="hi">He marked himself with the mark, sign, token,</hi> or <hi rend="ital" TEIform="hi">badge, of war;</hi> as also ↓ 
+      <orth type="arrow" lang="ar">Eal~amahaA</orth>. (K.) [Or] <foreign lang="ar" TEIform="foreign">AElm AlfaArisu</foreign> 
+                  <hi rend="ital" TEIform="hi">The horseman made,</hi> or <hi rend="ital" TEIform="hi">appointed, for himself,</hi> [or <hi rend="ital" TEIform="hi">distinguished himself by,</hi>] <hi rend="ital" TEIform="hi">the mark, sign, token,</hi> or <hi rend="ital" TEIform="hi">badge, of the men of courage.</hi> (S.) And <foreign lang="ar" TEIform="foreign">lahu EalaAmapF</foreign> ↓ 
+      <orth type="arrow" lang="ar">Eal~amotu</orth> 
+                  <hi rend="ital" TEIform="hi">I appointed to him</hi> (<foreign lang="ar" TEIform="foreign">waDaEotu lahu</foreign>) <hi rend="ital" TEIform="hi">a mark, sign,</hi> or <hi rend="ital" TEIform="hi">token, which he would,</hi> or <hi rend="ital" TEIform="hi">should, know.</hi> (Msb.) ―         -b5-  And <foreign lang="ar" TEIform="foreign">Alqabora</foreign> ↓ 
+      <orth type="arrow" lang="ar">El~m</orth> (K in art. <foreign lang="ar" TEIform="foreign">rjm</foreign>) <hi rend="ital" TEIform="hi">He put a tombstone</hi> [<hi rend="ital" TEIform="hi">as a mark</hi>] <hi rend="ital" TEIform="hi">to the grave.</hi> (TK in that art.)       -A2-  <foreign lang="ar" TEIform="foreign">AElm</foreign> said of a well-sinker, <hi rend="ital" TEIform="hi">He found the well that he was digging to be one having much water.</hi> (TA.)    </entryFree> 
+               <entryFree id="n30342" key="tEl~m" type="main">     
+                  <form>       
+                     <itype>5</itype>        
+                     <orth orig="" extent="full" lang="ar">tEl~m</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> is quasi-pass. of 2 [i. e. it signifies <hi rend="ital" TEIform="hi">He was,</hi> or <hi rend="ital" TEIform="hi">became, made to know,</hi> or <hi rend="ital" TEIform="hi">taught;</hi> or <hi rend="ital" TEIform="hi">he learned:</hi> and is trans. and intrans.]. (S, Msb, K, * TA.) You say, <foreign lang="ar" TEIform="foreign">tEl~m AlEiloma</foreign> (MA, K) <hi rend="ital" TEIform="hi">He learned</hi> [<hi rend="ital" TEIform="hi">knowledge,</hi> or <hi rend="ital" TEIform="hi">science</hi>]. (MA.) See also 1, latter half, in three places. [In the last of those places, <foreign lang="ar" TEIform="foreign">tEl~m</foreign> app. signifies, as it often does, <hi rend="ital" TEIform="hi">He possessed knowledge as a faculty firmly rooted in his mind.</hi>] Accord. to some, <foreign lang="ar" TEIform="foreign">Alt~aEal~umu</foreign> signifies <hi rend="ital" TEIform="hi">The mind's having its attention excited to the conception of meanings,</hi> or <hi rend="ital" TEIform="hi">ideas.</hi> (TA.)    </entryFree> 
+               <entryFree id="n30343" key="tEAlmhu AljamiyEu" type="main">     
+                  <form>       
+                     <itype>6</itype>        
+                     <orth orig="" extent="full" lang="ar">tEAlmhu AljamiyEu</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>: see 1, latter half.    </entryFree> 
+               <entryFree id="n30344" key="AEtlmhu" type="main">     
+                  <form>       
+                     <itype>8</itype>        
+                     <orth orig="" extent="full" lang="ar">AEtlmhu</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>: see 1, latter half.       -A2-  <foreign lang="ar" TEIform="foreign">AEtlm</foreign> said of water, <hi rend="ital" TEIform="hi">It flowed</hi> (K, TA) <hi rend="ital" TEIform="hi">upon the ground.</hi> (TA.) ―         -b2-  And said of lightning it means <foreign lang="ar" TEIform="foreign">lamaEa fY</foreign> 
+                  <foreign lang="ar" TEIform="foreign">AlElm</foreign> [app. <foreign lang="ar" TEIform="foreign">fiY AlEalami</foreign>, and, if so, meaning <hi rend="ital" TEIform="hi">It shone, shone brightly,</hi> or <hi rend="ital" TEIform="hi">gleamed, in,</hi> or <hi rend="ital" TEIform="hi">upon, the long mountain</hi>]: a poet says, <quote TEIform="quote">
+                     <L>
+                        <foreign lang="ar" TEIform="foreign">balo burayoqFA bit~u A^aroqubuhu</foreign>
+                     </L> 
+                     <L>
+                        <foreign lang="ar" TEIform="foreign">laA yuraY A_il~aA A_i*aA A@EotalamaA</foreign>
+                     </L> 
+                  </quote> [<hi rend="ital" TEIform="hi">But a little lightning, in watching which I passed</hi> 
+                  <pb n="2140" TEIform="pb"/> 
+                  <hi rend="ital" TEIform="hi">the night, not to be seen save when it shone,</hi> &amp;c.]. (TA.)    </entryFree> 
+               <entryFree id="n30345" key="AstElmhu" type="main">     
+                  <form>       
+                     <itype>10</itype>        
+                     <orth orig="" extent="full" lang="ar">AstElmhu</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> 
+                  <hi rend="ital" TEIform="hi">He asked,</hi> or <hi rend="ital" TEIform="hi">desired, him to tell him</hi> [a thing; or <hi rend="ital" TEIform="hi">to make</hi> it <hi rend="ital" TEIform="hi">known to him</hi>]. (MA, KL. *) You say, ↓ 
+      <orth type="arrow" lang="ar">AisotaEolamaniY Alxabara faA^aEolamotuhu</orth> 
+                  <foreign lang="ar" TEIform="foreign">A_iy~aAhu</foreign> [<hi rend="ital" TEIform="hi">He asked,</hi> or <hi rend="ital" TEIform="hi">desired, me to tell him,</hi> or <hi rend="ital" TEIform="hi">make known to him, the news,</hi> or <hi rend="ital" TEIform="hi">piece of information, and I told him it,</hi> or <hi rend="ital" TEIform="hi">made it known to him</hi>]. (S.)    </entryFree> 
+               <entryFree id="n30346" key="EalomN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">EalomN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>: see <foreign lang="ar" TEIform="foreign">maEolamN</foreign>, in two places.    </entryFree> 
+               <entryFree id="n30347" key="EilomN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">EilomN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> is an inf. n., (S, K, &amp;c.,) and [as such] has no pl. [in the classical language]. (Sb, TA voce <foreign lang="ar" TEIform="foreign">fikorN</foreign>.) [As a post-classical term, used as a simple subst., its pl. is <foreign lang="ar" TEIform="foreign">EuluwmN</foreign>, signifying The <hi rend="ital" TEIform="hi">sciences,</hi> or <hi rend="ital" TEIform="hi">several species of knowledge.</hi>] ―         -b2-  Sometimes it is applied to <hi rend="ital" TEIform="hi">Predominant opinion;</hi> [i. e. <hi rend="ital" TEIform="hi">preponderant belief;</hi>] because it stands in stead of that which is <foreign lang="ar" TEIform="foreign">Eilom</foreign> properly so termed. (Ham p. 632.) ―         -b3-  And sometimes it is used in the sense of <foreign lang="ar" TEIform="foreign">EamalN</foreign> [<hi rend="ital" TEIform="hi">A doing,</hi> &amp;c.], as mentioned by Az, on the authority of Ibn-'Oyeyneh, agreeably with an explanation of <foreign lang="ar" TEIform="foreign">EaAlimN</foreign> as signifying one “ who does according to his knowledge; ” and it has been expl. as having this meaning in the Kur xii. 68 [where the primary meaning seems to be much more apposite]. (TA.) ―         -b4-  <foreign lang="ar" TEIform="foreign">laqiytuhu A^adonaY EilomK</foreign> means [<hi rend="ital" TEIform="hi">I met him the first thing,</hi> like <foreign lang="ar" TEIform="foreign">lqyth A^adonaY</foreign> 
+                  <foreign lang="ar" TEIform="foreign">dan~iYi</foreign> and <foreign lang="ar" TEIform="foreign">A^adonaY danFA</foreign>; or] <hi rend="ital" TEIform="hi">before everything</hi> [<hi rend="ital" TEIform="hi">else</hi>]. (TA.)    </entryFree> 
+               <entryFree id="n30348" key="EalamN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">EalamN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>: see <foreign lang="ar" TEIform="foreign">EalaAmapN</foreign>. ―         -b2-  Also <hi rend="ital" TEIform="hi">An impression,</hi> or <hi rend="ital" TEIform="hi">impress;</hi> or <hi rend="ital" TEIform="hi">a footstep,</hi> or <hi rend="ital" TEIform="hi">track,</hi> or <hi rend="ital" TEIform="hi">trace.</hi> (TA.) ―         -b3-  And The <foreign lang="ar" TEIform="foreign">Ealam</foreign> of a garment, or piece of cloth; (S;) [i. e. the <hi rend="ital" TEIform="hi">ornamental,</hi> or <hi rend="ital" TEIform="hi">figured,</hi> or <hi rend="ital" TEIform="hi">variegated, border</hi> or <hi rend="ital" TEIform="hi">borders</hi> thereof;] the <hi rend="ital" TEIform="hi">figured,</hi> or <hi rend="ital" TEIform="hi">variegated,</hi> or <hi rend="ital" TEIform="hi">embroidered, work</hi> or <hi rend="ital" TEIform="hi">decoration,</hi> (Msb, K, TA,) <hi rend="ital" TEIform="hi">in the borders,</hi> (TA,) thereof: (Msb, K, TA:) pl. <foreign lang="ar" TEIform="foreign">A^aEolaAmN</foreign>. (Msb.) ―         -b4-  And [<hi rend="ital" TEIform="hi">A way-mark;</hi> i. e.] <hi rend="ital" TEIform="hi">a thing set up,</hi> or <hi rend="ital" TEIform="hi">erected, in the way,</hi> (K, TA,) or, as in the M, <hi rend="ital" TEIform="hi">in the deserts,</hi> or <hi rend="ital" TEIform="hi">waterless deserts,</hi> (TA,) <hi rend="ital" TEIform="hi">for guidance,</hi> (K, TA,) in the M, <hi rend="ital" TEIform="hi">for the guidance of those going astray;</hi> (TA;) as also ↓ 
+      <orth type="arrow" lang="ar">EalaAmapN</orth>: (K:) the former is also applied to <hi rend="ital" TEIform="hi">a building raised in the beaten track of the road, of such as are places of alighting for travellers, whereby one is guided to the land</hi> [<hi rend="ital" TEIform="hi">that is the object of a journey</hi>]: pl. <foreign lang="ar" TEIform="foreign">A^aEolaAmN</foreign>: and <foreign lang="ar" TEIform="foreign">EalamN</foreign> also signifies <hi rend="ital" TEIform="hi">a</hi> 
+                  <foreign lang="ar" TEIform="foreign">manaArap</foreign> [app. a mistranscription for <foreign lang="ar" TEIform="foreign">manaAr</foreign>, without <foreign lang="ar" TEIform="foreign">p</foreign>: see these two words]. (TA. [See also <foreign lang="ar" TEIform="foreign">maEolamN</foreign>.]) [Hence, <foreign lang="ar" TEIform="foreign">A^aEolaAmu AlkawaAkibi</foreign> 
+                  <hi rend="ital" TEIform="hi">The stars,</hi> or <hi rend="ital" TEIform="hi">asterisms, that are signs of the way to travellers:</hi> see <foreign lang="ar" TEIform="foreign">miSobaAHN</foreign>.] ―         -b5-  And <hi rend="ital" TEIform="hi">A separation between two lands;</hi> [like <foreign lang="ar" TEIform="foreign">manaArN</foreign>;] as also ↓ 
+      <orth type="arrow" lang="ar">EalaAmapN</orth>. (K.) [Hence,] <foreign lang="ar" TEIform="foreign">A^aEolaAmu AlHarami</foreign> 
+                  <hi rend="ital" TEIform="hi">The limits that are set to the Sacred Territory.</hi> (TA.) ―         -b6-  And <hi rend="ital" TEIform="hi">A mountain;</hi> (S, K;) as a general term: or <hi rend="ital" TEIform="hi">a long mountain:</hi> (K:) [app. as forming a separation: or as being a known sign of the way:] pl. <foreign lang="ar" TEIform="foreign">A^aEolaAmN</foreign> and <foreign lang="ar" TEIform="foreign">EilaAmN</foreign>: (K:) the former pl. occurring in the Kur [xlii. 31 and] lv. 24. (TA.) ―         -b7-  And <hi rend="ital" TEIform="hi">A banner,</hi> or <hi rend="ital" TEIform="hi">standard,</hi> syn. <foreign lang="ar" TEIform="foreign">raAyapN</foreign>, (S, K, TA,) <hi rend="ital" TEIform="hi">to which the soldiers congregate:</hi> (TA:) and, (K,) some say, (TA,) the <hi rend="ital" TEIform="hi">thing</hi> [i. e. <hi rend="ital" TEIform="hi">flag,</hi> or <hi rend="ital" TEIform="hi">strip of cloth,</hi>] <hi rend="ital" TEIform="hi">that is tied upon the spear:</hi> (K, TA:) it occurs in a verse of Aboo-Sakhr El-Hudhalee with the second fet-hah lengthened by an alif after it [so that it becomes ↓ 
+      <orth type="arrow" lang="ar">EalaAm</orth>]. (IJ, TA.) ―         -b8-  And (tropical:)  The <hi rend="ital" TEIform="hi">chief of a people</hi> or <hi rend="ital" TEIform="hi">party:</hi> (K, TA:) from the same word as signifying “ a mountain ” or “ a banner: ” (TA:) pl. <foreign lang="ar" TEIform="foreign">A^aEolaAmN</foreign>. (K.) ―         -b9-  [In grammar, it signifies <hi rend="ital" TEIform="hi">A proper name</hi> of a person or place &amp;c. ―         -b10-  And the pl. <foreign lang="ar" TEIform="foreign">A^aEolaAmN</foreign> is applied to <hi rend="ital" TEIform="hi">Things pertaining to rites and ceremonies</hi> of the pilgrimage or the like, <hi rend="ital" TEIform="hi">as being signs</hi> thereof; such as the <hi rend="ital" TEIform="hi">places where such rites and ceremonies are performed,</hi> the <hi rend="ital" TEIform="hi">beasts destined for sacrifice,</hi> and the <hi rend="ital" TEIform="hi">various practices performed during the pilgrimage &amp;c.;</hi> as also <foreign lang="ar" TEIform="foreign">maEaAlimu</foreign>, pl. of ↓ 
+      <orth type="arrow" lang="ar">maEolamN</orth>: the former word is applied to such places in the Ksh and Bd and the Jel in ii. 153; and the latter, in the Ksh and Bd in ii. 194: the former is also applied to the beasts destined for sacrifice in the Ksh and Bd and the Jel in xxii. 37; and the latter, in the Ksh and Bd in xxii. 33: and both are applied to the practices above mentioned, the former in the TA and the latter in the K, in art. <foreign lang="ar" TEIform="foreign">$Er</foreign>: see <foreign lang="ar" TEIform="foreign">$iEaArN</foreign>.]       -A2-  See also what next follows.    </entryFree> 
+               <entryFree id="n30349" key="EulomapN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">EulomapN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> and ↓ 
+      <orth type="arrow" lang="ar">EalamapN</orth> and ↓ 
+      <orth type="arrow" lang="ar">EalamN</orth> [the last of which is originally an inf. n., see 1, last sentence,] <hi rend="ital" TEIform="hi">A fissure in the upper lip,</hi> or <hi rend="ital" TEIform="hi">in one of its two sides.</hi> (K.)    </entryFree> 
+               <entryFree id="n30350" key="EalamapN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">EalamapN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>: see what next precedes.    </entryFree> 
+               <entryFree id="n30351" key="EalomaA='u" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">EalomaA='u</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> fem. of <foreign lang="ar" TEIform="foreign">A^aEolamu</foreign> [q. v.].    </entryFree> 
+               <entryFree id="n30352" key="EalomaA='i" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">EalomaA='i</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> in the saying <foreign lang="ar" TEIform="foreign">EalomaA='i banuw fulaAnK</foreign> [meaning <hi rend="ital" TEIform="hi">At the water are the sons of such a one</hi>] is a contraction of <foreign lang="ar" TEIform="foreign">EalaY AlmaA='i</foreign>. (S.)    </entryFree> 
+               <entryFree id="n30353" key="EilomiY~N" type="main">[     
+    <form>       
+                     <orth orig="" extent="full" lang="ar">EilomiY~N</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> 
+                  <hi rend="ital" TEIform="hi">Of,</hi> or <hi rend="ital" TEIform="hi">relating to, knowledge</hi> or <hi rend="ital" TEIform="hi">science; scientific; theoretical;</hi> opposed to <foreign lang="ar" TEIform="foreign">EamaliY~N</foreign>.]    </entryFree> 
+               <entryFree id="n30354" key="Ealamiy~apN" type="main">[     
+    <form>       
+                     <orth orig="" extent="full" lang="ar">Ealamiy~apN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>, in grammar, The <hi rend="ital" TEIform="hi">quality of a proper name.</hi>]    </entryFree> 
+               <entryFree id="n30355" key="EalaAmN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">EalaAmN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>: see <foreign lang="ar" TEIform="foreign">EalaAmapN</foreign>: ―         -b2-  and see also <foreign lang="ar" TEIform="foreign">EalamN</foreign>.       -A2-  [<foreign lang="ar" TEIform="foreign">EalaAma</foreign> is for <foreign lang="ar" TEIform="foreign">EalaY ma</foreign>.]    </entryFree> 
+               <entryFree id="n30356" key="EulaAmN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">EulaAmN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>: see <foreign lang="ar" TEIform="foreign">Eul~aAmN</foreign>.       -A2-  Also <hi rend="ital" TEIform="hi">i. q.</hi> 
+                  <foreign lang="ar" TEIform="foreign">gulaAmN</foreign> [q. v.]: an instance of the substitution of <foreign lang="ar" TEIform="foreign">E</foreign> for <foreign lang="ar" TEIform="foreign">g</foreign>. (MF and TA on the letter <foreign lang="ar" TEIform="foreign">E</foreign>.)    </entryFree> 
+               <entryFree id="n30357" key="EaliymN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">EaliymN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>: see <foreign lang="ar" TEIform="foreign">EaAlimN</foreign>. ―         -b2-  <foreign lang="ar" TEIform="foreign">AlEaliymu</foreign> and ↓ 
+      <orth type="arrow" lang="ar">AlEaAlimu</orth> and ↓ 
+      <orth type="arrow" lang="ar">AlEal~aAmu</orth>, as epithets applied to God, signify [<hi rend="ital" TEIform="hi">The Omniscient;</hi>] <hi rend="ital" TEIform="hi">He who knows what has been and what will be; who ever has known, and ever will know, what has been and what will be; from whom nothing is concealed in the earth nor in the heaven; whose knowledge comprehends all things, the covert thereof and the overt, the small thereof and the great, in the most complete manner.</hi> (TA.)    </entryFree> 
+               <entryFree id="n30358" key="EalaAmapN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">EalaAmapN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> 
+                  <hi rend="ital" TEIform="hi">i. q.</hi> 
+                  <foreign lang="ar" TEIform="foreign">simapN</foreign> [<hi rend="ital" TEIform="hi">A mark, sign,</hi> or <hi rend="ital" TEIform="hi">token, by which a person</hi> or <hi rend="ital" TEIform="hi">thing is known; a cognizance,</hi> or <hi rend="ital" TEIform="hi">badge; a characteristic; an indication; a symptom</hi>]; (K; [see also <foreign lang="ar" TEIform="foreign">maEolamN</foreign>;]) and ↓ 
+      <orth type="arrow" lang="ar">EalamN</orth> is syn. therewith [as meaning thus]; (S, Msb, TA;) and so ↓ 
+      <orth type="arrow" lang="ar">A^uEoluwmapN</orth>, (Abu-l-'Omeythil ElAarábee, TA,) as in the saying ↓ 
+      <orth type="arrow" lang="ar">bayona Alqawomi A^uEoluwmapN</orth> [<hi rend="ital" TEIform="hi">Among the people,</hi> or <hi rend="ital" TEIform="hi">party, is a mark, sign,</hi> or <hi rend="ital" TEIform="hi">token</hi>]; and the pl. of this last is <foreign lang="ar" TEIform="foreign">A^aEaAliymu</foreign>: (TA:) the pl. of <foreign lang="ar" TEIform="foreign">EalaAmapN</foreign> is <foreign lang="ar" TEIform="foreign">EalaAmaAtN</foreign> (Msb) and [the coll. gen. n.] ↓ 
+      <orth type="arrow" lang="ar">EalaAmN</orth>, (K, TA,) differing from <foreign lang="ar" TEIform="foreign">EalaAmapN</foreign> only by the apocopating of the <foreign lang="ar" TEIform="foreign">p</foreign>. (TA.) ―         -b2-  See also <foreign lang="ar" TEIform="foreign">EalamN</foreign>, in two places.    </entryFree> 
+               <entryFree id="n30359" key="EulaAmiY~N" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">EulaAmiY~N</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> 
+                  <hi rend="ital" TEIform="hi">Light,</hi> or <hi rend="ital" TEIform="hi">active; and sharp,</hi> or <hi rend="ital" TEIform="hi">acute, in mind;</hi> (K, TA;) applied to a man: it is without teshdeed, and with the relative <foreign lang="ar" TEIform="foreign">Y</foreign>; from <foreign lang="ar" TEIform="foreign">EulaAmN</foreign> [signifying “ a hawk ”]. (TA.)    </entryFree> 
+               <entryFree id="n30360" key="Eal~aAmN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">Eal~aAmN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> and ↓ 
+      <orth type="arrow" lang="ar">Eul~aAmN</orth>, (K, TA,) both mentioned by ISd, the latter [which is less used] from Lh, (TA,) and ↓ 
+      <orth type="arrow" lang="ar">Eal~aAmapN</orth> (S, K) and ↓ 
+      <orth type="arrow" lang="ar">tiEolimapN</orth> and ↓ 
+      <orth type="arrow" lang="ar">tiEolaAmapN</orth>, (K,) <hi rend="ital" TEIform="hi">Very knowing</hi> or <hi rend="ital" TEIform="hi">scientific</hi> or <hi rend="ital" TEIform="hi">learned:</hi> (S, K:) the <foreign lang="ar" TEIform="foreign">p</foreign> in ↓ 
+      <orth type="arrow" lang="ar">Eal~aAmapN</orth> is added to denote intensiveness; (S;) or [rather] to denote that the person to whom it is applied has attained the utmost degree of the quality signified thereby; [so that it means <hi rend="ital" TEIform="hi">knowing</hi> &amp;c. <hi rend="ital" TEIform="hi">in the utmost degree;</hi> or it may be rendered <hi rend="ital" TEIform="hi">very very,</hi> or <hi rend="ital" TEIform="hi">singularly, knowing</hi> or <hi rend="ital" TEIform="hi">scientific</hi> or <hi rend="ital" TEIform="hi">learned;</hi>] and this epithet is applied also to a woman: (IJ, TA:) [↓ 
+      <orth type="arrow" lang="ar">tiEolaAmapN</orth>, likewise, is doubly intensive; and so, app., is ↓ 
+      <orth type="arrow" lang="ar">tiEolimapN</orth>:] the pl. of <foreign lang="ar" TEIform="foreign">Eal~aAmN</foreign> is <foreign lang="ar" TEIform="foreign">Eal~aAmuwna</foreign>; and that of ↓ 
+      <orth type="arrow" lang="ar">Eul~aAmN</orth> is <foreign lang="ar" TEIform="foreign">Eul~aAmuwna</foreign>. (TA.) See also, for the first, <foreign lang="ar" TEIform="foreign">EaliymN</foreign>. ―         -b2-  Also the same epithets, (K,) or <foreign lang="ar" TEIform="foreign">Eal~aAmN</foreign> and ↓ 
+      <orth type="arrow" lang="ar">Eal~aAmapN</orth>, (TA,) <hi rend="ital" TEIform="hi">i. q.</hi> 
+                  <foreign lang="ar" TEIform="foreign">nas~aAbapN</foreign>; (K, TA;) [or rather <foreign lang="ar" TEIform="foreign">Eal~aAmN</foreign> signifies <foreign lang="ar" TEIform="foreign">nas~aAbN</foreign>, i. e. <hi rend="ital" TEIform="hi">very skilful in genealogies,</hi> or <hi rend="ital" TEIform="hi">a great genealogist;</hi> and ↓ 
+      <orth type="arrow" lang="ar">Eal~aAmapN</orth> signifies <foreign lang="ar" TEIform="foreign">nas~aAbapN</foreign>, i. e. <hi rend="ital" TEIform="hi">possessing the utmost knowledge in genealogies,</hi> or <hi rend="ital" TEIform="hi">a most skilful genealogist;</hi>] from <foreign lang="ar" TEIform="foreign">AlEilomu</foreign>. (TA.)    </entryFree> 
+               <entryFree id="n30361" key="Eul~aAmN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">Eul~aAmN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>: see the next preceding paragraph, in two places. ―         -b2-  Also, and ↓ 
+      <orth type="arrow" lang="ar">EulaAmN</orth>, The <foreign lang="ar" TEIform="foreign">Saqor</foreign> [or <hi rend="ital" TEIform="hi">hawk</hi>]; (K;) the latter on the authority of IAar: (TA:) and [particularly] the <foreign lang="ar" TEIform="foreign">baA$aq</foreign> [i. e. the <hi rend="ital" TEIform="hi">musket,</hi> or <hi rend="ital" TEIform="hi">sparrow-hawk</hi>]; (K;) as some say: (TA:) or so the former word, (T, * S, TA,) or the latter word accord. to Kr and IB. (TA.) ―         -b3-  And the former word, The [<hi rend="ital" TEIform="hi">plant called</hi>] <foreign lang="ar" TEIform="foreign">Hin~aA='</foreign> [i. e. <hi rend="ital" TEIform="hi">Lawsonia inermis</hi>]: (IAar, S, K, TA:) thus correctly, but mentioned by Kr as without tesh-deed. (TA.) ―         -b4-  And the same, i. e. with tesh-deed, The <hi rend="ital" TEIform="hi">kernel of the stone of the</hi> 
+                  <foreign lang="ar" TEIform="foreign">nabiq</foreign> [or <hi rend="ital" TEIform="hi">fruit,</hi> i. e. <hi rend="ital" TEIform="hi">drupe, of the lote-tree called</hi> 
+                  <foreign lang="ar" TEIform="foreign">sidor</foreign>]. (TA.)    </entryFree> 
+               <entryFree id="n30362" key="Eal~aAmapN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">Eal~aAmapN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>: see <foreign lang="ar" TEIform="foreign">Eal~aAmN</foreign>, in four places.    </entryFree> 
+               <entryFree id="n30363" key="Eul~aAmapN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">Eul~aAmapN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>: see <foreign lang="ar" TEIform="foreign">maEolamN</foreign>.    </entryFree> 
+               <entryFree id="n30364" key="AlEaAlamu" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">AlEaAlamu</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>, (S, Msb, K, &amp;c.,) said by some to be also pronounced ↓ 
+      <orth type="arrow" lang="ar">AlEaAlimu</orth>, (MF, TA,) and pronounced by El-Hajjáj with hemz [i. e. <foreign lang="ar" TEIform="foreign">AlEaA^olamu</foreign>], is primarily a name for <hi rend="ital" TEIform="hi">That by means of which one knows</hi> [a thing]; like as <foreign lang="ar" TEIform="foreign">AlxaAtamu</foreign> is a name for “ that by means of which one seals ” [a thing]: accord. to some of the expositors of the Kur-án, its predominant application is to <hi rend="ital" TEIform="hi">that by means of which the Creator is known:</hi> then to <hi rend="ital" TEIform="hi">the intelligent beings of mankind and of the jinn</hi> or <hi rend="ital" TEIform="hi">genii:</hi> or <hi rend="ital" TEIform="hi">to mankind and the jinn and the angels:</hi> and <hi rend="ital" TEIform="hi">mankind</hi> [alone]: Es-Seyyid Esh-Shereef [El- <pb n="2141" TEIform="pb"/> Jurjánee] adopts the opinion that it is applied to <hi rend="ital" TEIform="hi">every kind</hi> [of these, so that one says <foreign lang="ar" TEIform="foreign">EaAlamu AlA_inosi</foreign> (which may be rendered <hi rend="ital" TEIform="hi">the world of mankind</hi>) and <foreign lang="ar" TEIform="foreign">EaAlamu Aljin~i</foreign> (<hi rend="ital" TEIform="hi">the world of the jinn</hi> or <hi rend="ital" TEIform="hi">genii</hi>) and <foreign lang="ar" TEIform="foreign">EaAlamu AlmalaAy^ikapi</foreign> (<hi rend="ital" TEIform="hi">the world of the angels</hi>), all of which phrases are of frequent occurrence], and to <hi rend="ital" TEIform="hi">the kinds</hi> [thereof] <hi rend="ital" TEIform="hi">collectively:</hi> (TA:) or it signifies <foreign lang="ar" TEIform="foreign">Alxaloqu</foreign> [i. e. <hi rend="ital" TEIform="hi">the creation,</hi> as meaning <hi rend="ital" TEIform="hi">the beings,</hi> or <hi rend="ital" TEIform="hi">things, that are created</hi>], (S, Msb, K,) <hi rend="ital" TEIform="hi">altogether</hi> [i. e. <hi rend="ital" TEIform="hi">all the created beings</hi> or <hi rend="ital" TEIform="hi">things,</hi> or <hi rend="ital" TEIform="hi">all creatures</hi>]: (K:) or, as some say, peculiarly, <hi rend="ital" TEIform="hi">the intelligent creatures:</hi> (Msb:) or <hi rend="ital" TEIform="hi">what the cavity</hi> (lit. <hi rend="ital" TEIform="hi">belly</hi>) <hi rend="ital" TEIform="hi">of the celestial sphere comprises,</hi> (K, TA,) <hi rend="ital" TEIform="hi">of substances and accidents:</hi> (TA:) [it may often be rendered <hi rend="ital" TEIform="hi">the world,</hi> as meaning <hi rend="ital" TEIform="hi">the universe;</hi> and as meaning <hi rend="ital" TEIform="hi">the earth with all its inhabitants and other appertenances;</hi> and in more restricted senses, as instanced above: and one says <foreign lang="ar" TEIform="foreign">EaAlamu AlHayawaAni</foreign> meaning <hi rend="ital" TEIform="hi">the animal kingdom,</hi> and <foreign lang="ar" TEIform="foreign">EaAlamu Aln~abaAt</foreign> 
+                  <hi rend="ital" TEIform="hi">the vegetable kingdom,</hi> and <foreign lang="ar" TEIform="foreign">EaAlamu AlmaEaAdini</foreign> 
+                  <hi rend="ital" TEIform="hi">the mineral kingdom:</hi>] Jaafar Es-Sádik says that the <foreign lang="ar" TEIform="foreign">EaAlam</foreign> is twofold: namely, <foreign lang="ar" TEIform="foreign">AlEaAlamu Alkabiyru</foreign>, which is <hi rend="ital" TEIform="hi">the celestial sphere with what is within it;</hi> and <foreign lang="ar" TEIform="foreign">AlEaAlamu AlS~agiyru</foreign>, which is <hi rend="ital" TEIform="hi">man, as being</hi> [<hi rend="ital" TEIform="hi">a microcosm,</hi> i. e.] <hi rend="ital" TEIform="hi">an epitome of all that is in the</hi> 
+                  <foreign lang="ar" TEIform="foreign">kabiyr</foreign>: and Zj says that <foreign lang="ar" TEIform="foreign">AlEaAlamu</foreign> has no literal sing., because it is [significant of] a plurality [of classes] of diverse things; and if made a sing. of one of them, it is [significant of] a plurality of congruous things: (TA:) the pl. is <foreign lang="ar" TEIform="foreign">AlEaAlamuwna</foreign> (S, M, Msb, K, &amp;c.) and <foreign lang="ar" TEIform="foreign">AlEawaAlimu</foreign>: (S, TA:) and the sing. is [said to be] the only instance of a word of the measure <foreign lang="ar" TEIform="foreign">faAEalN</foreign> having a pl. formed with <foreign lang="ar" TEIform="foreign">w</foreign> and <foreign lang="ar" TEIform="foreign">n</foreign>, (ISd, K, TA,) except <foreign lang="ar" TEIform="foreign">yaAsamN</foreign>: (K, TA:) [but see this latter word:] <foreign lang="ar" TEIform="foreign">AlEaAlamuwna</foreign> signifies <hi rend="ital" TEIform="hi">the</hi> [<hi rend="ital" TEIform="hi">several</hi>] <hi rend="ital" TEIform="hi">sorts of created beings</hi> or <hi rend="ital" TEIform="hi">things:</hi> (S:) [or <hi rend="ital" TEIform="hi">all the sorts thereof:</hi> or <hi rend="ital" TEIform="hi">the beings of the universe,</hi> or <hi rend="ital" TEIform="hi">of the whole world:</hi>] it has this form because it includes mankind: or because it denotes particularly <hi rend="ital" TEIform="hi">the sorts of created beings consisting of the angels and the jinn and mankind, exclusively of others:</hi> I'Ab is related to have explained <foreign lang="ar" TEIform="foreign">rab~u AlEaAlamiyna</foreign> as meaning <hi rend="ital" TEIform="hi">the Lord of the jinn,</hi> or <hi rend="ital" TEIform="hi">genii, and of mankind:</hi> Katádeh says, <hi rend="ital" TEIform="hi">the Lord of all the created beings:</hi> but accord. to Az, the correctness of the explanation of I'Ab is shown by the saying in the beginning of ch. xxv. of the Kur-án that the Prophet was to be a <foreign lang="ar" TEIform="foreign">na*iyr</foreign> [or warner] <foreign lang="ar" TEIform="foreign">liloEaAlamiyna</foreign>; and he was not a <foreign lang="ar" TEIform="foreign">n*yr</foreign> to the beasts, nor to the angels, though all of them are the creatures of God; but only to the jinn, or genii, and mankind. (TA.) ―         -b2-  <foreign lang="ar" TEIform="foreign">EaAlamN</foreign> is also <hi rend="ital" TEIform="hi">syn. with</hi> 
+                  <foreign lang="ar" TEIform="foreign">qaronN</foreign> [as meaning <hi rend="ital" TEIform="hi">A generation of mankind;</hi> or the <hi rend="ital" TEIform="hi">people of one time</hi>]. (O, voce <foreign lang="ar" TEIform="foreign">TabaqN</foreign>, q. v.)    </entryFree> 
+               <entryFree id="n30365" key="EaAlimN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">EaAlimN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> and ↓ 
+      <orth type="arrow" lang="ar">EaliymN</orth> signify the same, (IJ, Msb, K, *) as epithets applied to a man; (K;) i. e. <hi rend="ital" TEIform="hi">Possessing the attribute of</hi> 
+                  <foreign lang="ar" TEIform="foreign">Eilom</foreign> (IJ, Msb, TA) <hi rend="ital" TEIform="hi">as a faculty firmly rooted in the mind;</hi> [or <hi rend="ital" TEIform="hi">learned;</hi> or <hi rend="ital" TEIform="hi">versed in science and literature;</hi>] the former being used in [what is more properly] the sense of the latter; (IJ, TA;) which is an intensive epithet: (TA:) the pl. is <foreign lang="ar" TEIform="foreign">EulamaA='u</foreign> and <foreign lang="ar" TEIform="foreign">Eul~aAmN</foreign>, (K,) the latter of which is pl. of <foreign lang="ar" TEIform="foreign">EaAlimN</foreign>; (IB, TA;) the former being [properly] pl. of <foreign lang="ar" TEIform="foreign">EaliymN</foreign>; and <foreign lang="ar" TEIform="foreign">EaAlimuwna</foreign> is [a] pl. of <foreign lang="ar" TEIform="foreign">EaAlimN</foreign>; (Msb;) [but] <foreign lang="ar" TEIform="foreign">EulamaA='u</foreign> is used as a pl. of both, (IJ, TA,) and by him who says only <foreign lang="ar" TEIform="foreign">EaAlimN</foreign> [as the sing.], (Sb, TA;) because <foreign lang="ar" TEIform="foreign">EaAlimN</foreign> is used in the sense of <foreign lang="ar" TEIform="foreign">EaliymN</foreign>: to him who is entering upon the study of <foreign lang="ar" TEIform="foreign">AlEilom</foreign>, the epithet ↓ 
+      <orth type="arrow" lang="ar">mutaEal~imN</orth> [which may generally be rendered <hi rend="ital" TEIform="hi">learning,</hi> or <hi rend="ital" TEIform="hi">a learner,</hi>] is applied; not <foreign lang="ar" TEIform="foreign">EaAlimN</foreign>. (IJ, TA.) <foreign lang="ar" TEIform="foreign">EaAlimN</foreign> is also expl. as signifying One <hi rend="ital" TEIform="hi">who does according to his knowledge.</hi> (TA.) ―         -b2-  See also <foreign lang="ar" TEIform="foreign">EaliymN</foreign>: and <foreign lang="ar" TEIform="foreign">A^aEolamu</foreign>.       -A2-  And see <foreign lang="ar" TEIform="foreign">AlEaAlamu</foreign>.    </entryFree> 
+               <entryFree id="n30366" key="EayolamN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">EayolamN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> 
+                  <hi rend="ital" TEIform="hi">A well having much water:</hi> (S, K:) or <hi rend="ital" TEIform="hi">of which the water is salt:</hi> (K:) and <hi rend="ital" TEIform="hi">a wide well:</hi> and sometimes a man was reviled by the saying, <foreign lang="ar" TEIform="foreign">yaA A@bona AlEayolami</foreign>, referring to the width of his mother [in respect of the <foreign lang="ar" TEIform="foreign">faroj</foreign>]: (TA:) pl. <foreign lang="ar" TEIform="foreign">EayaAlimu</foreign> or <foreign lang="ar" TEIform="foreign">EayaAliymu</foreign>. (S, accord. to different copies: in the TA, in this instance, the latter.) ―         -b2-  And The <hi rend="ital" TEIform="hi">sea:</hi> (S, K:) pl. <foreign lang="ar" TEIform="foreign">EayaAlimu</foreign>. (TA.) ―         -b3-  And The <hi rend="ital" TEIform="hi">water upon which is the earth:</hi> (S, K:) or <hi rend="ital" TEIform="hi">water concealed,</hi> or <hi rend="ital" TEIform="hi">covered, in the earth;</hi> or <hi rend="ital" TEIform="hi">beneath layers,</hi> or <hi rend="ital" TEIform="hi">strata, of earth;</hi> mentioned by Kr: (TA:) [<foreign lang="ar" TEIform="foreign">Eayolamu</foreign> 
+                  <foreign lang="ar" TEIform="foreign">AlmaA='i</foreign> occurs in the JK and TA in art. <foreign lang="ar" TEIform="foreign">xsf</foreign>, and is there plainly shown to mean <hi rend="ital" TEIform="hi">the water that is beneath a mountain,</hi> or <hi rend="ital" TEIform="hi">stratum of rock:</hi> (see also <foreign lang="ar" TEIform="foreign">gay~ivN</foreign>: and see <foreign lang="ar" TEIform="foreign">gayolamN</foreign>:) and it is said that] <foreign lang="ar" TEIform="foreign">AlmaA^'u</foreign> 
+                  <foreign lang="ar" TEIform="foreign">AlEayolamu</foreign> means <hi rend="ital" TEIform="hi">copious water.</hi> (Ham p. 750.) ―         -b4-  And <hi rend="ital" TEIform="hi">A large cooking-pot.</hi> (T, TA voce <foreign lang="ar" TEIform="foreign">hilojaAbN</foreign>.)       -A2-  Also <hi rend="ital" TEIform="hi">Plump,</hi> and <hi rend="ital" TEIform="hi">soft, tender,</hi> or <hi rend="ital" TEIform="hi">delicate.</hi> (S, K.)       -A3-  And The <hi rend="ital" TEIform="hi">frog.</hi> (AAF, K. [This meaning is also assigned to <foreign lang="ar" TEIform="foreign">gayolamN</foreign>.]) ―         -b2-  And <hi rend="ital" TEIform="hi">i. q.</hi> ↓ 
+      <orth type="arrow" lang="ar">EayolaAmN</orth>; (K;) which signifies <hi rend="ital" TEIform="hi">A male hyena;</hi> (S, K;) occurring in a trad. (<foreign lang="ar" TEIform="foreign">xabar</foreign>) respecting Abraham, relating that he will take up his father to pass with him the [bridge called] <foreign lang="ar" TEIform="foreign">SiraAT</foreign>, and will look at him, and lo, he will be <foreign lang="ar" TEIform="foreign">EayolaAmN A^amodaru</foreign> [<hi rend="ital" TEIform="hi">a male hyena inflated in the sides, big in the belly,</hi> or <hi rend="ital" TEIform="hi">having his sides defiled with earth</hi> or <hi rend="ital" TEIform="hi">dust</hi>]. (TA.)    </entryFree> 
+               <entryFree id="n30367" key="EayolaAmN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">EayolaAmN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>: see the next preceding sentence.    </entryFree> 
+               <entryFree id="n30368" key="A^aEolamu" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">A^aEolamu</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> [<hi rend="ital" TEIform="hi">More,</hi> and <hi rend="ital" TEIform="hi">most, knowing</hi> or <hi rend="ital" TEIform="hi">learned</hi>]. Applied to God, [it may often be rendered <hi rend="ital" TEIform="hi">Supreme in knowledge:</hi> or <hi rend="ital" TEIform="hi">omniscient:</hi> but often, in this case,] it means [simply] ↓ 
+      <orth type="arrow" lang="ar">EaAlimN</orth> [in the sense of <hi rend="ital" TEIform="hi">knowing,</hi> or <hi rend="ital" TEIform="hi">cognizant</hi>]. (Jel in iii. 31, and I'Ak p. 240.) [Therefore <foreign lang="ar" TEIform="foreign">Aall~`hu A^aEolamu</foreign> virtually means, sometimes, <hi rend="ital" TEIform="hi">God knows best;</hi> or <hi rend="ital" TEIform="hi">knows all things:</hi> and sometimes, simply, <hi rend="ital" TEIform="hi">God knows.</hi>]       -A2-  Also [<hi rend="ital" TEIform="hi">Harelipped;</hi> i. e.] <hi rend="ital" TEIform="hi">having a fissure in his upper lip:</hi> (S, Mgh, Msb, K:) or <hi rend="ital" TEIform="hi">in one of its two sides:</hi> (K:) the camel is said to be <foreign lang="ar" TEIform="foreign">AElm</foreign> because of the fissure in his upper lip: when the fissure is in the lower lip, the epithet <foreign lang="ar" TEIform="foreign">A^afolaHu</foreign> is used: and <foreign lang="ar" TEIform="foreign">A^a$oramu</foreign> is used in both of these, and also in other, similar, senses: (TA:) the fem. of <foreign lang="ar" TEIform="foreign">A^aEolamu</foreign> is <foreign lang="ar" TEIform="foreign">EalomaA='u</foreign>: (S, Msb, TA:) which is likewise applied to a lip (<foreign lang="ar" TEIform="foreign">$afapN</foreign>). (TA.) ―         -b2-  <foreign lang="ar" TEIform="foreign">AlEalomaA='u</foreign> signifies also <hi rend="ital" TEIform="hi">The coat of mail:</hi> (K:) mentioned by Sh, in the book entitled <foreign lang="ar" TEIform="foreign">kitaAbu Als~ilaAHi</foreign>; but as not heard by him except in a verse of Zuheyr Ibn-Khabbáb [?]. (TA.)    </entryFree> 
+               <entryFree id="n30369" key="A^uEoluwmapN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">A^uEoluwmapN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>: see <foreign lang="ar" TEIform="foreign">EalaAmapN</foreign>, in two places.    </entryFree> 
+               <entryFree id="n30370" key="tiEolimapN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">tiEolimapN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> and <foreign lang="ar" TEIform="foreign">tiEolaAmapN</foreign>: see <foreign lang="ar" TEIform="foreign">Eal~aAmN</foreign>; each in two places.    </entryFree> 
+               <entryFree id="n30371" key="maEolamN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">maEolamN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> 
+                  <hi rend="ital" TEIform="hi">i. q.</hi> 
+                  <foreign lang="ar" TEIform="foreign">maZin~apN</foreign>; <foreign lang="ar" TEIform="foreign">maEolamu Al$~aYo'i</foreign> signifying <foreign lang="ar" TEIform="foreign">maZin~atuhu</foreign>; (K, TA;) as meaning <hi rend="ital" TEIform="hi">The place in which is known the existence of the thing:</hi> (Msb in art. <foreign lang="ar" TEIform="foreign">Zn</foreign>:) pl. <foreign lang="ar" TEIform="foreign">maEaAlimu</foreign>; (TA;) which is the <hi rend="ital" TEIform="hi">contr. of</hi> 
+                  <foreign lang="ar" TEIform="foreign">majaAhilu</foreign>, pl. of <foreign lang="ar" TEIform="foreign">majohalN</foreign> [q. v.] as applied to a land; meaning <hi rend="ital" TEIform="hi">in which are signs of the way.</hi> (TA in art. <foreign lang="ar" TEIform="foreign">jhl</foreign>.) And hence, [<hi rend="ital" TEIform="hi">A person in whom is known the existence</hi> of a quality &amp;c.:] one says, <foreign lang="ar" TEIform="foreign">huwa maEolamN liloxayori</foreign> [<hi rend="ital" TEIform="hi">He is one in whom good,</hi> or <hi rend="ital" TEIform="hi">goodness, is known to be</hi>]. (TA.) ―         -b2-  Also <hi rend="ital" TEIform="hi">A thing,</hi> (K,) or <hi rend="ital" TEIform="hi">a mark, trace,</hi> or <hi rend="ital" TEIform="hi">track,</hi> (S, TA,) <hi rend="ital" TEIform="hi">by which one guides himself,</hi> or <hi rend="ital" TEIform="hi">is guided,</hi> (S, K, TA,) <hi rend="ital" TEIform="hi">to the road,</hi> or <hi rend="ital" TEIform="hi">way;</hi> (S, TA;) as also ↓ 
+      <orth type="arrow" lang="ar">Eul~aAmapN</orth> and ↓ 
+      <orth type="arrow" lang="ar">EalomN</orth>: (K: [in several copies of which, in all as far as I know, <foreign lang="ar" TEIform="foreign">waAlEalomu</foreign> is here put in the place of <foreign lang="ar" TEIform="foreign">wAlEalomi</foreign>; whereby <foreign lang="ar" TEIform="foreign">AlEalomu</foreign> is made to be syn. with <foreign lang="ar" TEIform="foreign">AlEaAlamu</foreign>: but accord. to SM, it is syn. with <foreign lang="ar" TEIform="foreign">AlmaEolamu</foreign>, as is shown by what here follows:]) and hence a reading in the Kur [xliii. 61], ↓ 
+      <orth type="arrow" lang="ar">waA_in~ahu laEalomN</orth> 
+                  <foreign lang="ar" TEIform="foreign">lils~aAEapi</foreign>, meaning <hi rend="ital" TEIform="hi">And verily he,</hi> i. e. Jesus, by his appearing, and descending to the earth, shall be <hi rend="ital" TEIform="hi">a sign</hi> of the approach <hi rend="ital" TEIform="hi">of the hour</hi> [of resurrection]: it is also said, in a trad., that on the day of resurrection there shall not be a <foreign lang="ar" TEIform="foreign">maEolam</foreign> for any one: and the pl. is <foreign lang="ar" TEIform="foreign">maEaAlimu</foreign>. (TA.) And <foreign lang="ar" TEIform="foreign">maEolamu AlT~iriyqi</foreign> signifies <hi rend="ital" TEIform="hi">The indication,</hi> or <hi rend="ital" TEIform="hi">indicator, of the road,</hi> or <hi rend="ital" TEIform="hi">way.</hi> (TA.) ―         -b3-  [And hence it signifies likewise <hi rend="ital" TEIform="hi">An indication,</hi> or <hi rend="ital" TEIform="hi">a symptom,</hi> of anything; like <foreign lang="ar" TEIform="foreign">EalaAmapN</foreign>.] ―         -b4-  See also <foreign lang="ar" TEIform="foreign">EalamN</foreign>, last quarter.    </entryFree> 
+               <entryFree id="n30372" key="muEolamN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">muEolamN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> pass. part. n. of <foreign lang="ar" TEIform="foreign">A^aEolama</foreign> [q. v.] in the phrase <foreign lang="ar" TEIform="foreign">AElm Alv~awoba</foreign>, and thus applied as an epithet to a garment, or piece of cloth: (S:) [and also in other senses: thus in a verse of 'Antarah cited voce <foreign lang="ar" TEIform="foreign">ma$uwfN</foreign>:] and applied to a <foreign lang="ar" TEIform="foreign">qidoH</foreign> [or gamingarrow] as meaning <hi rend="ital" TEIform="hi">Having a mark</hi> [<hi rend="ital" TEIform="hi">made</hi>] <hi rend="ital" TEIform="hi">upon it.</hi> (TA.) ―         -b2-  [See also a verse of 'Antarah cited voce <foreign lang="ar" TEIform="foreign">mi$ak~N</foreign>.]    </entryFree> 
+               <entryFree id="n30373" key="muEolimN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">muEolimN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> act. part. n. of <foreign lang="ar" TEIform="foreign">A^aEolama</foreign> [q. v.] in the phrase <foreign lang="ar" TEIform="foreign">AElm Alv~awoba</foreign>: [and in other senses:] ―         -b2-  thus also of the same verb in the phrase <foreign lang="ar" TEIform="foreign">AElm AlfaArisu</foreign>. (S.)    </entryFree> 
+               <entryFree id="n30374" key="muEal~amN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">muEal~amN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> [pass. part. n. of 2, in all its senses: ―         -b2-  and hence particularly signifying] <hi rend="ital" TEIform="hi">Directed by inspiration to that which is right and good.</hi> (TA.)    </entryFree> 
+               <entryFree id="n30375" key="muEal~imN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">muEal~imN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> [act. part. n. of 2, in all its senses: and generally meaning] <hi rend="ital" TEIform="hi">A teacher.</hi> (KL.) ―         -b2-  [It is now also a common title of address to a Christian and to a Jew.]    </entryFree> 
+               <entryFree id="n30376" key="maEoluwmN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">maEoluwmN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> [<hi rend="ital" TEIform="hi">Known;</hi> &amp;c.]. <foreign lang="ar" TEIform="foreign">Alwaqotu AlmaEoluwmu</foreign> [mentioned in the Kur xv. 38 and xxxviii. 82] means [<hi rend="ital" TEIform="hi">The time of</hi>] <hi rend="ital" TEIform="hi">the resurrection.</hi> (TA.) And <foreign lang="ar" TEIform="foreign">AlA^ay~aAmu</foreign> 
+                  <foreign lang="ar" TEIform="foreign">AlmaEoluwmaAtu</foreign> [mentioned in the Kur xxii. 29] means <pb n="2142" TEIform="pb"/> [<hi rend="ital" TEIform="hi">The first</hi>] <hi rend="ital" TEIform="hi">ten days of Dhu-l-Hijjeh,</hi> (S, Mgh, Msb, K,) <hi rend="ital" TEIform="hi">the last of which is the day of the sacrifice.</hi> (TA.) ―         -b2-  [In grammar, The <hi rend="ital" TEIform="hi">active voice.</hi>]    </entryFree> 
+               <entryFree id="n30377" key="mutaEal~imN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">mutaEal~imN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>: see <foreign lang="ar" TEIform="foreign">EaAlimN</foreign>.   </entryFree> 
+            </div2> 
+             
+         </div1>
+      </body>
+   </text>
+</TEI.2>

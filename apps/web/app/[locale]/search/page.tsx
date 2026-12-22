@@ -9,7 +9,7 @@ import { RecentSearches, RememberSearch } from '@/components/search/Recent';
 
 type Result = ApiResponse<'search'>;
 type Scope = Result['groups'][number]['scope'];
-const SCOPES: Scope[] = ['hadith', 'books', 'quran', 'pages', 'duas', 'narrators'];
+const SCOPES: Scope[] = ['hadith', 'books', 'quran', 'pages', 'duas', 'narrators', 'dictionary'];
 const GRADES: GradeCode[] = ['sahih', 'muwaththaq', 'hasan', 'daif', 'majhul', 'mursal'];
 const PER_GROUP = 5;
 const PER_PAGE = 20;

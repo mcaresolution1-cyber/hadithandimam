@@ -173,6 +173,27 @@ development). A PDF is visible when its book is visible and its ingestion reache
 
 Uploads over `PDF_UPLOAD_MAX_MB` answer 413 (`too_large`).
 
+## Dictionary (milestone 11)
+
+- `GET /v1/dictionary/lookup?word`: one Arabic word as it appears in the text. Matched by its
+  exact vowelled form, then the dictionary form, then without vowels, then with clitics stripped
+  (`via`: `form`, `norm`, `clitics` or `none`). Returns up to four `analyses` (lemma, root with
+  `#` for a weak letter or hamza, part of speech, pattern, English and Urdu gloss, number,
+  gender and pattern of the exact form when it was analysed as written, frequency), `lexicon` (Lane articles for the root; the article that treats this word is
+  `match: true` and complete, the others are excerpts with `truncated: true`), `related` (other
+  lemmas from the root), `occurrences` (count and three samples), and `sources` with licence and
+  attribution. Arabic runs in lexicon text sit between U+E002 and U+E003; the looked-up word in a
+  snippet between U+E000 and U+E001. An unknown word is a 200 with empty lists.
+- `GET /v1/dictionary/search?q&limit&offset`: lemmas by Arabic (vowels optional), root or
+  English/Urdu meaning, most frequent first among equal matches. Meilisearch `dictionary` index,
+  or Postgres when it is down.
+- `GET /v1/dictionary/occurrences?lemma&offset&limit`: hadith that use a lemma, in library order,
+  each once with the word marked.
+- `GET /v1/dictionary/entries/{id}`: one lexicon article in full with its source.
+
+Entries from a source that is not cleared (or non-commercial while
+`ALLOW_NONCOMMERCIAL_SOURCES` is off) are never returned; occurrences follow the usual book rule.
+
 ## Rules every content route follows
 
 - **Only licensed content is served.** A book is visible when it is `published`, its source is

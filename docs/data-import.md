@@ -97,6 +97,37 @@ node data/scripts/make-pdf-fixtures.cjs   # regenerate them (Chromium + Amiri)
 The fixtures are typeset from the Thaqalayn fixture rows (CC BY 4.0): one scan (image only) and
 one with a text layer. The book is marked as a test fixture.
 
+## Dictionary (milestone 11)
+
+Two parts, both offline: the live site only reads the tables they fill.
+
+- **Lane's Lexicon** (`pnpm run import lane`): clones `laneslexicon/xml` (the Perseus TEI edition
+  with the Lane's Lexicon project's corrections) into `data/raw/lane` and stores every entry
+  (`entryFree`) under its root, in article order: 44,820 entries, 4,999 roots, about 25 s. Lane
+  writes Arabic in his own Buckwalter variant; `laneToArabic` converts it (including the `^`, `_`
+  and `@` hamza and madda marks), and Arabic runs in the definitions are kept between U+E002 and
+  U+E003 so the reader can set them as Arabic.
+- **Word index** (`pnpm run import word-index`): every distinct Arabic word form in the hadith and
+  the Quran goes once through CAMeL Tools (`calima-msa-r13` morphology with its MLE
+  disambiguator, out of context). The best analysis gives a lemma (stored as a `camel` dictionary
+  entry with root, part of speech, pattern and English gloss; Urdu glosses come from the project
+  glossary where it has the word), stored in `word_forms` with up to three alternatives. Then
+  `word_index` gets one row per hadith token. Runs are incremental: forms already analysed are not
+  sent again, so a new book only analyses its new words. `--book <slug>` rebuilds one book.
+  `pnpm run import dictionary` runs both.
+
+CAMeL Tools is Python. Set it up once with `bash data/python/setup.sh` (a virtualenv in
+`data/.venv`, about 125 MB of data in `data/raw/camel`); `CAMEL_PYTHON` and `CAMELTOOLS_DATA`
+override the paths. `seed:dev` skips the dictionary with a warning when it is missing. Run these
+imports from a machine with the repository (they write to the database); the workers image does
+not include Python.
+
+Measured on the dev library: 220,408 distinct forms (26,154 hadith and 6,236 ayahs, 2.29 million
+tokens) analysed in about 5 minutes; 83,818 lemmas; 2,184,672 index rows; 8,567 forms (1.5% of
+tokens) had no analysis. Roots link CAMeL to Lane through `root_key` (weak letters and hamza
+folded): 2,493 of 3,088 CAMeL roots, covering 90% of analysed tokens, have a Lane article. Table
+sizes: `word_index` 192 MB, `word_forms` 134 MB, `dictionary_entries` 54 MB.
+
 ## Known limitations
 
 - **Page numbers in text books are file-sequence numbers** (page 1 = the first block of the file).
@@ -106,6 +137,12 @@ one with a text layer. The book is marked as a test fixture.
   can appear more than once. Merging and translating authors is an admin task (milestone 9).
 - **Urdu surah names** are not in any cleared source and are left empty.
 - **Duas and ziyarat** have no cleared source yet, so nothing is imported for them.
+- **Dictionary analyses are out of context.** Each form gets CAMeL's most likely reading on its
+  own, so homographs can be wrong (عَلِمَ "he knew" and عَلَمٌ "flag" share a spelling without
+  vowels; vowelled text helps). The reader labels the analysis as automatic and lists the other
+  readings. CAMeL's model is for Modern Standard Arabic, so classical words are sometimes missed.
+- **Lisan al-Arab is not imported.** No digital edition with a clear licence was found (OpenITI's
+  text is CC BY-NC-SA and its provenance per edition is unclear), so only Lane is shown.
 - **OCR quality**: Tesseract reads clean modern Naskh well (about 0.6–0.9 confidence on the
   fixtures) but struggles with dense vowel marks, Nastaliq and old lithographs. Every OCR page is
   marked unreviewed until a reviewer approves it.

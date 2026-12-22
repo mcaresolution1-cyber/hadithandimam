@@ -857,3 +857,221 @@
 .pdf-toolbar a {
   white-space: nowrap;
 }
+
+/* ---------------------------------------------------------------- Dictionary (M11) */
+::highlight(hl-dict) {
+  background-color: color-mix(in srgb, var(--hl-accent) 35%, transparent);
+}
+main[data-dict] [lang='ar'] {
+  -webkit-tap-highlight-color: transparent;
+}
+.dict-sheet {
+  min-height: 160px;
+}
+.dict-view {
+  gap: 18px;
+}
+.dict-head {
+  display: grid;
+  gap: 8px;
+}
+.dict-form {
+  font-family: var(--hl-font-arabic);
+  font-size: 34px;
+  line-height: 1.6;
+  margin: 0;
+}
+.dict-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+}
+.dict-facts > div {
+  display: grid;
+  gap: 2px;
+}
+.dict-facts dt {
+  font-size: 13px;
+  color: var(--hl-ink-muted);
+}
+.dict-facts dd {
+  margin: 0;
+  font-family: var(--hl-font-arabic);
+  font-size: 22px;
+  line-height: 1.6;
+}
+.dict-root {
+  letter-spacing: 0.08em;
+}
+.dict-morph {
+  font-size: 14px;
+  color: var(--hl-ink-muted);
+}
+.dict-meaning p {
+  margin: 0;
+}
+.dict-meaning p:first-child {
+  font-size: 18px;
+}
+.dict-ur {
+  font-family: var(--hl-font-urdu, var(--hl-font-arabic));
+  line-height: 2;
+}
+.dict-note {
+  margin-top: 6px !important;
+  font-size: 13px;
+  color: var(--hl-ink-muted);
+}
+.dict-h {
+  font-size: 15px;
+  margin: 0 0 6px;
+  color: var(--hl-ink-muted);
+  font-weight: 600;
+}
+.dict-alts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+.dict-alts a,
+.dict-chips a {
+  font-family: var(--hl-font-arabic);
+  font-size: 20px;
+}
+.dict-alt-gloss {
+  color: var(--hl-ink-muted);
+}
+.dict-lex__entry + .dict-lex__entry {
+  border-top: 1px solid var(--hl-hairline);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+.dict-lex__head {
+  margin: 0 0 4px;
+  font-family: var(--hl-font-arabic);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.dict-lex__p {
+  margin: 0 0 8px;
+  line-height: 1.7;
+  text-align: start;
+}
+.dict-ar-run {
+  font-family: var(--hl-font-arabic);
+  font-size: 1.15em;
+}
+.dict-more {
+  font-size: 14px;
+}
+.dict-more--button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--hl-primary);
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: 32px;
+}
+.dict-chips {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dict-chips a {
+  display: inline-block;
+  padding: 2px 12px;
+  border: 1px solid var(--hl-hairline);
+  border-radius: 999px;
+  text-decoration: none;
+  color: inherit;
+  background: var(--hl-paper);
+}
+.dict-chips a:hover {
+  border-color: var(--hl-primary);
+}
+.dict-occ {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  display: grid;
+  gap: 8px;
+}
+.dict-occ a {
+  display: grid;
+  gap: 2px;
+  color: inherit;
+  text-decoration: none;
+  font-family: var(--hl-font-arabic);
+  font-size: 18px;
+  line-height: 1.9;
+}
+.dict-occ--full {
+  gap: 0;
+}
+.dict-occ--full li + li {
+  border-top: 1px solid var(--hl-hairline);
+}
+.dict-occ--full a {
+  padding: 10px 0;
+}
+.dict-occ__meta {
+  font-family: var(--hl-font-ui, inherit);
+  font-size: 13px;
+  color: var(--hl-ink-muted);
+}
+.dict-occ mark,
+.dict-result mark {
+  background: color-mix(in srgb, var(--hl-accent) 30%, transparent);
+  color: inherit;
+  border-radius: 3px;
+}
+.dict-sources p {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--hl-ink-muted);
+}
+.dict-crumbs {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.dict-results {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+  display: grid;
+  gap: 0;
+  background: var(--hl-paper);
+  border: 1px solid var(--hl-hairline);
+  border-radius: 12px;
+}
+.dict-results li + li {
+  border-top: 1px solid var(--hl-hairline);
+}
+.dict-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 10px 16px;
+  color: inherit;
+  text-decoration: none;
+}
+.dict-result:hover {
+  background: color-mix(in srgb, var(--hl-primary) 6%, transparent);
+}
+.dict-result__word {
+  font-family: var(--hl-font-arabic);
+  font-size: 22px;
+  min-width: 5em;
+}
+.dict-result__gloss {
+  color: var(--hl-ink-muted);
+}

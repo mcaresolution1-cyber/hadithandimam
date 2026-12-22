@@ -5,6 +5,8 @@ import { importFawazQuran } from './fawaz-quran.js';
 import { importBooksCollection } from './bookscollection.js';
 import { importGlossary } from './glossary.js';
 import { importPdfFixtures } from './pdf/fixtures.js';
+import { importLane } from './dictionary/lane.js';
+import { buildWordIndex } from './dictionary/camel.js';
 
 export const IMPORT_KINDS = [
   'thaqalayn',
@@ -14,6 +16,9 @@ export const IMPORT_KINDS = [
   'bookscollection',
   'glossary',
   'pdf-fixtures',
+  'lane',
+  'word-index',
+  'dictionary',
   'dev-subset',
   'all',
 ] as const;
@@ -64,6 +69,16 @@ export async function runImport(db: Db, kind: ImportKind, args: ImportArgs = {})
     case 'pdf-fixtures':
       results['pdf-fixtures'] = await importPdfFixtures(db);
       break;
+    case 'lane':
+      results.lane = await importLane(db, args);
+      break;
+    case 'word-index':
+      results['word-index'] = await buildWordIndex(db, args);
+      break;
+    case 'dictionary':
+      results.lane = await importLane(db, args);
+      results['word-index'] = await buildWordIndex(db, args);
+      break;
     case 'dev-subset':
       results.thaqalayn = await importThaqalayn(db, { ...args, ...DEV_SUBSET.thaqalayn });
       await quran();
@@ -76,12 +91,21 @@ export async function runImport(db: Db, kind: ImportKind, args: ImportArgs = {})
       } catch (e) {
         console.warn(`[pdf-fixtures] skipped: ${e instanceof Error ? e.message : String(e)}`);
       }
+      // Needs git access and CAMeL Tools (data/python/setup.sh).
+      try {
+        results.lane = await importLane(db, args);
+        results['word-index'] = await buildWordIndex(db, args);
+      } catch (e) {
+        console.warn(`[dictionary] skipped: ${e instanceof Error ? e.message : String(e)}`);
+      }
       break;
     case 'all':
       results.thaqalayn = await importThaqalayn(db, args);
       await quran();
       results.bookscollection = await importBooksCollection(db, args);
       results.glossary = await importGlossary(db);
+      results.lane = await importLane(db, args);
+      results['word-index'] = await buildWordIndex(db, args);
       break;
     default:
       throw new Error(

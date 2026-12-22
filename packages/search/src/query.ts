@@ -37,6 +37,8 @@ export interface Target {
   ayah?: number;
   dua?: string;
   narrator?: number;
+  /** Dictionary word (open /dictionary/{word}). */
+  word?: string;
 }
 
 export interface SearchHit {
@@ -95,6 +97,7 @@ const CROP: Record<Scope, string[]> = {
   pages: ['ar:40'],
   duas: ['ar:30', 'en:30', 'ur:30'],
   narrators: [],
+  dictionary: [],
 };
 
 type Raw = Record<string, unknown> & { _formatted?: Record<string, unknown> };
@@ -183,6 +186,17 @@ function toHit(scope: Scope, d: Raw): SearchHit {
         kind: d.category as string,
         title: { ar: f.title_ar ?? null, en: f.title_en ?? null, ur: f.title_ur ?? null },
         target: { dua: d.slug as string },
+      };
+    case 'dictionary':
+      return {
+        ...base,
+        kind: 'word',
+        snippets: [
+          ...(d.en ? [{ lang: 'en' as const, text: (f.en ?? (d.en as string)) as string }] : []),
+          ...(d.ur ? [{ lang: 'ur' as const, text: (f.ur ?? (d.ur as string)) as string }] : []),
+        ],
+        title: { ar: f.ar ?? (d.ar as string), en: null, ur: null },
+        target: { word: d.ar as string },
       };
     case 'narrators':
       return {
@@ -289,6 +303,34 @@ export async function searchPostgres(db: Db, p: SearchParams): Promise<SearchRes
           grade: [],
           number: (r.number as number) ?? null,
           target: { book: r.slug as string, hadith: Number(r.id) },
+        })),
+      });
+    } else if (scope === 'dictionary') {
+      const rows = await exec(
+        arabic
+          ? sql`select id, lemma, root, gloss_en, gloss_ur, count(*) over() as total from dictionary_entries
+                where lexicon = 'camel' and pos <> 'noun_prop' and lemma_norm like ${like}
+                order by (lemma_norm = ${query}) desc, freq desc limit ${limit}`
+          : sql`select id, lemma, root, gloss_en, gloss_ur, count(*) over() as total from dictionary_entries
+                where lexicon = 'camel' and pos <> 'noun_prop' and lower(gloss_en) like ${like}
+                order by freq desc limit ${limit}`,
+      );
+      groups.push({
+        scope,
+        total: Number(rows[0]?.total ?? 0),
+        hits: rows.map((r) => ({
+          id: `d${r.id}`,
+          scope,
+          kind: 'word',
+          title: { ar: r.lemma as string, en: null, ur: null },
+          snippets: [
+            ...(r.gloss_en ? [{ lang: 'en' as const, text: String(r.gloss_en) }] : []),
+            ...(r.gloss_ur ? [{ lang: 'ur' as const, text: String(r.gloss_ur) }] : []),
+          ],
+          book: null,
+          grade: [],
+          number: null,
+          target: { word: r.lemma as string },
         })),
       });
     } else if (scope === 'quran' && arabic) {

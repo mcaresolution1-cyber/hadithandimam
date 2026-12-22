@@ -35,6 +35,17 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-ara tesseract-ocr-urd tesseract-ocr-fas
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Cache CAMeL Tools (virtualenv and calima-msa-r13 data)
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/.venv
+            data/raw/camel
+          key: camel-${{ runner.os }}-py3.13-${{ hashFiles('data/python/requirements.txt') }}
+      - name: CAMeL Tools for the dictionary tests
+        run: bash data/python/setup.sh
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - run: pnpm lint

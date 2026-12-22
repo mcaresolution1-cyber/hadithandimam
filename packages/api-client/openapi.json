@@ -2839,6 +2839,9 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
+          },
+          "word": {
+            "type": "string"
           }
         },
         "description": "Where the hit opens; the same shape on every platform"
@@ -2857,7 +2860,8 @@
               "quran",
               "pages",
               "duas",
-              "narrators"
+              "narrators",
+              "dictionary"
             ]
           },
           "kind": {
@@ -3027,7 +3031,8 @@
                     "quran",
                     "pages",
                     "duas",
-                    "narrators"
+                    "narrators",
+                    "dictionary"
                   ]
                 },
                 "total": {
@@ -3059,6 +3064,331 @@
           "marks",
           "groups",
           "ms"
+        ]
+      },
+      "WordAnalysisInput": {
+        "type": "object",
+        "properties": {
+          "lemmaId": {
+            "type": "number"
+          },
+          "lemma": {
+            "type": "string"
+          },
+          "root": {
+            "description": "CAMeL root letters; \"#\" is a weak letter or hamza",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pos": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pattern": {
+            "description": "CAMeL pattern of the looked-up form (digits are root letters); only for an exact form",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "glossEn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "glossUr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "description": "s, d or p; only for an exact form",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gender": {
+            "description": "m or f; only for an exact form",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "freq": {
+            "type": "number",
+            "description": "Uses in the indexed library"
+          }
+        },
+        "required": [
+          "lemmaId",
+          "lemma",
+          "root",
+          "pos",
+          "pattern",
+          "glossEn",
+          "glossUr",
+          "number",
+          "gender",
+          "freq"
+        ]
+      },
+      "LexiconEntryInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "lexicon": {
+            "type": "string"
+          },
+          "headword": {
+            "type": "string"
+          },
+          "root": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "Arabic runs sit between U+E002 and U+E003"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "match": {
+            "type": "boolean",
+            "description": "The headword is the analysed lemma"
+          }
+        },
+        "required": [
+          "id",
+          "lexicon",
+          "headword",
+          "root",
+          "text",
+          "truncated",
+          "match"
+        ]
+      },
+      "WordOccurrenceInput": {
+        "type": "object",
+        "properties": {
+          "hadith": {
+            "type": "number"
+          },
+          "number": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "book": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "object",
+                "properties": {
+                  "ar": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "ar",
+                  "en"
+                ]
+              }
+            },
+            "required": [
+              "slug",
+              "title"
+            ]
+          },
+          "volume": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "snippet": {
+            "type": "string",
+            "description": "The word sits between U+E000 and U+E001"
+          }
+        },
+        "required": [
+          "hadith",
+          "number",
+          "book",
+          "volume",
+          "snippet"
+        ]
+      },
+      "DictionaryLookupInput": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string"
+          },
+          "form": {
+            "type": "string",
+            "description": "The word as looked up (one Arabic word, tatweel removed)"
+          },
+          "via": {
+            "type": "string",
+            "enum": [
+              "form",
+              "norm",
+              "clitics",
+              "none"
+            ],
+            "description": "How the analysis was found"
+          },
+          "analyses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WordAnalysisInput"
+            },
+            "description": "Most likely first"
+          },
+          "lexicon": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "root": {
+                  "type": "string"
+                },
+                "entries": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LexiconEntryInput"
+                  }
+                }
+              },
+              "required": [
+                "root",
+                "entries"
+              ]
+            }
+          },
+          "related": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WordAnalysisInput"
+            }
+          },
+          "occurrences": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "number"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WordOccurrenceInput"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "items"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "license": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "attribution": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "name",
+                "license",
+                "attribution",
+                "url"
+              ]
+            }
+          },
+          "marks": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              },
+              "arStart": {
+                "type": "string"
+              },
+              "arEnd": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "start",
+              "end",
+              "arStart",
+              "arEnd"
+            ]
+          }
+        },
+        "required": [
+          "word",
+          "form",
+          "via",
+          "analyses",
+          "lexicon",
+          "related",
+          "occurrences",
+          "sources",
+          "marks"
         ]
       },
       "SubmissionInput": {
@@ -4258,6 +4588,104 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "DictionaryEntryInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "lexicon": {
+            "type": "string"
+          },
+          "headword": {
+            "type": "string"
+          },
+          "root": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "Arabic runs sit between U+E002 and U+E003"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "match": {
+            "type": "boolean",
+            "description": "The headword is the analysed lemma"
+          },
+          "lemma": {
+            "type": "string"
+          },
+          "pos": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "glossEn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "glossUr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "license": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "attribution": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "license",
+              "attribution",
+              "url"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "lexicon",
+          "headword",
+          "root",
+          "text",
+          "truncated",
+          "match",
+          "lemma",
+          "pos",
+          "glossEn",
+          "glossUr",
+          "source"
         ]
       },
       "Error": {
@@ -7180,6 +7608,9 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
+          },
+          "word": {
+            "type": "string"
           }
         },
         "additionalProperties": false,
@@ -7199,7 +7630,8 @@
               "quran",
               "pages",
               "duas",
-              "narrators"
+              "narrators",
+              "dictionary"
             ]
           },
           "kind": {
@@ -7375,7 +7807,8 @@
                     "quran",
                     "pages",
                     "duas",
-                    "narrators"
+                    "narrators",
+                    "dictionary"
                   ]
                 },
                 "total": {
@@ -7408,6 +7841,341 @@
           "marks",
           "groups",
           "ms"
+        ],
+        "additionalProperties": false
+      },
+      "WordAnalysis": {
+        "type": "object",
+        "properties": {
+          "lemmaId": {
+            "type": "number"
+          },
+          "lemma": {
+            "type": "string"
+          },
+          "root": {
+            "description": "CAMeL root letters; \"#\" is a weak letter or hamza",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pos": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pattern": {
+            "description": "CAMeL pattern of the looked-up form (digits are root letters); only for an exact form",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "glossEn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "glossUr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "description": "s, d or p; only for an exact form",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gender": {
+            "description": "m or f; only for an exact form",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "freq": {
+            "type": "number",
+            "description": "Uses in the indexed library"
+          }
+        },
+        "required": [
+          "lemmaId",
+          "lemma",
+          "root",
+          "pos",
+          "pattern",
+          "glossEn",
+          "glossUr",
+          "number",
+          "gender",
+          "freq"
+        ],
+        "additionalProperties": false
+      },
+      "LexiconEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "lexicon": {
+            "type": "string"
+          },
+          "headword": {
+            "type": "string"
+          },
+          "root": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "Arabic runs sit between U+E002 and U+E003"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "match": {
+            "type": "boolean",
+            "description": "The headword is the analysed lemma"
+          }
+        },
+        "required": [
+          "id",
+          "lexicon",
+          "headword",
+          "root",
+          "text",
+          "truncated",
+          "match"
+        ],
+        "additionalProperties": false
+      },
+      "WordOccurrence": {
+        "type": "object",
+        "properties": {
+          "hadith": {
+            "type": "number"
+          },
+          "number": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "book": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "object",
+                "properties": {
+                  "ar": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "ar",
+                  "en"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "slug",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "volume": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "snippet": {
+            "type": "string",
+            "description": "The word sits between U+E000 and U+E001"
+          }
+        },
+        "required": [
+          "hadith",
+          "number",
+          "book",
+          "volume",
+          "snippet"
+        ],
+        "additionalProperties": false
+      },
+      "DictionaryLookup": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string"
+          },
+          "form": {
+            "type": "string",
+            "description": "The word as looked up (one Arabic word, tatweel removed)"
+          },
+          "via": {
+            "type": "string",
+            "enum": [
+              "form",
+              "norm",
+              "clitics",
+              "none"
+            ],
+            "description": "How the analysis was found"
+          },
+          "analyses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WordAnalysis"
+            },
+            "description": "Most likely first"
+          },
+          "lexicon": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "root": {
+                  "type": "string"
+                },
+                "entries": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LexiconEntry"
+                  }
+                }
+              },
+              "required": [
+                "root",
+                "entries"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "related": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WordAnalysis"
+            }
+          },
+          "occurrences": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "number"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WordOccurrence"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "license": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "attribution": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "name",
+                "license",
+                "attribution",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "marks": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              },
+              "arStart": {
+                "type": "string"
+              },
+              "arEnd": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "start",
+              "end",
+              "arStart",
+              "arEnd"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "word",
+          "form",
+          "via",
+          "analyses",
+          "lexicon",
+          "related",
+          "occurrences",
+          "sources",
+          "marks"
         ],
         "additionalProperties": false
       },
@@ -8642,6 +9410,106 @@
         },
         "required": [
           "items"
+        ],
+        "additionalProperties": false
+      },
+      "DictionaryEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "lexicon": {
+            "type": "string"
+          },
+          "headword": {
+            "type": "string"
+          },
+          "root": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "Arabic runs sit between U+E002 and U+E003"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "match": {
+            "type": "boolean",
+            "description": "The headword is the analysed lemma"
+          },
+          "lemma": {
+            "type": "string"
+          },
+          "pos": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "glossEn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "glossUr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "license": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "attribution": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "license",
+              "attribution",
+              "url"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "lexicon",
+          "headword",
+          "root",
+          "text",
+          "truncated",
+          "match",
+          "lemma",
+          "pos",
+          "glossEn",
+          "glossUr",
+          "source"
         ],
         "additionalProperties": false
       }
@@ -19534,7 +20402,7 @@
             "in": "query",
             "name": "scope",
             "required": false,
-            "description": "Comma separated: hadith, books, quran, pages, duas, narrators. Default: all"
+            "description": "Comma separated: hadith, books, quran, pages, duas, narrators, dictionary. Default: all"
           },
           {
             "schema": {
@@ -19646,6 +20514,337 @@
           }
         }
       }
+    },
+    "/v1/dictionary/lookup": {
+      "get": {
+        "operationId": "dictionaryLookup",
+        "summary": "Look up an Arabic word: lemma, root, morphology, glosses, lexicon articles, related words and occurrences",
+        "tags": [
+          "dictionary"
+        ],
+        "description": "The word is matched by its exact vowelled form, then without vowels, then with clitics stripped. Analyses come from CAMeL Tools (calima-msa-r13); articles from public-domain lexicons.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "word",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DictionaryLookup"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dictionary/search": {
+      "get": {
+        "operationId": "dictionarySearch",
+        "summary": "Search dictionary words by Arabic (with or without vowels), root or English/Urdu meaning",
+        "tags": [
+          "dictionary"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "q",
+            "required": true
+          },
+          {
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "in": "query",
+            "name": "offset",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "engine": {
+                      "type": "string",
+                      "enum": [
+                        "meilisearch",
+                        "postgres"
+                      ]
+                    },
+                    "total": {
+                      "type": "number"
+                    },
+                    "hits": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SearchHit"
+                      }
+                    },
+                    "marks": {
+                      "type": "object",
+                      "properties": {
+                        "start": {
+                          "type": "string"
+                        },
+                        "end": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "start",
+                        "end"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "engine",
+                    "total",
+                    "hits",
+                    "marks"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dictionary/occurrences": {
+      "get": {
+        "operationId": "dictionaryOccurrences",
+        "summary": "Hadith that use a lemma, in library order, with the word marked",
+        "tags": [
+          "dictionary"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "lemma",
+            "required": true
+          },
+          {
+            "schema": {
+              "default": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "offset",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "number"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WordOccurrence"
+                      }
+                    },
+                    "marks": {
+                      "type": "object",
+                      "properties": {
+                        "start": {
+                          "type": "string"
+                        },
+                        "end": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "start",
+                        "end"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "total",
+                    "items",
+                    "marks"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dictionary/entries/{id}": {
+      "get": {
+        "operationId": "dictionaryEntry",
+        "summary": "One lexicon article or lemma in full, with its source",
+        "tags": [
+          "dictionary"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DictionaryEntry"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "servers": [
@@ -19666,6 +20865,10 @@
     {
       "name": "search",
       "description": "Keyword search with Arabic and Urdu normalisation"
+    },
+    {
+      "name": "dictionary",
+      "description": "Arabic word lookup: lemmas and roots (CAMeL Tools) and classical lexicons"
     },
     {
       "name": "duas",

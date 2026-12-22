@@ -30,13 +30,15 @@ const SearchTarget = z
     ayah: z.number().int().optional(),
     dua: z.string().optional(),
     narrator: z.number().int().optional(),
+    /** Dictionary word (open /dictionary/{word}). */
+    word: z.string().optional(),
   })
   .meta({
     id: 'SearchTarget',
     description: 'Where the hit opens; the same shape on every platform',
   });
 
-const SearchHit = z
+export const SearchHit = z
   .object({
     id: z.string(),
     scope: ScopeE,

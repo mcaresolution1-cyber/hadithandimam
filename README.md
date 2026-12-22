@@ -55,6 +55,14 @@ PDFs: admins upload them at `/admin/pdfs` (text extraction and OCR run in the wo
 queue) and review OCR at `/admin/ocr`; readers can offer one from `/requests`. See
 [docs/data-import.md](docs/data-import.md#pdf-ingestion-milestone-10).
 
+Dictionary: tapping an Arabic word anywhere in the reader opens its lemma, root, meaning and
+Lane's Lexicon article; `/dictionary` searches words. The data needs CAMeL Tools once:
+
+```bash
+bash data/python/setup.sh          # Python virtualenv + calima-msa-r13 data (GPL v2), ~125 MB
+pnpm run import dictionary         # Lane's Lexicon, then the lemma index (~6 minutes for all hadith)
+```
+
 Full stack in containers: `docker compose -f infra/docker-compose.yml --profile app up -d --build`.
 
 ## Checks

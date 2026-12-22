@@ -1526,6 +1526,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/dictionary/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Look up an Arabic word: lemma, root, morphology, glosses, lexicon articles, related words and occurrences
+         * @description The word is matched by its exact vowelled form, then without vowels, then with clitics stripped. Analyses come from CAMeL Tools (calima-msa-r13); articles from public-domain lexicons.
+         */
+        get: operations["dictionaryLookup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dictionary/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search dictionary words by Arabic (with or without vowels), root or English/Urdu meaning */
+        get: operations["dictionarySearch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dictionary/occurrences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hadith that use a lemma, in library order, with the word marked */
+        get: operations["dictionaryOccurrences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dictionary/entries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One lexicon article or lemma in full, with its source */
+        get: operations["dictionaryEntry"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2107,11 +2178,12 @@ export interface components {
             ayah?: number;
             dua?: string;
             narrator?: number;
+            word?: string;
         };
         SearchHitInput: {
             id: string;
             /** @enum {string} */
-            scope: "hadith" | "books" | "quran" | "pages" | "duas" | "narrators";
+            scope: "hadith" | "books" | "quran" | "pages" | "duas" | "narrators" | "dictionary";
             kind: string;
             title: {
                 ar: string | null;
@@ -2149,11 +2221,87 @@ export interface components {
             };
             groups: {
                 /** @enum {string} */
-                scope: "hadith" | "books" | "quran" | "pages" | "duas" | "narrators";
+                scope: "hadith" | "books" | "quran" | "pages" | "duas" | "narrators" | "dictionary";
                 total: number;
                 hits: components["schemas"]["SearchHitInput"][];
             }[];
             ms: number;
+        };
+        WordAnalysisInput: {
+            lemmaId: number;
+            lemma: string;
+            /** @description CAMeL root letters; "#" is a weak letter or hamza */
+            root: string | null;
+            pos: string | null;
+            /** @description CAMeL pattern of the looked-up form (digits are root letters); only for an exact form */
+            pattern: string | null;
+            glossEn: string | null;
+            glossUr: string | null;
+            /** @description s, d or p; only for an exact form */
+            number: string | null;
+            /** @description m or f; only for an exact form */
+            gender: string | null;
+            /** @description Uses in the indexed library */
+            freq: number;
+        };
+        LexiconEntryInput: {
+            id: number;
+            lexicon: string;
+            headword: string;
+            root: string | null;
+            /** @description Arabic runs sit between U+E002 and U+E003 */
+            text: string;
+            truncated: boolean;
+            /** @description The headword is the analysed lemma */
+            match: boolean;
+        };
+        WordOccurrenceInput: {
+            hadith: number;
+            number: number | string | null;
+            book: {
+                slug: string;
+                title: {
+                    ar: string | null;
+                    en: string | null;
+                };
+            };
+            volume: number | null;
+            /** @description The word sits between U+E000 and U+E001 */
+            snippet: string;
+        };
+        DictionaryLookupInput: {
+            word: string;
+            /** @description The word as looked up (one Arabic word, tatweel removed) */
+            form: string;
+            /**
+             * @description How the analysis was found
+             * @enum {string}
+             */
+            via: "form" | "norm" | "clitics" | "none";
+            /** @description Most likely first */
+            analyses: components["schemas"]["WordAnalysisInput"][];
+            lexicon: {
+                root: string;
+                entries: components["schemas"]["LexiconEntryInput"][];
+            }[];
+            related: components["schemas"]["WordAnalysisInput"][];
+            occurrences: {
+                total: number;
+                items: components["schemas"]["WordOccurrenceInput"][];
+            };
+            sources: {
+                key: string;
+                name: string;
+                license: string | null;
+                attribution: string | null;
+                url: string | null;
+            }[];
+            marks: {
+                start: string;
+                end: string;
+                arStart: string;
+                arEnd: string;
+            };
         };
         SubmissionInput: {
             id: string;
@@ -2399,6 +2547,27 @@ export interface components {
         };
         DuaListInput: {
             items: components["schemas"]["DuaSummaryInput"][];
+        };
+        DictionaryEntryInput: {
+            id: number;
+            lexicon: string;
+            headword: string;
+            root: string | null;
+            /** @description Arabic runs sit between U+E002 and U+E003 */
+            text: string;
+            truncated: boolean;
+            /** @description The headword is the analysed lemma */
+            match: boolean;
+            lemma: string;
+            pos: string | null;
+            glossEn: string | null;
+            glossUr: string | null;
+            source: {
+                name: string;
+                license: string | null;
+                attribution: string | null;
+                url: string | null;
+            };
         };
         Error: {
             error: {
@@ -2985,11 +3154,12 @@ export interface components {
             ayah?: number;
             dua?: string;
             narrator?: number;
+            word?: string;
         };
         SearchHit: {
             id: string;
             /** @enum {string} */
-            scope: "hadith" | "books" | "quran" | "pages" | "duas" | "narrators";
+            scope: "hadith" | "books" | "quran" | "pages" | "duas" | "narrators" | "dictionary";
             kind: string;
             title: {
                 ar: string | null;
@@ -3027,11 +3197,87 @@ export interface components {
             };
             groups: {
                 /** @enum {string} */
-                scope: "hadith" | "books" | "quran" | "pages" | "duas" | "narrators";
+                scope: "hadith" | "books" | "quran" | "pages" | "duas" | "narrators" | "dictionary";
                 total: number;
                 hits: components["schemas"]["SearchHit"][];
             }[];
             ms: number;
+        };
+        WordAnalysis: {
+            lemmaId: number;
+            lemma: string;
+            /** @description CAMeL root letters; "#" is a weak letter or hamza */
+            root: string | null;
+            pos: string | null;
+            /** @description CAMeL pattern of the looked-up form (digits are root letters); only for an exact form */
+            pattern: string | null;
+            glossEn: string | null;
+            glossUr: string | null;
+            /** @description s, d or p; only for an exact form */
+            number: string | null;
+            /** @description m or f; only for an exact form */
+            gender: string | null;
+            /** @description Uses in the indexed library */
+            freq: number;
+        };
+        LexiconEntry: {
+            id: number;
+            lexicon: string;
+            headword: string;
+            root: string | null;
+            /** @description Arabic runs sit between U+E002 and U+E003 */
+            text: string;
+            truncated: boolean;
+            /** @description The headword is the analysed lemma */
+            match: boolean;
+        };
+        WordOccurrence: {
+            hadith: number;
+            number: number | string | null;
+            book: {
+                slug: string;
+                title: {
+                    ar: string | null;
+                    en: string | null;
+                };
+            };
+            volume: number | null;
+            /** @description The word sits between U+E000 and U+E001 */
+            snippet: string;
+        };
+        DictionaryLookup: {
+            word: string;
+            /** @description The word as looked up (one Arabic word, tatweel removed) */
+            form: string;
+            /**
+             * @description How the analysis was found
+             * @enum {string}
+             */
+            via: "form" | "norm" | "clitics" | "none";
+            /** @description Most likely first */
+            analyses: components["schemas"]["WordAnalysis"][];
+            lexicon: {
+                root: string;
+                entries: components["schemas"]["LexiconEntry"][];
+            }[];
+            related: components["schemas"]["WordAnalysis"][];
+            occurrences: {
+                total: number;
+                items: components["schemas"]["WordOccurrence"][];
+            };
+            sources: {
+                key: string;
+                name: string;
+                license: string | null;
+                attribution: string | null;
+                url: string | null;
+            }[];
+            marks: {
+                start: string;
+                end: string;
+                arStart: string;
+                arEnd: string;
+            };
         };
         Submission: {
             id: string;
@@ -3277,6 +3523,27 @@ export interface components {
         };
         DuaList: {
             items: components["schemas"]["DuaSummary"][];
+        };
+        DictionaryEntry: {
+            id: number;
+            lexicon: string;
+            headword: string;
+            root: string | null;
+            /** @description Arabic runs sit between U+E002 and U+E003 */
+            text: string;
+            truncated: boolean;
+            /** @description The headword is the analysed lemma */
+            match: boolean;
+            lemma: string;
+            pos: string | null;
+            glossEn: string | null;
+            glossUr: string | null;
+            source: {
+                name: string;
+                license: string | null;
+                attribution: string | null;
+                url: string | null;
+            };
         };
     };
     responses: never;
@@ -9885,7 +10152,7 @@ export interface operations {
         parameters: {
             query: {
                 q: string;
-                /** @description Comma separated: hadith, books, quran, pages, duas, narrators. Default: all */
+                /** @description Comma separated: hadith, books, quran, pages, duas, narrators, dictionary. Default: all */
                 scope?: string;
                 book?: string;
                 author?: number;
@@ -9915,6 +10182,186 @@ export interface operations {
             };
             /** @description Default Response */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    dictionaryLookup: {
+        parameters: {
+            query: {
+                word: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DictionaryLookup"];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    dictionarySearch: {
+        parameters: {
+            query: {
+                q: string;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        engine: "meilisearch" | "postgres";
+                        total: number;
+                        hits: components["schemas"]["SearchHit"][];
+                        marks: {
+                            start: string;
+                            end: string;
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    dictionaryOccurrences: {
+        parameters: {
+            query: {
+                lemma: number;
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        total: number;
+                        items: components["schemas"]["WordOccurrence"][];
+                        marks: {
+                            start: string;
+                            end: string;
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    dictionaryEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DictionaryEntry"];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

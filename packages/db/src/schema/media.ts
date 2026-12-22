@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import {
   index,
   integer,
@@ -56,24 +57,57 @@ export const dictionaryEntries = pgTable(
   'dictionary_entries',
   {
     id: contentId(),
+    /** Root letters as the source gives them, in Arabic script (e.g. "قول"). */
     root: text(),
+    /** Weak letters and hamza folded to "#" (see rootKey in @hl/shared), for matching sources. */
+    rootKey: text(),
     lemma: text().notNull(),
+    /** Lemma without vowels, for lookup and search. */
+    lemmaNorm: text().notNull(),
     pattern: text(),
     pos: text(),
-    /** 'lisan', 'lane', ... (public-domain lexicons only). */
+    /** 'camel' (lemmas and glosses from CAMeL Tools), 'lane', 'lisan', ... */
     lexicon: text().notNull(),
+    /** Stable id within the lexicon (Lane's entry id, or CAMeL's lemma|pos). */
+    entryKey: text().notNull(),
+    /** Order inside the root article, for lexicons arranged by root. */
+    position: integer(),
     definitionAr: text(),
+    /** English article text; Arabic runs are wrapped in U+E002 … U+E003. */
+    definitionEn: text(),
     glossEn: text(),
     glossUr: text(),
+    /** How many indexed words use this lemma (CAMeL lemmas). */
+    freq: integer().notNull().default(0),
     sourceId: contentRef().references(() => sources.id, { onDelete: 'restrict' }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     index('dictionary_entries_root_idx').on(t.root),
-    uniqueIndex('dictionary_entries_lemma_lexicon_uq').on(t.lemma, t.lexicon),
+    index('dictionary_entries_root_key_idx').on(t.rootKey, t.lexicon),
+    uniqueIndex('dictionary_entries_lexicon_key_uq').on(t.lexicon, t.entryKey),
+    index('dictionary_entries_lemma_norm_trgm_idx').using('gin', sql`${t.lemmaNorm} gin_trgm_ops`),
     index('dictionary_entries_source_idx').on(t.sourceId),
   ],
+);
+
+/**
+ * Every distinct word form seen in the library, with its analysis. A tapped word is looked up
+ * here by its exact (vowelled) form, then by its unvowelled form.
+ */
+export const wordForms = pgTable(
+  'word_forms',
+  {
+    form: text().primaryKey(),
+    norm: text().notNull(),
+    lemmaId: contentRef().references(() => dictionaryEntries.id, { onDelete: 'set null' }),
+    /** CAMeL's best analysis plus alternatives: { root, pos, pattern, gloss, num, gen, score, alts }. */
+    analysis: jsonb().$type<Record<string, unknown>>(),
+    freq: integer().notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [index('word_forms_norm_idx').on(t.norm), index('word_forms_lemma_idx').on(t.lemmaId)],
 );
 
 export const wordIndex = pgTable(

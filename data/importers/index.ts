@@ -16,3 +16,5 @@ export * from './pdf/text.js';
 export * from './pdf/tools.js';
 export * from './pdf/pipeline.js';
 export * from './pdf/fixtures.js';
+export * from './dictionary/lane.js';
+export * from './dictionary/camel.js';

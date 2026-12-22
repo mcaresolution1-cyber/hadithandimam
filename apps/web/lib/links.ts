@@ -14,6 +14,8 @@ export const links = (locale: Locale) => ({
   quran: (surah?: number, ayah?: number) =>
     `/${locale}/quran${surah ? `/${surah}${ayah ? `#ayah-${ayah}` : ''}` : ''}`,
   duas: (slug?: string) => `/${locale}/duas${slug ? `/${slug}` : ''}`,
+  dictionary: (word?: string) =>
+    `/${locale}/dictionary${word ? `/${encodeURIComponent(word)}` : ''}`,
   search: (q?: string) => `/${locale}/search${q ? `?q=${encodeURIComponent(q)}` : ''}`,
 });
 
@@ -30,6 +32,8 @@ export interface Target {
   surah?: number;
   ayah?: number;
   dua?: string;
+  /** Dictionary word. */
+  word?: string;
 }
 
 export function hrefOf(locale: Locale, t: Target): string {
@@ -37,6 +41,7 @@ export function hrefOf(locale: Locale, t: Target): string {
   if (t.hadith) return L.hadith(t.hadith);
   if (t.surah) return L.quran(t.surah, t.ayah);
   if (t.dua) return L.duas(t.dua);
+  if (t.word) return L.dictionary(t.word);
   if (t.pdf) return L.pdf(t.pdf, t.page);
   if (t.book && t.page != null) return L.page(t.book, t.volume ?? 1, t.page);
   if (t.book && t.chapter != null && t.section != null)

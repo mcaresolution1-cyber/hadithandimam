@@ -141,7 +141,34 @@ export const SOURCE_REGISTER: SourceSeed[] = [
     termsUrl: 'https://github.com/CAMeL-Lab/camel_tools/blob/master/LICENSE',
     commercialOk: true,
     permissionStatus: 'cleared',
-    notes: 'Dictionary roots and lemmas.',
+    notes:
+      'Dictionary roots and lemmas (the code). Its Arabic morphology data is a separate entry.',
+  },
+  {
+    key: 'camel-calima-msa',
+    name: 'CAMeL Tools morphology data (calima-msa-r13)',
+    url: 'https://github.com/CAMeL-Lab/camel-tools-data',
+    license: 'GNU GPL v2',
+    attributionText:
+      'Lemmas, roots and English glosses from the CAMeL Tools calima-msa-r13 morphology database (derived from Aramorph, GNU GPL v2).',
+    termsUrl: 'https://www.gnu.org/licenses/old-licenses/gpl-2.0.html',
+    commercialOk: true,
+    permissionStatus: 'cleared',
+    notes:
+      'Used at import time to lemmatise the library. GPL v2: if the lemma/root/gloss data is ever redistributed in bulk (exports, offline packs), it must be offered under GPL v2 with its notices.',
+  },
+  {
+    key: 'lane-lexicon',
+    name: "Lane's Arabic-English Lexicon (Perseus / Lane's Lexicon project)",
+    url: 'https://github.com/laneslexicon/xml',
+    license: 'Public-domain text; Perseus digital edition CC BY-SA',
+    attributionText:
+      "Edward William Lane, An Arabic-English Lexicon (1863–93). Text provided by Perseus Digital Library, with funding from The U.S. Department of Education and The Max Planck Society; corrections by the Lane's Lexicon project.",
+    termsUrl: 'https://github.com/PerseusDL/lexica',
+    commercialOk: true,
+    permissionStatus: 'cleared',
+    notes:
+      'ShareAlike: redistributed Lane data must stay CC BY-SA, credit Perseus, and corrections should be offered back to Perseus.',
   },
   {
     key: 'quranic-arabic-corpus',
