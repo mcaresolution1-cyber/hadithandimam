@@ -1,0 +1,111 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('PWA', () => {
+  test.skip(({ isMobile }) => isMobile, 'one run is enough: the service worker is the same');
+
+  test('manifest, icons and service worker', async ({ page, request }) => {
+    const m = await (await request.get('/ur/manifest.webmanifest')).json();
+    expect(m).toMatchObject({
+      lang: 'ur',
+      dir: 'rtl',
+      display: 'standalone',
+      start_url: '/ur?source=pwa',
+    });
+    for (const i of m.icons) expect((await request.get(i.src)).status()).toBe(200);
+    await page.goto('/en');
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
+      'href',
+      '/en/manifest.webmanifest',
+    );
+    const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope);
+    expect(scope).toMatch(/\/$/);
+  });
+
+  test('download a volume, then read it offline', async ({ page, context }) => {
+    test.setTimeout(180_000);
+    await page.goto('/en/book/al-kafi');
+    await page.evaluate(async () => navigator.serviceWorker.ready);
+    await page.reload({ waitUntil: 'networkidle' }); // now controlled by the worker
+    expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+
+    await page
+      .getByRole('button', { name: /^Download/ })
+      .first()
+      .click();
+    await expect(page.getByRole('button', { name: /Downloaded/ }).first()).toBeVisible({
+      timeout: 90_000,
+    });
+
+    // Find a chapter and hadith deep in the pack that this browser never opened.
+    const pick = await page.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((res, rej) => {
+        const r = indexedDB.open('hadith-library');
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+      const packs = await new Promise<
+        {
+          data: {
+            book: { volumes: { number: number; sections: { id: number; number: number }[] }[] };
+            chapters: {
+              sectionId: number;
+              volume: number;
+              number: number;
+              hadith: { id: number }[];
+            }[];
+          };
+        }[]
+      >((res) => {
+        const q = db.transaction('packs').objectStore('packs').get('al-kafi:1');
+        q.onsuccess = () => res([q.result]);
+      });
+      const d = packs[0]!.data;
+      const c = d.chapters.filter((x) => x.hadith.length > 0)[20]!;
+      const sec = d.book.volumes
+        .find((v) => v.number === c.volume)!
+        .sections.find((s) => s.id === c.sectionId)!;
+      return {
+        path: `/en/book/al-kafi/${c.volume}/${sec.number}/${c.number}`,
+        hadith: c.hadith[0]!.id,
+        count: c.hadith.length,
+      };
+    });
+
+    // Offline, navigate the way a link does (page.goto can resolve without navigating while
+    // Playwright emulates offline with a service worker in control).
+    const go = async (path: string) => {
+      await page.evaluate((p) => (window.location.href = p), path);
+      await page.waitForURL(`**${path}`);
+      await page.waitForLoadState('load');
+    };
+    await context.setOffline(true);
+    await go(pick.path);
+    await expect(page.getByText('Reading offline')).toBeVisible();
+    await expect(page.locator('.hl-hadith-card')).toHaveCount(pick.count);
+    await expect(page.locator('.pwa-offline')).toContainText('Offline'); // banner
+    await expect(page).not.toHaveTitle(/^Offline/);
+
+    await go(`/en/hadith/${pick.hadith}`);
+    await expect(page.locator('.hl-hadith-card')).toHaveCount(1);
+
+    await go('/en/narrator/1');
+    await expect(page.getByText("This page isn't saved on this device yet.")).toBeVisible();
+    await expect(page.getByRole('link', { name: /Al-Kafi/ }).first()).toBeVisible();
+
+    await context.setOffline(false);
+    await page.goto('/en/me/downloads');
+    await expect(
+      page
+        .getByTestId('downloads')
+        .getByRole('link', { name: /Al-Kafi/ })
+        .first(),
+    ).toBeVisible();
+    const del = page.getByRole('button', { name: /^Delete: / });
+    await expect(del).toHaveCount(8); // Al-Kafi downloads volume by volume
+    for (let n = 8; n > 0; n--) {
+      await del.first().click();
+      await expect(del).toHaveCount(n - 1);
+    }
+    await expect(page.getByText('No downloads')).toBeVisible();
+  });
+});

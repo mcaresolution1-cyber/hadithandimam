@@ -239,3 +239,85 @@
   cursor: pointer;
   min-height: 44px;
 }
+
+/* PWA */
+.pwa-offline {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding: var(--hl-space-2) var(--hl-space-4);
+  padding-top: calc(var(--hl-space-2) + env(safe-area-inset-top));
+  background: var(--hl-ink);
+  color: var(--hl-paper);
+  font-size: 14px;
+  text-align: center;
+}
+.pwa-offline a {
+  color: inherit;
+}
+.pwa-card {
+  position: fixed;
+  z-index: 55;
+  inset-inline: var(--hl-space-4);
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  margin-inline: auto;
+  max-width: 480px;
+  display: flex;
+  align-items: center;
+  gap: var(--hl-space-3);
+  padding: var(--hl-space-3) var(--hl-space-4);
+  border: 1px solid var(--hl-border);
+  border-radius: var(--hl-radius-lg);
+  background: var(--hl-surface-raised);
+  box-shadow: var(--hl-shadow);
+  animation: hl-rise var(--hl-motion-base) var(--hl-motion-ease);
+}
+@media (min-width: 900px) {
+  .pwa-card {
+    bottom: var(--hl-space-5);
+    inset-inline: auto var(--hl-space-5);
+  }
+}
+.pwa-card__icon {
+  border-radius: 10px;
+  flex: none;
+}
+.pwa-card__text {
+  display: grid;
+  flex: 1;
+  font-size: 14px;
+}
+.pwa-card__text span {
+  color: var(--hl-ink-muted);
+}
+.pwa-ptr {
+  position: fixed;
+  z-index: 50;
+  top: calc(-36px + env(safe-area-inset-top));
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.pwa-ptr span {
+  padding: var(--hl-space-1) var(--hl-space-3);
+  border-radius: var(--hl-radius-pill);
+  background: var(--hl-surface-raised);
+  border: 1px solid var(--hl-border);
+  font-size: 13px;
+  color: var(--hl-ink-muted);
+}
+.pwa-ptr .pwa-ptr__ready {
+  color: var(--hl-primary);
+  border-color: var(--hl-primary);
+}
+.offline-badge {
+  justify-self: start;
+  margin: var(--hl-space-4) 0 0;
+  padding: var(--hl-space-1) var(--hl-space-3);
+  border-radius: var(--hl-radius-pill);
+  background: var(--hl-surface-raised);
+  border: 1px solid var(--hl-border);
+  font-size: 13px;
+  color: var(--hl-ink-muted);
+}

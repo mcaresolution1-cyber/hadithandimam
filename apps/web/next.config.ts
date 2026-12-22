@@ -1,4 +1,19 @@
 import type { NextConfig } from 'next';
+import withSerwistInit from '@serwist/next';
+
+// A revision for the precached offline pages: changes with every build.
+const revision = process.env.GIT_SHA ?? String(Date.now());
+const withSerwist = withSerwistInit({
+  swSrc: 'app/sw.ts',
+  swDest: 'public/sw.js',
+  // The worker is only built for production; `next dev` runs without it.
+  disable: process.env.NODE_ENV !== 'production',
+  register: false,
+  // Never reload the page when the connection returns: it would lose the reader's place or an
+  // unsaved note. The app shows a "back online" notice and syncs instead.
+  reloadOnOnline: false,
+  additionalPrecacheEntries: ['en', 'ur', 'ar'].map((l) => ({ url: `/${l}/offline`, revision })),
+});
 
 const nextConfig: NextConfig = {
   output: 'standalone',
@@ -19,4 +34,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSerwist(nextConfig);

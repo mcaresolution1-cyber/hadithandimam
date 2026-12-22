@@ -17,6 +17,7 @@ import { Nav } from '@/components/Nav';
 import { PrefsProvider } from '@/components/Prefs';
 import { SessionProvider } from '@/components/Session';
 import { SettingsSync } from '@/components/SettingsSync';
+import { PwaChrome } from '@/components/pwa/PwaChrome';
 import { i18n, localeFrom } from '@/lib/i18n';
 import { getPrefs, htmlPrefs } from '@/lib/prefs';
 
@@ -37,6 +38,16 @@ export async function generateMetadata({
     description: i18n(locale).t('app.tagline'),
     applicationName: appName(),
     alternates: { languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}`])) },
+    manifest: `/${locale}/manifest.webmanifest`,
+    icons: {
+      icon: [
+        { url: '/icons/icon.svg', type: 'image/svg+xml' },
+        { url: '/icons/icon-192.png', sizes: '192x192' },
+      ],
+      apple: '/icons/apple-touch-icon.png',
+    },
+    appleWebApp: { capable: true, title: appName(), statusBarStyle: 'default' },
+    formatDetection: { telephone: false },
   };
 }
 
@@ -70,6 +81,7 @@ export default async function LocaleLayout({
           <ToastProvider>
             <SessionProvider locale={locale}>
               <SettingsSync />
+              <PwaChrome locale={locale} />
               <div className="hl-shell">
                 <Nav locale={locale} />
                 <main id="main" className="hl-main">

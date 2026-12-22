@@ -10,8 +10,8 @@
 | 5   | Web reader                                                                | done        |
 | 6   | Auth + personal                                                           | done        |
 | 7   | Search                                                                    | done        |
-| 8   | PWA                                                                       | next        |
-| 9   | Admin + translation                                                       | not started |
+| 8   | PWA                                                                       | done        |
+| 9   | Admin + translation                                                       | next        |
 | 10  | PDF + OCR                                                                 | not started |
 | 11  | Dictionary                                                                | not started |
 | 12  | Audio                                                                     | not started |
@@ -200,3 +200,46 @@ Not done: the dictionary scope (milestone 11); PDF pages are indexed by the PDF 
 are indexed but the dev library has no cleared dua source or narrator data yet, so those groups are
 empty. A React hydration warning appeared once in the first Playwright run after a server start
 and did not recur in 27 further runs.
+
+## Milestone 8: PWA
+
+Built:
+
+- Install: a manifest per locale (`/{locale}/manifest.webmanifest`, so an installed app opens in
+  its reader's language and direction), icons drawn from the rosette (any, maskable, Apple touch,
+  notification badge), shortcuts to search, library and downloads, and an install prompt (Chrome's
+  prompt, or Add to Home Screen instructions on iOS Safari; dismissing it hides it for 30 days).
+- Service worker (Serwist, `apps/web/app/sw.ts`): app files precached; pages network-first with
+  the last copy of each page kept (300 pages, 30 days); personal data, sign-in pages and book packs
+  never cached by the worker. When a page is neither online nor cached, the precached offline page
+  is served at that address and renders it from the downloaded book in IndexedDB: book contents,
+  chapters, single hadith and text-book pages, with swipe and reading settings. Pages that are not
+  downloaded show the list of books on the device. A new version waits until the reader chooses
+  "Reload"; the page never reloads by itself (Serwist's reload-when-online is off, so a reader's
+  place and unsaved notes are kept).
+- Downloads: multi-volume books download volume by volume (Al-Kafi: 8 packs of about 15 MB,
+  instead of one ~120 MB response), with progress. A Downloads screen lists each pack with size
+  and version, updates packs whose server version moved on, and removes them; storage use is shown.
+- Offline states: a banner while offline, a notice when the connection returns, offline badge on
+  pages read from downloads. Swipe navigation does a document navigation when offline instead of
+  Next's client navigation, which would fail and reload the page.
+- Pull-to-refresh in the installed app (browsers have their own), skipped on horizontal swipes,
+  form fields and dialogs; it refreshes the page data and syncs personal data.
+- Web push: subscribe/unsubscribe per device from Settings, `notify()` for producers, dead
+  subscriptions removed, a test endpoint; VAPID with a labelled dev fallback (see api.md).
+
+Bugs found while testing and fixed: the first install reloaded the page under the reader
+(controller change), Serwist's default reload-on-online cancelled navigations and would have lost
+the reader's place, swipe prefetch reloaded offline pages, and the size line on the Urdu downloads
+screen was reordered by the bidi algorithm.
+
+Verified: 5 API tests for push (key, auth and https checks, idempotent subscribe, sending, dead
+subscription removal, ownership, dev fallback and production behaviour); 2 Playwright tests:
+manifest and icons and the worker controlling the page; download Al-Kafi, go offline, open a
+chapter and a hadith never visited online, see the "not saved" page with the downloads list, then
+remove all 8 packs. The offline test passed 10 times in a row. Full suite: 19 passed (desktop and
+phone), 7 skipped on phone by design.
+
+Not done: background sync of downloads (packs update when the reader opens Downloads or presses
+Update); pushing from content events (the producers arrive with review and new-content features in
+milestone 9); Lighthouse was not run here (no Lighthouse in this environment).

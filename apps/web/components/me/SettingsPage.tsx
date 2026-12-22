@@ -1,31 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { Trash2 } from 'lucide-react';
-import { Button, Card, ChipLink, EmptyState, ListRow } from '@hl/ui';
+import { Card, ChipLink } from '@hl/ui';
 import { LOCALES, translator, type Locale } from '@hl/shared';
-import { listPacks, removePack } from '@/lib/offline';
-import type { PackRecord } from '@/lib/local-db';
+import { Downloads } from '../pwa/Downloads';
+import { PushToggle } from '../pwa/PushToggle';
 import { ReadingSettings } from '../ReaderControls';
 
 const NAMES: Record<Locale, string> = { en: 'English', ur: 'اردو', ar: 'العربية' };
 
-function size(bytes: number, locale: Locale) {
-  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(bytes / 1_048_576)} MB`;
-}
-
 export function SettingsPage({ locale }: { locale: Locale }) {
   const t = translator(locale);
   const path = usePathname() ?? `/${locale}/settings`;
-  const [packs, setPacks] = useState<PackRecord[] | null>(null);
-  const [quota, setQuota] = useState<{ usage: number; quota: number } | null>(null);
-  useEffect(() => {
-    void listPacks().then(setPacks);
-    void navigator.storage
-      ?.estimate?.()
-      .then((e) => setQuota({ usage: e.usage ?? 0, quota: e.quota ?? 0 }));
-  }, []);
 
   return (
     <>
@@ -55,35 +41,11 @@ export function SettingsPage({ locale }: { locale: Locale }) {
       </section>
       <section className="section" id="storage">
         <h2>{t('settings.storage')}</h2>
-        {quota ? (
-          <p className="hl-muted" style={{ marginTop: 0 }}>
-            {size(quota.usage, locale)} / {size(quota.quota, locale)}
-          </p>
-        ) : null}
-        {packs && packs.length === 0 ? <EmptyState title={t('me.empty.downloads')} /> : null}
-        <ul className="hl-list">
-          {(packs ?? []).map((p) => (
-            <ListRow
-              key={p.key}
-              title={<a href={`/${locale}/book/${p.slug}`}>{p.title}</a>}
-              subtitle={`${size(p.bytes, locale)} · v${p.version} · ${new Date(p.savedAt).toLocaleDateString(locale)}`}
-              meta={
-                <Button
-                  icon
-                  size="sm"
-                  variant="ghost"
-                  aria-label={t('common.delete')}
-                  onClick={async () => {
-                    await removePack(p.key);
-                    setPacks((x) => (x ?? []).filter((y) => y.key !== p.key));
-                  }}
-                >
-                  <Trash2 size={18} strokeWidth={1.5} aria-hidden />
-                </Button>
-              }
-            />
-          ))}
-        </ul>
+        <Downloads locale={locale} />
+      </section>
+      <section className="section">
+        <h2>{t('offline.notify')}</h2>
+        <PushToggle locale={locale} />
       </section>
       <section className="section">
         <h2>{t('settings.about')}</h2>

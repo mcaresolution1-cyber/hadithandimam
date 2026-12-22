@@ -83,6 +83,20 @@ book's documents in place; `--settings` re-applies index settings only. The work
 code on the `reindex` queue, and queue a rebuild after every import. The API uses
 `MEILI_SEARCH_KEY` (a search-only key; the master key is accepted outside production only).
 
+## Web push (milestone 8)
+
+- `GET /v1/push/key`: the VAPID public key for `PushManager.subscribe` (`null` when push is off;
+  `dev: true` for the dev fallback).
+- `POST /v1/me/push` `{ endpoint, keys: { p256dh, auth } }` registers a device (https endpoints
+  only; one row per endpoint, so a device that changes account moves with it). `DELETE /v1/me/push`
+  `{ endpoint }` removes it. `POST /v1/me/push/test` sends a test notification to your devices.
+- Producers call `notify(db, push, userId, {...})`: it stores the in-app notification
+  (`/v1/me/notifications`) and pushes `{ title, body, url, tag }` to every device, deleting
+  subscriptions the push service reports as gone (404/410).
+- Keys: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`. Without them, outside
+  production, a labelled dev sender logs `[DEV PUSH - not sent]` instead; in production push is
+  off and in-app notifications still work.
+
 ## Rules every content route follows
 
 - **Only licensed content is served.** A book is visible when it is `published`, its source is

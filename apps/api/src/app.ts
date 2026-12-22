@@ -31,6 +31,8 @@ import { healthRoutes, type HealthCheck } from './routes/health.js';
 import { libraryRoutes } from './routes/library.js';
 import { quranRoutes } from './routes/quran.js';
 import { searchRoutes } from './routes/search.js';
+import { pushRoutes } from './routes/push.js';
+import { createPushSender, type PushSender } from './notify/push.js';
 import { Meilisearch } from 'meilisearch';
 import { ErrorBody } from './schemas/common.js';
 
@@ -49,6 +51,8 @@ export interface AppDeps {
   google?: GoogleProvider | null;
   /** Defaults to MEILI_HOST; null = Postgres fallback only. */
   meili?: Meilisearch | null;
+  /** Defaults to VAPID web push when keys are set, else the dev sender (null in production). */
+  push?: PushSender | null;
 }
 
 function meiliFromEnv(env: Env): Meilisearch | null {
@@ -77,6 +81,7 @@ export async function buildApp({
   mailer,
   google,
   meili,
+  push,
 }: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
     logger: logger ? { level: env.NODE_ENV === 'production' ? 'info' : 'debug' } : false,
@@ -262,6 +267,10 @@ export async function buildApp({
           google: google === undefined ? createGoogle(env) : google,
         });
         await v1.register(meRoutes, { db, env });
+        await v1.register(pushRoutes, {
+          db,
+          push: push === undefined ? createPushSender(env, app.log) : push,
+        });
         await v1.register(libraryRoutes, { db, cfg });
         await v1.register(quranRoutes, { db, cfg });
         await v1.register(searchRoutes, {

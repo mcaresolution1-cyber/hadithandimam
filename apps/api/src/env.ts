@@ -37,6 +37,10 @@ const envSchema = z.object({
   SMTP_USER: z.string().default(''),
   SMTP_PASS: z.string().default(''),
   MAIL_FROM: z.string().default('Hadith Library <no-reply@localhost>'),
+  /** Web push (VAPID). Empty = push off in production; a labelled dev sender logs instead in dev. */
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.string().default('mailto:admin@localhost'),
 });
 
 export type Env = z.infer<typeof envSchema>;

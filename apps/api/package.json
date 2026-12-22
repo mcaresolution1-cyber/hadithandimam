@@ -32,11 +32,13 @@
     "meilisearch": "0.44.1",
     "nodemailer": "^7.0.13",
     "openapi-types": "^12.1.3",
+    "web-push": "^3.6.7",
     "zod": "^4.1.0"
   },
   "devDependencies": {
     "@hl/api-client": "workspace:*",
     "@hl/data": "workspace:*",
-    "@types/nodemailer": "^8.0.2"
+    "@types/nodemailer": "^8.0.2",
+    "@types/web-push": "^3.6.4"
   }
 }

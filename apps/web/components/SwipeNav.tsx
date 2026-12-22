@@ -16,7 +16,11 @@ export function SwipeNav({ prev, next }: { prev?: string | null; next?: string |
     let t0 = 0;
     const go = (forward: boolean) => {
       const href = forward ? next : prev;
-      if (href) router.push(href);
+      if (!href) return;
+      // Offline, a client-side navigation cannot fetch its data and Next would reload the page;
+      // a document navigation lets the service worker answer from the cache or a download.
+      if (navigator.onLine) router.push(href);
+      else window.location.assign(href);
     };
     const onStart = (e: TouchEvent) => {
       x0 = e.touches[0]!.clientX;
@@ -47,7 +51,7 @@ export function SwipeNav({ prev, next }: { prev?: string | null; next?: string |
     window.addEventListener('touchstart', onStart, { passive: true });
     window.addEventListener('touchend', onEnd);
     window.addEventListener('keydown', onKey);
-    if (next) router.prefetch(next);
+    if (next && navigator.onLine) router.prefetch(next);
     return () => {
       window.removeEventListener('touchstart', onStart);
       window.removeEventListener('touchend', onEnd);

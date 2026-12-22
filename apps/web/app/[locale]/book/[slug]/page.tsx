@@ -64,6 +64,7 @@ export default async function BookPage({ params }: { params: Params }) {
               slug={b.slug}
               title={title.text}
               version={b.contentVersion}
+              volumes={b.volumes.map((v) => v.number)}
             />
           </div>
         </div>

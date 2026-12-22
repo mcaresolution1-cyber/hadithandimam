@@ -41,7 +41,7 @@ function Sections({ locale, counts }: { locale: Locale; counts?: { bookmarks: nu
           title={t('settings.title')}
         />
         <ListRow
-          href={`/${locale}/settings#storage`}
+          href={`/${locale}/me/downloads`}
           leading={<Download {...icon} />}
           title={t('me.downloads')}
         />

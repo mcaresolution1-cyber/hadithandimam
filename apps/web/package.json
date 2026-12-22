@@ -22,6 +22,7 @@
     "@hl/api-client": "workspace:*",
     "@hl/shared": "workspace:*",
     "@hl/ui": "workspace:*",
+    "@serwist/next": "^9.6.0",
     "idb": "^8.0.4",
     "lucide-react": "^1.95.0",
     "next": "15.5.x",
@@ -33,6 +34,7 @@
   "devDependencies": {
     "@playwright/test": "1.63.0",
     "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0"
+    "@types/react-dom": "^19.2.0",
+    "serwist": "^9.6.0"
   }
 }

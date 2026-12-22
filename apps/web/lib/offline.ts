@@ -2,7 +2,8 @@
 
 import { localDb, type PackRecord } from './local-db';
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+// Same origin (the /api rewrite): no CORS, and the service worker sees these requests.
+const API = '/api';
 
 /** Downloads a versioned book pack into IndexedDB. Re-downloads only when the version changed. */
 export async function downloadPack(
@@ -61,3 +62,15 @@ export async function stalePacks(): Promise<string[]> {
   const v = new Map(items.map((i) => [i.slug, i.version]));
   return packs.filter((p) => v.has(p.slug) && v.get(p.slug) !== p.version).map((p) => p.key);
 }
+
+/** Finds the downloaded pack that holds a hadith (for offline hadith pages). */
+export async function findHadithPack(id: number): Promise<PackRecord | undefined> {
+  for (const p of await listPacks()) {
+    const d = p.data as PackData;
+    if (d.chapters?.some((c) => c.hadith.some((h) => h.id === id))) return p;
+  }
+  return undefined;
+}
+
+/** Shape of a pack from GET /v1/offline/books/{slug}.json (format 1). */
+export type PackData = import('@hl/api-client').ApiResponse<'getOfflinePack'>;
