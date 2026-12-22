@@ -542,6 +542,9 @@ Built:
   - The `backup` worker queue is no longer a stub. It runs nightly at 02:23 UTC: `pg_dump` in
     custom format, streamed to R2 under `backups/postgres/`, with a manifest and retention
     (`BACKUP_RETENTION_DAYS`, newest 7 always kept).
+  - It refuses a `pg_dump` whose major version differs from the server's: CI showed that a
+    newer client's dump fails to restore into PostgreSQL 16 (`transaction_timeout`). `PG_BIN`
+    picks the client directory.
   - `pnpm backup` runs it now; `--list` and `--get` support restores. Storage gained a streaming
     `putFile`, so a large dump is never held in memory.
   - The workers image now includes the PostgreSQL 16 client, copied from `postgres:16-alpine`
@@ -560,15 +563,18 @@ Built:
 - **v3 preparation.** `/.well-known/assetlinks.json` is served from `ANDROID_PACKAGE` and
   `ANDROID_CERT_SHA256` (404 until both are set).
 - **CI.** A new `images` job builds the four Docker images and validates the production compose
-  file.
+  file. Its first run found that the workers image had not built since Alpine 3.25 (PostgreSQL 16
+  dropped), and that Alpine packages no Urdu or Persian Tesseract data. Those two models are now
+  fetched from upstream `tessdata_fast` 4.1.0 at a pinned tag with SHA-256 checks; Urdu matches
+  Ubuntu's packaged file.
 - **Docs.**
   - `docs/deployment.md`: R2, the VPS, Workers, headers, backup and restore, TWA and Capacitor.
   - `docs/acceptance.md`: the spec §13 checklist with evidence, and the 39-screen map.
 
 Verified:
 
-- CI: 259 unit and integration tests (storage 3 + 1 skipped, ui 10, shared 37, ai 12, db 15,
-  workers 11, data 41, api 130). New: the backup job dumps, restores into a second database and
+- CI: 260 unit and integration tests (storage 3 + 1 skipped, ui 10, shared 37, ai 12, db 15,
+  workers 12, data 41, api 130). New: the backup job dumps, restores into a second database and
   compares rows, and prunes past retention; the `/v1/session` test; `putFile` locally and
   against SeaweedFS S3.
 - Full e2e: 160 passed, 10 skipped, including 114 axe runs with zero violations.

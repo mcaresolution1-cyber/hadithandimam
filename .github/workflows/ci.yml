@@ -26,15 +26,17 @@ jobs:
       REDIS_URL: redis://localhost:6379
       MEILI_HOST: http://localhost:7700
       MEILI_MASTER_KEY: ci-master-key-0123456789abcdef
+      # The backup test needs pg_dump/pg_restore of the server's major version.
+      PG_BIN: /usr/lib/postgresql/16/bin
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
-      - name: PDF and audio tools (poppler, Tesseract with Arabic, Urdu and Persian; ffmpeg, eSpeak NG)
+      - name: PDF, audio and backup tools (poppler, Tesseract with Arabic, Urdu and Persian; ffmpeg, eSpeak NG; PostgreSQL 16 client)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-ara tesseract-ocr-urd tesseract-ocr-fas ffmpeg espeak-ng
+          sudo apt-get install -y -qq --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-ara tesseract-ocr-urd tesseract-ocr-fas ffmpeg espeak-ng postgresql-client-16
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
       - name: Cache CAMeL Tools (virtualenv and calima-msa-r13 data)

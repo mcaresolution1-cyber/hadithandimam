@@ -6,11 +6,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDb, seedBase, sql, type Db } from '@hl/db';
 import { freshDatabase } from '@hl/db/testing';
 import { localStorage, type Storage } from '@hl/storage';
-import { BACKUP_PREFIX, readManifest, runBackup } from './jobs/backup.js';
+import { BACKUP_PREFIX, checkVersions, pgTool, readManifest, runBackup } from './jobs/backup.js';
 
+// PG_BIN picks the client matching the server (CI installs PostgreSQL 16's next to newer ones).
 const hasPgTools =
-  spawnSync('pg_dump', ['--version']).status === 0 &&
-  spawnSync('pg_restore', ['--version']).status === 0;
+  spawnSync(pgTool('pg_dump'), ['--version']).status === 0 &&
+  spawnSync(pgTool('pg_restore'), ['--version']).status === 0;
 
 describe.skipIf(!hasPgTools)('backup', () => {
   let db: Db;
@@ -38,7 +39,7 @@ describe.skipIf(!hasPgTools)('backup', () => {
     await restored.client.end();
     const file = join(await mkdtemp(join(tmpdir(), 'hl-restore-')), 'x.dump');
     await writeFile(file, (await storage.get(r.key))!);
-    const res = spawnSync('pg_restore', [
+    const res = spawnSync(pgTool('pg_restore'), [
       '--clean',
       '--if-exists',
       '--no-owner',
@@ -57,6 +58,17 @@ describe.skipIf(!hasPgTools)('backup', () => {
     await c.client.end();
     expect(dst!.n).toBe(src!.n);
   }, 120_000);
+
+  it('refuses a pg_dump whose major version differs from the server', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'hl-fakebin-'));
+    const fake = join(dir, 'pg_dump');
+    await writeFile(fake, '#!/bin/sh\necho "pg_dump (PostgreSQL) 99.1"\n', { mode: 0o755 });
+    await expect(checkVersions(url, dir)).rejects.toThrow(
+      /pg_dump 99 does not match the PostgreSQL 16/,
+    );
+    await expect(runBackup({ databaseUrl: url, storage, pgBin: dir })).rejects.toThrow(/PG_BIN/);
+    expect((await checkVersions(url)).server).toBe(16);
+  });
 
   it('deletes dumps past the retention period but always keeps the newest', async () => {
     for (let d = 11; d <= 20; d++)

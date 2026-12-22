@@ -1,8 +1,10 @@
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
+import { promisify } from 'node:util';
 import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Job } from 'bullmq';
+import { createDb, sql } from '@hl/db';
 import { createStorage, type Storage } from '@hl/storage';
 
 /*
@@ -26,6 +28,38 @@ export interface BackupResult {
   bytes: number;
   kept: number;
   pruned: string[];
+}
+
+/** pg_dump/pg_restore from PG_BIN (a PostgreSQL bin directory) or the PATH. */
+export const pgTool = (name: 'pg_dump' | 'pg_restore', bin = process.env.PG_BIN) =>
+  bin ? join(bin, name) : name;
+
+const major = (v: string) => Number(/(\d+)/.exec(v)?.[1] ?? NaN);
+
+/**
+ * A dump is only kept if the client's major version matches the server's. A newer pg_dump
+ * writes settings an older server rejects on restore (PostgreSQL 17+ emits
+ * `SET transaction_timeout`), and an older one refuses to dump a newer server.
+ */
+export async function checkVersions(databaseUrl: string, bin?: string) {
+  const out = await promisify(execFile)(pgTool('pg_dump', bin), ['--version']).catch((e: Error) => {
+    throw new Error(`pg_dump could not start (${e.message}); set PG_BIN or install it`);
+  });
+  const client = major(out.stdout.replace(/^[^\d]*/, ''));
+  const conn = createDb(databaseUrl, { max: 1 });
+  try {
+    const [row] = (await conn.db.execute(sql`show server_version_num`)) as unknown as {
+      server_version_num: string;
+    }[];
+    const server = Math.floor(Number(row!.server_version_num) / 10000);
+    if (client !== server)
+      throw new Error(
+        `pg_dump ${client} does not match the PostgreSQL ${server} server: set PG_BIN to PostgreSQL ${server}'s bin directory`,
+      );
+    return { client, server };
+  } finally {
+    await conn.client.end();
+  }
 }
 
 function run(cmd: string, args: string[]) {
@@ -56,6 +90,8 @@ export async function runBackup(opts: {
   retentionDays?: number;
   /** Always keep at least this many of the newest dumps. */
   keepAtLeast?: number;
+  /** PostgreSQL bin directory holding pg_dump (default PG_BIN, then the PATH). */
+  pgBin?: string;
   now?: Date;
   log?: (m: string) => void;
 }): Promise<BackupResult> {
@@ -69,7 +105,8 @@ export async function runBackup(opts: {
   const dir = await mkdtemp(join(tmpdir(), 'hl-backup-'));
   const file = join(dir, `hl-${stamp}.dump`);
   try {
-    await run('pg_dump', [
+    await checkVersions(opts.databaseUrl, opts.pgBin);
+    await run(pgTool('pg_dump', opts.pgBin), [
       '--format=custom',
       '--no-owner',
       '--no-privileges',

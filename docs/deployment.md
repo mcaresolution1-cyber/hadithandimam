@@ -208,6 +208,10 @@ The `backup` queue runs nightly at 02:23 UTC, scheduled by the worker process. I
 - deletes dumps older than `BACKUP_RETENTION_DAYS`, always keeping the newest 7
 
 The full dev database (1.5 GB, including 52,000 embedded chunks) dumps to 121 MB in about 35 s.
+The job checks that `pg_dump` has the server's major version and refuses otherwise. A newer
+`pg_dump` writes settings that PostgreSQL 16 rejects on restore (`SET transaction_timeout`). The
+workers image ships the version-16 client. Elsewhere, set `PG_BIN` to PostgreSQL 16's `bin`
+directory, e.g. `/usr/lib/postgresql/16/bin`.
 Files in R2 (PDFs, page images, audio) are not copied again: R2 is their durable store.
 
 Run a backup now, or list the dumps kept:

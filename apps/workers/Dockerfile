@@ -18,9 +18,19 @@ FROM node:22-alpine
 # the shared libraries it links; the version check below fails the build if any is missing.
 COPY --from=postgres:16-alpine /usr/local/bin/pg_dump /usr/local/bin/pg_restore /usr/local/bin/
 COPY --from=postgres:16-alpine /usr/local/lib/libpq.so.5* /usr/local/lib/
-RUN apk add --no-cache poppler-utils tesseract-ocr tesseract-ocr-data-ara tesseract-ocr-data-urd tesseract-ocr-data-fas \
+RUN apk add --no-cache poppler-utils tesseract-ocr tesseract-ocr-data-ara \
     ffmpeg espeak-ng openssl lz4-libs zstd-libs zlib libldap krb5-libs \
  && pg_dump --version | grep -q ' 16\.' && pg_restore --version | grep -q ' 16\.'
+# Alpine packages no Urdu or Persian Tesseract data: fetch the upstream tessdata_fast models
+# (the files Debian and Ubuntu package) at a pinned tag and check them.
+ARG TESSDATA=https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0
+RUN wget -qO /usr/share/tessdata/urd.traineddata "$TESSDATA/urd.traineddata" \
+ && wget -qO /usr/share/tessdata/fas.traineddata "$TESSDATA/fas.traineddata" \
+ && printf '%s  %s\n' \
+    62e8250ce2a994106e313a82e26a516a39e2cf159d0ce3c5b5008387fd0d555f /usr/share/tessdata/urd.traineddata \
+    db1c0a91208aff00d3cf1ed2c1d23f76419afd5f024688b4f71adc3f2ce4a505 /usr/share/tessdata/fas.traineddata \
+    | sha256sum -c - \
+ && tesseract --list-langs | grep -qx urd && tesseract --list-langs | grep -qx fas
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /out .
