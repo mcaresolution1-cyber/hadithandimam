@@ -59,6 +59,12 @@ const envSchema = z.object({
   TTS_MODEL: z.string().optional(),
   /** USD per day across reader-triggered AI calls (page translation, speech, Ask). */
   AI_DAILY_BUDGET: z.coerce.number().nonnegative().default(1),
+  /** Ask: questions per hour per reader (or per IP for guests). */
+  ASK_RATE_LIMIT: z.coerce.number().int().positive().default(20),
+  /** Ask: embedding similarity at which a passage counts as relevant without shared words. */
+  ASK_MIN_SIMILARITY: z.coerce.number().min(0).max(1).default(0.68),
+  /** Ask: share of the question's content words (weighted by rarity) a passage needs to count on words alone. */
+  ASK_MIN_COVERAGE: z.coerce.number().min(0).max(1).default(0.5),
   /** Largest PDF accepted from an upload, in MB. */
   PDF_UPLOAD_MAX_MB: z.coerce.number().int().positive().default(100),
 });

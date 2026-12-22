@@ -221,6 +221,28 @@ book | ids, limit}` (admin; queues a batch, 503 without workers). Every change i
 Providers (`TTS_PROVIDER`): `gemini` (Gemini speech; `TTS_API_KEY` or `GEMINI_API_KEY`,
 `TTS_MODEL`), `espeak`, `dev` (eSpeak NG outside production, off in production) and `off`.
 
+## Ask (milestone 13)
+
+- `POST /v1/ask {question, conversationId?, scope?: all|hadith|pdf, about?: "hadith:{id}"}`
+  (guests allowed; `ASK_RATE_LIMIT` an hour per session or IP). Pipeline: detect the language
+  (Arabic, Urdu or English by script and letters); retrieve with the library's keyword search
+  (content words only, normalised Arabic/Urdu) and pgvector nearest neighbours over `chunks`
+  (hadith in Arabic and their approved translations, PDF pages), keep only chunks of published,
+  cleared books, fuse by reciprocal rank and rerank by how much of the question (weighted by word
+  rarity) each passage contains; a passage counts when that share reaches `ASK_MIN_COVERAGE` or
+  its similarity reaches `ASK_MIN_SIMILARITY` (real embeddings only). Up to six passages, tagged
+  `[S1]`…, go to the model with rules: only these passages, cite every sentence, no ruling, show
+  differing views. Citations of anything not retrieved are removed; no passage, a model that says
+  it cannot answer, or no valid citation left gives `noSource: true` and no answer. The model is
+  not called when nothing relevant is found. `ruling` marks questions asking for a ruling (the
+  client shows the no-fatwa notice). Answers are cached by the normalised question, its
+  language, scope and the passages retrieved, so a change to the library gives a fresh answer.
+  Cost goes to `ai_jobs` (kind `ask`) and counts toward `AI_DAILY_BUDGET` (503 when spent).
+  Without an AI key, the labelled dev fallback returns the closest passages and says it is not an
+  answer (`dev: true`).
+- `GET /v1/ask/history` (signed in), `GET /v1/ask/conversations/{id}`, `DELETE
+/v1/ask/conversations/{id}` (owner only), `POST /v1/ask/{id}/feedback {value: 1|-1|0}`.
+
 ## Rules every content route follows
 
 - **Only licensed content is served.** A book is visible when it is `published`, its source is

@@ -1726,6 +1726,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask the library: an answer only from retrieved passages, with citations
+         * @description Hybrid retrieval (keyword + semantic) over hadith and PDF pages, then an answer written only from those passages. Citations the model makes to passages it was not given are removed; with no relevant passage, or no valid citation, `noSource` is true and there is no answer. Questions asking for a ruling get sources and the no-fatwa notice. Guests may ask (rate-limited per IP); signed-in readers keep history.
+         */
+        post: operations["ask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ask/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your conversations with Ask, newest first */
+        get: operations["askHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ask/conversations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One conversation with every question and answer */
+        get: operations["askConversation"];
+        put?: never;
+        post?: never;
+        /** Delete a conversation */
+        delete: operations["deleteAskConversation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ask/{id}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rate an answer (1 helpful, -1 not helpful, 0 to clear)
+         * @description Answers asked while signed in can be rated only by their reader; guest answers by anyone holding the id.
+         */
+        post: operations["askFeedback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2539,6 +2614,68 @@ export interface components {
             /** @description SHA-256 of the passage read; the client finds the paragraph with this text */
             textHash: string | null;
             license: string | null;
+        };
+        AskCitationInput: {
+            /** @description The n of [Sn] in the answer */
+            ref: number;
+            chunkId: number;
+            /** @enum {string} */
+            entityType: "hadith" | "pdf_page";
+            entityId: number;
+            book: string;
+            bookSlug: string | null;
+            volume: number | null;
+            chapter: string | null;
+            hadithNo: number | null;
+            page: number | null;
+            /** @description Path of the source, without the locale (e.g. /hadith/12) */
+            url: string;
+            /** @description Origin of the translation shown with the passage */
+            translation: string | null;
+        };
+        AskSourceInput: {
+            /** @description The n of [Sn] in the answer */
+            ref: number;
+            chunkId: number;
+            /** @enum {string} */
+            entityType: "hadith" | "pdf_page";
+            entityId: number;
+            book: string;
+            bookSlug: string | null;
+            volume: number | null;
+            chapter: string | null;
+            hadithNo: number | null;
+            page: number | null;
+            /** @description Path of the source, without the locale (e.g. /hadith/12) */
+            url: string;
+            /** @description Origin of the translation shown with the passage */
+            translation: string | null;
+            arabic: string | null;
+            /** @description Translation shown with the passage */
+            text: string | null;
+            textLang: string | null;
+        };
+        AskAnswerInput: {
+            id: string;
+            conversationId: string | null;
+            question: string;
+            /** @enum {string} */
+            lang: "ar" | "ur" | "en";
+            /** @description Text with [Sn] markers; empty when there is no source */
+            answer: string;
+            /** @description The passages the answer cites, in order of first use */
+            citations: components["schemas"]["AskCitationInput"][];
+            /** @description Every passage retrieved and given to the model */
+            sources: components["schemas"]["AskSourceInput"][];
+            noSource: boolean;
+            /** @description The question asks for a ruling: show the no-fatwa notice */
+            ruling: boolean;
+            /** @description Answered by the labelled dev fallback (no AI key) */
+            dev: boolean;
+            model: string | null;
+            cached: boolean;
+            feedback: number | null;
+            createdAt: string;
         };
         WordAnalysisInput: {
             lemmaId: number;
@@ -3574,6 +3711,68 @@ export interface components {
             /** @description SHA-256 of the passage read; the client finds the paragraph with this text */
             textHash: string | null;
             license: string | null;
+        };
+        AskCitation: {
+            /** @description The n of [Sn] in the answer */
+            ref: number;
+            chunkId: number;
+            /** @enum {string} */
+            entityType: "hadith" | "pdf_page";
+            entityId: number;
+            book: string;
+            bookSlug: string | null;
+            volume: number | null;
+            chapter: string | null;
+            hadithNo: number | null;
+            page: number | null;
+            /** @description Path of the source, without the locale (e.g. /hadith/12) */
+            url: string;
+            /** @description Origin of the translation shown with the passage */
+            translation: string | null;
+        };
+        AskSource: {
+            /** @description The n of [Sn] in the answer */
+            ref: number;
+            chunkId: number;
+            /** @enum {string} */
+            entityType: "hadith" | "pdf_page";
+            entityId: number;
+            book: string;
+            bookSlug: string | null;
+            volume: number | null;
+            chapter: string | null;
+            hadithNo: number | null;
+            page: number | null;
+            /** @description Path of the source, without the locale (e.g. /hadith/12) */
+            url: string;
+            /** @description Origin of the translation shown with the passage */
+            translation: string | null;
+            arabic: string | null;
+            /** @description Translation shown with the passage */
+            text: string | null;
+            textLang: string | null;
+        };
+        AskAnswer: {
+            id: string;
+            conversationId: string | null;
+            question: string;
+            /** @enum {string} */
+            lang: "ar" | "ur" | "en";
+            /** @description Text with [Sn] markers; empty when there is no source */
+            answer: string;
+            /** @description The passages the answer cites, in order of first use */
+            citations: components["schemas"]["AskCitation"][];
+            /** @description Every passage retrieved and given to the model */
+            sources: components["schemas"]["AskSource"][];
+            noSource: boolean;
+            /** @description The question asks for a ruling: show the no-fatwa notice */
+            ruling: boolean;
+            /** @description Answered by the labelled dev fallback (no AI key) */
+            dev: boolean;
+            model: string | null;
+            cached: boolean;
+            feedback: number | null;
+            createdAt: string;
         };
         WordAnalysis: {
             lemmaId: number;
@@ -11251,6 +11450,419 @@ export interface operations {
             };
             /** @description Default Response */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    ask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    question: string;
+                    /** Format: uuid */
+                    conversationId?: string;
+                    /**
+                     * @default all
+                     * @enum {string}
+                     */
+                    scope?: "all" | "hadith" | "pdf";
+                    /** @description A passage the question is about, e.g. hadith:123 */
+                    about?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskAnswer"];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    askHistory: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            id: string;
+                            title: string | null;
+                            questions: number;
+                            lastAskedAt: string;
+                        }[];
+                        total: number;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    askConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        title: string | null;
+                        items: components["schemas"]["AskAnswer"][];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteAskConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    askFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    value: 1 | -1 | 0;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        feedback: number | null;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

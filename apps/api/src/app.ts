@@ -32,6 +32,7 @@ import { libraryRoutes } from './routes/library.js';
 import { quranRoutes } from './routes/quran.js';
 import { searchRoutes } from './routes/search.js';
 import { audioRoutes } from './routes/audio.js';
+import { askRoutes } from './routes/ask.js';
 import { dictionaryRoutes } from './routes/dictionary.js';
 import { pushRoutes } from './routes/push.js';
 import { contribRoutes } from './routes/contrib.js';
@@ -73,7 +74,7 @@ export interface AppDeps {
   tts?: TtsProvider | null;
 }
 
-function meiliFromEnv(env: Env): Meilisearch | null {
+export function meiliFromEnv(env: Env): Meilisearch | null {
   if (!env.MEILI_HOST) return null;
   // The API only needs a search key; the master key is tolerated outside production.
   const apiKey =
@@ -223,6 +224,10 @@ export async function buildApp({
         { name: 'quran', description: 'Quran text, translations and word-by-word' },
         { name: 'search', description: 'Keyword search with Arabic and Urdu normalisation' },
         {
+          name: 'ask',
+          description: 'Answers written only from retrieved library passages, with citations',
+        },
+        {
           name: 'audio',
           description: 'Narrations and synthetic speech with segment timings for follow-along',
         },
@@ -368,6 +373,20 @@ export async function buildApp({
           meili: searchEngine,
           indexPrefix: env.MEILI_INDEX_PREFIX,
           env: cfg.env,
+        });
+        await v1.register(askRoutes, {
+          db,
+          meili: searchEngine,
+          indexPrefix: env.MEILI_INDEX_PREFIX,
+          ai: ai === undefined ? createAiProvider(env) : ai,
+          env: cfg.env,
+          aiDailyBudget: env.AI_DAILY_BUDGET,
+          rateLimit: env.ASK_RATE_LIMIT,
+          settings: {
+            minSimilarity: env.ASK_MIN_SIMILARITY,
+            minCoverage: env.ASK_MIN_COVERAGE,
+            maxPassages: 6,
+          },
         });
       }
     },

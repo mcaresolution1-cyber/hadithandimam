@@ -1,0 +1,40 @@
+{
+  "about": "Ask evaluation set. Questions were written for this project; each `expect` names chapter titles (as imported from thaqalayn.net) whose hadith answer it. A question passes when one of the first `k` passages comes from such a chapter. `none: true` questions must return no source. Run: pnpm ask:eval",
+  "k": 6,
+  "questions": [
+    {
+      "q": "What is the reward of seeking knowledge?",
+      "expect": ["Reward of seeking knowledge", "Reward of the Scholar and the Seeker of Knowledge"]
+    },
+    { "q": "What did the Imams teach about patience?", "expect": ["Patience"] },
+    {
+      "q": "What is narrated about the excellence of the intellect?",
+      "expect": ["Submission of Intellect and its Excellence", "Intellect"]
+    },
+    { "q": "What is said about backbiting?", "expect": ["Backbiting"] },
+    { "q": "How should one treat parents with kindness?", "expect": ["Kindness to Parents"] },
+    { "q": "What did the Imams say about anger and controlling it?", "expect": ["Anger"] },
+    { "q": "What is narrated about greed?", "expect": ["Greed"] },
+    { "q": "What is the value of gratitude and thankfulness?", "expect": ["Gratitude"] },
+    { "q": "What is said about repentance?", "expect": ["Repentance"] },
+    {
+      "q": "Which supplication is recited for sustenance?",
+      "expect": ["Supplications for Sustenance", "Sustenance"]
+    },
+    { "q": "Is truthfulness praised in the hadith?", "expect": ["Truthfulness"] },
+    { "q": "What is said about humility and arrogance?", "expect": ["Humility"] },
+    {
+      "q": "ما هو ثواب طلب العلم؟",
+      "expect": ["Reward of seeking knowledge", "Reward of the Scholar", "Seeking Knowledge"],
+      "note": "Arabic; needs semantic embeddings"
+    },
+    {
+      "q": "صبر کے بارے میں ائمہ نے کیا فرمایا؟",
+      "expect": ["Patience"],
+      "note": "Urdu; cross-language, needs semantic embeddings"
+    },
+    { "q": "Who won the football world cup?", "none": true },
+    { "q": "What is the best smartphone to buy this year?", "none": true },
+    { "q": "How do I configure a Kubernetes cluster?", "none": true }
+  ]
+}

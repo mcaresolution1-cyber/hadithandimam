@@ -1,22 +1,22 @@
 # Milestones
 
-| #   | Milestone                                                                 | Status      |
-| --- | ------------------------------------------------------------------------- | ----------- |
-| 0   | Foundation: monorepo, Docker Compose, env, lint/format, CI, health checks | done        |
-| 1   | Database: schema, migrations, indexes, seeds, licence register            | done        |
-| 2   | Importers                                                                 | done        |
-| 3   | API core                                                                  | done        |
-| 4   | Design system                                                             | done        |
-| 5   | Web reader                                                                | done        |
-| 6   | Auth + personal                                                           | done        |
-| 7   | Search                                                                    | done        |
-| 8   | PWA                                                                       | done        |
-| 9   | Admin + translation                                                       | done        |
-| 10  | PDF + OCR                                                                 | done        |
-| 11  | Dictionary                                                                | done        |
-| 12  | Audio                                                                     | done        |
-| 13  | Ask AI                                                                    | next        |
-| 14  | Hardening                                                                 | not started |
+| #   | Milestone                                                                 | Status |
+| --- | ------------------------------------------------------------------------- | ------ |
+| 0   | Foundation: monorepo, Docker Compose, env, lint/format, CI, health checks | done   |
+| 1   | Database: schema, migrations, indexes, seeds, licence register            | done   |
+| 2   | Importers                                                                 | done   |
+| 3   | API core                                                                  | done   |
+| 4   | Design system                                                             | done   |
+| 5   | Web reader                                                                | done   |
+| 6   | Auth + personal                                                           | done   |
+| 7   | Search                                                                    | done   |
+| 8   | PWA                                                                       | done   |
+| 9   | Admin + translation                                                       | done   |
+| 10  | PDF + OCR                                                                 | done   |
+| 11  | Dictionary                                                                | done   |
+| 12  | Audio                                                                     | done   |
+| 13  | Ask AI                                                                    | done   |
+| 14  | Hardening                                                                 | next   |
 
 ## Milestone 0: Foundation
 
@@ -467,3 +467,53 @@ Not done or stubbed:
 - Duas, ayat and PDF pages accept uploaded narration but get no synthetic speech.
 - The full reader e2e and PWA offline tests failed once under parallel load and passed when re-run
   (a timing flake to fix in milestone 14).
+
+## Milestone 13: Ask AI (done)
+
+Built:
+
+- Chunks (`data/importers/ai/chunks.ts`, `pnpm run import chunks`): one per hadith in Arabic and
+  one per approved translation language, with citation metadata; PDF pages from milestone 10.
+  Idempotent; changed text drops its stale embedding; withdrawn translations are removed.
+  Approving a translation queues a refresh (`embed` worker queue).
+- Embeddings (`pnpm embed`, resumable, cost logged): Gemini embeddings with a key, the labelled
+  dev embeddings otherwise. HNSW cosine index from milestone 1.
+- Retrieval: the library's keyword search (normalised Arabic/Urdu) plus pgvector neighbours,
+  visibility enforced in SQL (published book, cleared source), reciprocal-rank fusion, rerank by
+  the share of the question's words in each passage weighted by rarity, and a relevance gate so
+  off-topic questions find nothing.
+- Answers: up to six passages tagged [S1]…, rules (only these passages, cite every sentence, no
+  ruling, show differing views), JSON output, citation validation (unknown citations removed; no
+  valid citation means no answer), no model call when nothing relevant is found, cache keyed by
+  question + language + scope + passages, daily budget, rate limit per session or IP.
+- API: `POST /v1/ask`, history, conversation (read, delete), feedback. Follow-up questions in a
+  conversation are retrieved together with the question before them.
+- Web: `/ask` with the one-line disclaimer, numbered inline citations and chips that open the
+  hadith or PDF page, "Passages read" with Arabic and translation, the "No source found" state,
+  the no-fatwa notice for ruling questions, a labelled dev-fallback badge, helpful/not helpful,
+  scope (all, hadith, PDFs), "Ask about this" from a hadith, and history in a sheet.
+- Evaluation set (`data/eval/ask.json`, `pnpm ask:eval`): 14 topical questions in English,
+  Arabic and Urdu with the chapters that answer them, and 3 off-topic questions.
+
+Verified: 6 unit tests for the helpers (language detection, ruling questions, citation markers
+and validation, content words); 11 API tests with a labelled stub model (invented citations
+removed, the model sees only tagged passages, cache, no source without a model call, model
+refusal and invalid citations, ruling flag, "about" first, dev label, 503 off and over budget,
+unpublished books never cited, history, follow-ups, ownership, feedback, delete); one Playwright
+spec on desktop and phone (cited answer, no source, tap through, ask about a hadith, history).
+CI: 256 unit and integration tests. Full e2e: 38 passed, 10 skipped.
+Evaluation with dev embeddings: 13 of 17 (all 3 off-topic questions correctly find nothing).
+
+Not done or stubbed:
+
+- **No real model has answered a question.** Without `GEMINI_API_KEY` the answer is the dev
+  fallback: the closest passages, labelled as not an answer. The Gemini path is built and tested
+  against a stub only.
+- Dev embeddings match shared words only. Cross-language questions (Urdu question, Arabic or
+  English text) and paraphrases fail until Gemini embeddings are generated; the evaluation misses
+  (patience phrased with "teach", gratitude, sustenance, Urdu) are of that kind. Thresholds
+  (`ASK_MIN_SIMILARITY`) must be tuned on real embeddings with `pnpm ask:eval`.
+- No Urdu translations of hadith are imported yet, so Urdu answers rest on Arabic and English
+  passages.
+- Comparative views rely on the model following the rule; there is no separate check.
+- Rate limiting is per session for signed-in readers and per IP for guests, not both at once.

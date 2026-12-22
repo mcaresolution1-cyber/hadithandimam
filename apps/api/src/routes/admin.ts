@@ -360,6 +360,10 @@ export const adminRoutes: FastifyPluginAsync<{
         };
       });
       await reindex(result.entity[0], result.entity[1]);
+      // Ask reads approved translations: refresh chunks and embed what changed. One waiting job
+      // absorbs a run of approvals.
+      if (result.entity[0] === 'hadith')
+        await enqueue('embed', 'refresh', { chunks: true }, 'embed-refresh');
       return { id: result.id, reviewStatus: result.reviewStatus, text: result.text };
     },
   );

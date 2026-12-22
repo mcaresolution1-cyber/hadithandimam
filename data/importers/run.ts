@@ -7,6 +7,7 @@ import { importGlossary } from './glossary.js';
 import { importPdfFixtures } from './pdf/fixtures.js';
 import { importLane } from './dictionary/lane.js';
 import { buildWordIndex } from './dictionary/camel.js';
+import { buildHadithChunks } from './ai/chunks.js';
 
 export const IMPORT_KINDS = [
   'thaqalayn',
@@ -19,6 +20,7 @@ export const IMPORT_KINDS = [
   'lane',
   'word-index',
   'dictionary',
+  'chunks',
   'dev-subset',
   'all',
 ] as const;
@@ -79,6 +81,14 @@ export async function runImport(db: Db, kind: ImportKind, args: ImportArgs = {})
       results.lane = await importLane(db, args);
       results['word-index'] = await buildWordIndex(db, args);
       break;
+    case 'chunks':
+      results.chunks = {
+        ...(await buildHadithChunks(db, {
+          book: args.book,
+          log: args.quiet ? undefined : (m) => console.log(`[chunks] ${m}`),
+        })),
+      };
+      break;
     case 'dev-subset':
       results.thaqalayn = await importThaqalayn(db, { ...args, ...DEV_SUBSET.thaqalayn });
       await quran();
@@ -98,6 +108,8 @@ export async function runImport(db: Db, kind: ImportKind, args: ImportArgs = {})
       } catch (e) {
         console.warn(`[dictionary] skipped: ${e instanceof Error ? e.message : String(e)}`);
       }
+      // Retrieval units for Ask; embed them afterwards with `pnpm embed`.
+      results.chunks = { ...(await buildHadithChunks(db, { book: 'al-kafi' })) };
       break;
     case 'all':
       results.thaqalayn = await importThaqalayn(db, args);
@@ -106,6 +118,7 @@ export async function runImport(db: Db, kind: ImportKind, args: ImportArgs = {})
       results.glossary = await importGlossary(db);
       results.lane = await importLane(db, args);
       results['word-index'] = await buildWordIndex(db, args);
+      results.chunks = { ...(await buildHadithChunks(db)) };
       break;
     default:
       throw new Error(

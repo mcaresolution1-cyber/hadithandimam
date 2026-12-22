@@ -150,6 +150,25 @@ timings and caching can be built and tested, not for listeners.
 Human narrations are uploaded in the admin (Audio) and need a reviewer's approval and a licence
 line with the narrator's permission.
 
+## Ask chunks and embeddings (milestone 13)
+
+```bash
+pnpm run import chunks     # one chunk per hadith (Arabic) and per approved translation
+pnpm embed                 # embed what has no embedding (or one from another model)
+pnpm ask:eval              # retrieval check against data/eval/ask.json
+```
+
+Chunks carry citation metadata (book, volume, chapter, hadith number, link); PDF pages are
+chunked by the PDF pipeline. Rebuilding is idempotent: unchanged text keeps its embedding, so
+`pnpm embed` redoes only what changed. Approving a translation queues a refresh. Measured on the
+dev stack: 52,305 hadith chunks built in 15 s; dev embeddings for all of them in 4.5 minutes.
+With `GEMINI_API_KEY` the embeddings are Gemini's (768 dimensions, `EMBEDDING_DIM`; about
+$1–3 for the library at current prices, logged to `ai_jobs`). Without it they are the labelled
+dev embeddings, hashed words, which match shared words only.
+
+`data/eval/ask.json` holds questions written for this project, each with the chapter titles (as
+imported) whose hadith answer it, plus off-topic questions that must find nothing.
+
 ## Known limitations
 
 - **Page numbers in text books are file-sequence numbers** (page 1 = the first block of the file).

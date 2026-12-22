@@ -19,3 +19,4 @@ export * from './pdf/fixtures.js';
 export * from './dictionary/lane.js';
 export * from './dictionary/camel.js';
 export * from './audio/tts.js';
+export * from './ai/chunks.js';

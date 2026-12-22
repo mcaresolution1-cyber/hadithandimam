@@ -52,6 +52,7 @@ export interface AiProvider {
 /** USD per million tokens, for budget checks (spec §3). Update when prices change. */
 export const PRICES: Record<string, { input: number; output: number }> = {
   'gemini-3.1-flash-lite': { input: 0.1, output: 0.4 },
+  'gemini-embedding-001': { input: 0.15, output: 0 },
   'dev-fallback': { input: 0, output: 0 },
 };
 
