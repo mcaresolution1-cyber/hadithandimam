@@ -600,8 +600,9 @@ All are under the 2.5 s target. TTFB was about 150 ms throughout.
 
 Not done or stubbed:
 
-- **The app Docker images were not rebuilt here**, because Docker Hub answered 429 (rate limit)
-  to every pull of `node:22-alpine`. The new CI job is their first clean build since M12.
+- **The app containers have not been run together.** The four images build in the new CI job
+  (green after the fixes above), but Docker Hub answered 429 to every pull here, so a full
+  `docker compose --profile app up` has not been run.
 - **Nothing has been deployed.** There is no Cloudflare account or VPS in this environment. The
   Workers build was checked locally in workerd only, and the R2 ISR cache was not exercised.
 - `script-src` keeps `'unsafe-inline'`, which Next's inline bootstrap needs without per-request
