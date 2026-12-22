@@ -32,6 +32,9 @@ import { libraryRoutes } from './routes/library.js';
 import { quranRoutes } from './routes/quran.js';
 import { searchRoutes } from './routes/search.js';
 import { pushRoutes } from './routes/push.js';
+import { contribRoutes } from './routes/contrib.js';
+import { adminRoutes } from './routes/admin.js';
+import type { JobQueue } from './lib/jobs.js';
 import { createPushSender, type PushSender } from './notify/push.js';
 import { Meilisearch } from 'meilisearch';
 import { ErrorBody } from './schemas/common.js';
@@ -53,6 +56,8 @@ export interface AppDeps {
   meili?: Meilisearch | null;
   /** Defaults to VAPID web push when keys are set, else the dev sender (null in production). */
   push?: PushSender | null;
+  /** Background job queue (BullMQ); admin actions that need workers answer 503 without it. */
+  jobs?: JobQueue | null;
 }
 
 function meiliFromEnv(env: Env): Meilisearch | null {
@@ -82,6 +87,7 @@ export async function buildApp({
   google,
   meili,
   push,
+  jobs = null,
 }: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
     logger: logger ? { level: env.NODE_ENV === 'production' ? 'info' : 'debug' } : false,
@@ -205,6 +211,15 @@ export async function buildApp({
           name: 'me',
           description: 'The signed-in reader: profile, bookmarks, notes, progress, sync',
         },
+        {
+          name: 'contribute',
+          description: 'Corrections, translations and book requests from readers (reviewed first)',
+        },
+        {
+          name: 'admin',
+          description:
+            'Review queues, licences, publishing, sync, users and audit (role-protected)',
+        },
         { name: 'meta', description: 'Health and API info' },
       ],
       components: {
@@ -267,10 +282,10 @@ export async function buildApp({
           google: google === undefined ? createGoogle(env) : google,
         });
         await v1.register(meRoutes, { db, env });
-        await v1.register(pushRoutes, {
-          db,
-          push: push === undefined ? createPushSender(env, app.log) : push,
-        });
+        const pushSender = push === undefined ? createPushSender(env, app.log) : push;
+        await v1.register(pushRoutes, { db, push: pushSender });
+        await v1.register(contribRoutes, { db });
+        await v1.register(adminRoutes, { db, jobs, push: pushSender });
         await v1.register(libraryRoutes, { db, cfg });
         await v1.register(quranRoutes, { db, cfg });
         await v1.register(searchRoutes, {

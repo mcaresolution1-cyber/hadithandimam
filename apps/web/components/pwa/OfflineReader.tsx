@@ -96,7 +96,16 @@ export function OfflineReader({ locale }: { locale: Locale }) {
         : view.kind === 'book' || view.kind === 'page'
           ? pickTitle(view.pack.book.title, locale).text
           : null;
-    if (name) document.title = `${name}${suffix}`;
+    if (!name) return;
+    const want = `${name}${suffix}`;
+    document.title = want;
+    // Next may write the page's own ("Offline") title after hydration; keep ours.
+    const head = document.querySelector('head')!;
+    const keep = new MutationObserver(() => {
+      if (document.title !== want) document.title = want;
+    });
+    keep.observe(head, { subtree: true, childList: true, characterData: true });
+    return () => keep.disconnect();
   }, [view, locale]);
 
   const chapterPath = (pack: PackData, c: Chapter) => {

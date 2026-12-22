@@ -21,10 +21,13 @@
     "@fastify/rate-limit": "^11.3.1",
     "@fastify/swagger": "^9.5.0",
     "@fastify/swagger-ui": "^5.2.6",
+    "@hl/ai": "workspace:*",
+    "@hl/data": "workspace:*",
     "@hl/db": "workspace:*",
     "@hl/search": "workspace:*",
     "@hl/shared": "workspace:*",
     "@node-rs/argon2": "^2.2.2",
+    "bullmq": "^5.81.6",
     "fastify": "^5.6.0",
     "fastify-plugin": "^5.1.0",
     "fastify-type-provider-zod": "^7.0.0",
@@ -37,7 +40,6 @@
   },
   "devDependencies": {
     "@hl/api-client": "workspace:*",
-    "@hl/data": "workspace:*",
     "@types/nodemailer": "^8.0.2",
     "@types/web-push": "^3.6.4"
   }

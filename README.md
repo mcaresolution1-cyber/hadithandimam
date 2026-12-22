@@ -35,7 +35,17 @@ pnpm db:migrate
 pnpm db:seed           # licence register
 pnpm seed:dev          # fixture book + a small real subset (downloads once into data/raw)
 pnpm run import all    # optional: the full library, ~2 minutes
+pnpm search:reindex    # build the Meilisearch indexes
 pnpm dev               # api :4000, web :3000, workers
+```
+
+Machine translation (results wait in the review queue; without `GEMINI_API_KEY` a labelled dev
+fallback stores placeholders only):
+
+```bash
+pnpm translate --lang ur --book al-kafi --limit 50
+pnpm translate --lang ur --batch       # Gemini Batch API, about half the price
+pnpm translate --collect               # store finished batch results
 ```
 
 Full stack in containers: `docker compose -f infra/docker-compose.yml --profile app up -d --build`.

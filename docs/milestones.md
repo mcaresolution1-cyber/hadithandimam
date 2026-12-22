@@ -11,8 +11,8 @@
 | 6   | Auth + personal                                                           | done        |
 | 7   | Search                                                                    | done        |
 | 8   | PWA                                                                       | done        |
-| 9   | Admin + translation                                                       | next        |
-| 10  | PDF + OCR                                                                 | not started |
+| 9   | Admin + translation                                                       | done        |
+| 10  | PDF + OCR                                                                 | next        |
 | 11  | Dictionary                                                                | not started |
 | 12  | Audio                                                                     | not started |
 | 13  | Ask AI                                                                    | not started |
@@ -243,3 +243,64 @@ phone), 7 skipped on phone by design.
 Not done: background sync of downloads (packs update when the reader opens Downloads or presses
 Update); pushing from content events (the producers arrive with review and new-content features in
 milestone 9); Lighthouse was not run here (no Lighthouse in this environment).
+
+## Milestone 9: Admin, translation and review
+
+Built:
+
+- `@hl/ai`: one provider interface for generation, embeddings and the Batch API. Gemini over REST
+  (key in a header, never in the URL or the client bundle). Without `GEMINI_API_KEY` a dev
+  fallback is used outside production: every output starts with
+  "[DEV FALLBACK: no AI key configured; this is not a real translation or answer]", and its
+  embeddings are deterministic hashed bags of words. In production with no key, AI features are
+  off rather than serving placeholders.
+- Glossary: `data/glossary/terms.csv` (31 terms, a starter list marked "needs scholar review" on
+  every row), `pnpm run import glossary`, editable in the admin. The terms that occur in a text
+  go into its prompt; each machine translation stores the glossary version (a hash) and model.
+- Machine translation (`pnpm translate`, the `translate` queue, or Admin → Translations): Arabic
+  to Urdu directly, most-read books first, only hadith with no translation in that language.
+  Never re-translates approved text and never overwrites a published translation (enforced in
+  the SQL upsert, tested); a rejected draft is retried only with a different model or glossary.
+  Direct runs stop at a cost cap; Batch API jobs are recorded in `ai_jobs` and collected every
+  10 minutes by the workers. Replies are validated (JSON, right script) before they are stored.
+- Review: Admin → Translations shows the Arabic beside each draft; approve, edit then approve, or
+  reject. Approved machine and community translations carry reviewer credit
+  ("Reviewed by …") in the API and the reader.
+- Contributions: "Suggest a correction" on the hadith page (a correction of the Arabic, a
+  translation, grading or reference, or a new translation); "My contributions" in the profile;
+  book requests with one vote per reader. Reviewers approve or decline with a note; the reader
+  gets an in-app notification (and push, when subscribed). Approved translations go live as
+  community translations credited to the contributor.
+- Monthly sync: the workers re-download each Thaqalayn volume into a dated folder under
+  `data/raw/thaqalayn/sync/` (earlier copies are kept), skip volumes whose upstream version did
+  not change, and record changed Arabic, changed English, new hadith and missing hadith in
+  `sync_diffs`. Nothing changes until an admin approves a diff; a diff whose row changed in the
+  meantime is refused. Admins get an in-app notification when there is something to review.
+- Admin CMS (`/{locale}/admin`, desktop-first, works on phones, in all three languages):
+  dashboard, translation queue with "translate the gaps" and AI job costs, submissions, book
+  requests, glossary, licence register and publishing, sync diffs, users and roles, audit log.
+  Every route checks the role on the server; every write is audited.
+- Database: migration 0005 adds `book_request_votes` and `ai_jobs`.
+
+Verified: 8 tests in `@hl/ai` (glossary selection and version, reply validation, dev fallback,
+Gemini request shape and batch parsing with a stubbed fetch); 5 pipeline tests in the workers
+(pending drafts, never touching approved or published text, the cost cap, batch collection);
+4 sync tests and the CSV parser and glossary import in `@hl/data`; 16 admin API tests (role
+checks, CSRF, review with edits and credit, submissions, votes, the publish gate through the
+API, roles and disabling, glossary audit, job queueing, sync approval); one Playwright test of
+the whole flow in the browser (reader suggests and requests, reviewer approves, machine draft
+reviewed beside its Arabic, reader notified). Full suite: 20 passed. CI: 181 unit and
+integration tests.
+
+Not done or stubbed:
+
+- No Gemini key here, so the Gemini calls are tested against a stubbed `fetch` only. The Batch
+  API response is parsed defensively (`response.inlinedResponses` or `metadata.output`), but has
+  not been checked against a live job.
+- Chapter titles, duas and PDF pages are not machine-translated yet (hadith only; PDF pages
+  arrive with milestone 10).
+- Arabic text corrections from readers are accepted for an editor but not applied automatically
+  (there is no editor for the Arabic in the admin; Thaqalayn sync is the way the Arabic changes).
+- A new chapter upstream needs a full import; the sync proposes only hadith in known chapters.
+- Known intermittent: one Playwright run in about 80 saw a page error on the phone layout during
+  the reader flow (it did not recur in 78 repeated runs); recorded for milestone 14.

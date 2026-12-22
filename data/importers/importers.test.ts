@@ -9,6 +9,14 @@ import { importBooksCollection, parseVolumeText, volumeOrder } from './bookscoll
 import { BOOKSCOLLECTION_BOOKS } from './bookscollection-meta.js';
 import { THAQALAYN_BOOKS } from './thaqalayn-meta.js';
 import { RAW_DIR } from './lib/raw.js';
+import { importGlossary, parseCsv } from './glossary.js';
+import {
+  decideSyncDiff,
+  StaleDiffError,
+  syncThaqalayn,
+  type SyncChange,
+} from './sync-thaqalayn.js';
+import type { TqBookListItem, TqVolumeExport } from './thaqalayn.js';
 
 let db: Db;
 let close: () => Promise<void>;
@@ -235,5 +243,171 @@ describe('parsers and metadata', () => {
       translator: '',
     };
     expect(placeVolume(unknown)).toMatchObject({ slug: 'new-book-al-tusi', volume: 2 });
+  });
+
+  it('parses CSV with quotes, commas and newlines', () => {
+    expect(parseCsv('a,b\r\n"x, y","say ""hi""\nthere"\n\n')).toEqual([
+      ['a', 'b'],
+      ['x, y', 'say "hi"\nthere'],
+    ]);
+  });
+});
+
+describe('glossary', () => {
+  it('imports the project glossary idempotently and keeps admin-added terms', async () => {
+    const first = await importGlossary(db);
+    expect(first.terms).toBeGreaterThan(20);
+    await db
+      .insert(schema.glossaryTerms)
+      .values({ termAr: 'اختبار', preferredEn: 'test (fixture)' });
+    const again = await importGlossary(db);
+    expect(again.terms).toBe(first.terms);
+    const n = (await db.execute(sql`select count(*)::int as n from glossary_terms`)) as unknown as {
+      n: number;
+    }[];
+    expect(n[0]!.n).toBe(first.terms + 1);
+  });
+});
+
+describe('monthly sync', () => {
+  // Upstream "changes" are edits made here to the fixture export and marked [FIXTURE].
+  const list = () =>
+    (
+      JSON.parse(readFileSync(`${RAW_DIR}/thaqalayn/books.json`, 'utf8')) as {
+        books: TqBookListItem[];
+      }
+    ).books;
+  const volume = () =>
+    JSON.parse(readFileSync(`${RAW_DIR}/thaqalayn/book-1.json`, 'utf8')) as TqVolumeExport;
+  const diffs = async () =>
+    (await db.execute(
+      sql`select id, entity_id, diff, status from sync_diffs order by id`,
+    )) as unknown as {
+      id: number;
+      entity_id: number | null;
+      diff: SyncChange;
+      status: string;
+    }[];
+  let admin: string;
+
+  beforeAll(async () => {
+    const [u] = await db
+      .insert(schema.users)
+      .values({ email: 'sync-admin@example.test', role: 'admin', name: '[FIXTURE] admin' })
+      .returning({ id: schema.users.id });
+    admin = u!.id;
+  });
+
+  it('skips volumes whose upstream version is unchanged', async () => {
+    const stats = await syncThaqalayn(db, {
+      list: async () => list(),
+      volume: async () => volume(),
+    });
+    expect(stats).toMatchObject({ volumes_checked: 0, diffs: 0 });
+    expect(stats.volumes_unchanged).toBeGreaterThan(0);
+    const full = await syncThaqalayn(db, {
+      full: true,
+      book: 'al-kafi',
+      list: async () => list(),
+      volume: async () => volume(),
+    });
+    expect(full).toMatchObject({ volumes_checked: 1, diffs: 0 });
+  });
+
+  it('records changed, new and missing hadith as pending diffs and changes nothing else', async () => {
+    const v = volume();
+    const ch = v.sections[0]!.chapters[0]!;
+    const ar = ch.hadiths.filter((h) => h.language === 'AR');
+    const en = ch.hadiths.filter((h) => h.language === 'EN');
+    ar[0]!.content += ' [FIXTURE]';
+    en[1]!.content = '[FIXTURE] revised English';
+    const last = Math.max(...ch.hadiths.map((h) => h.number));
+    ch.hadiths.push({ id: 999001, number: last + 1, content: 'قال [FIXTURE]', language: 'AR' });
+    // Drop the first hadith of the second chapter upstream.
+    const ch2 = v.sections[0]!.chapters[1]!;
+    const gone = 1;
+    ch2.hadiths = ch2.hadiths.filter((h) => h.number !== gone);
+    const bumped = list().map((b) => (b.id === 1 ? { ...b, version: b.version + 1 } : b));
+    const before = await counts();
+    const stats = await syncThaqalayn(db, { list: async () => bumped, volume: async () => v });
+    expect(stats).toMatchObject({ volumes_checked: 1, diffs: 4 });
+    expect(await counts()).toEqual(before);
+    const ops = (await diffs())
+      .map((d) => (d.diff.op === 'update' ? d.diff.field : d.diff.op))
+      .sort();
+    expect(ops).toEqual(['insert', 'missing', 'text_ar_full', 'translation_en']);
+    // Same version again: nothing new is proposed.
+    expect(
+      (await syncThaqalayn(db, { list: async () => bumped, volume: async () => v })).diffs,
+    ).toBe(0);
+  });
+
+  it('applies approved diffs, bumps the pack version, audits, and refuses stale ones', async () => {
+    const all = await diffs();
+    const by = (op: string) =>
+      all.find((d) => (d.diff.op === 'update' ? d.diff.field : d.diff.op) === op)!;
+    const v0 = Number(
+      (
+        (await db.execute(
+          sql`select content_version as v from books where slug = 'al-kafi'`,
+        )) as unknown as { v: number }[]
+      )[0]!.v,
+    );
+    await decideSyncDiff(db, by('text_ar_full').id, { approve: true, userId: admin });
+    const [h] = (await db.execute(
+      sql`select text_ar_full, text_ar_norm from hadith where id = ${by('text_ar_full').entity_id}`,
+    )) as unknown as {
+      text_ar_full: string;
+    }[];
+    expect(h!.text_ar_full.endsWith('[FIXTURE]')).toBe(true);
+    await decideSyncDiff(db, by('translation_en').id, { approve: true, userId: admin });
+    const [t] = (await db.execute(sql`select text from translations where entity_type = 'hadith'
+      and entity_id = ${by('translation_en').entity_id} and lang = 'en' and origin = 'published'`)) as unknown as {
+      text: string;
+    }[];
+    expect(t!.text).toBe('[FIXTURE] revised English');
+    await decideSyncDiff(db, by('insert').id, { approve: true, userId: admin });
+    const missing = await decideSyncDiff(db, by('missing').id, { approve: false, userId: admin });
+    expect(missing.status).toBe('rejected');
+    const v1 = Number(
+      (
+        (await db.execute(
+          sql`select content_version as v from books where slug = 'al-kafi'`,
+        )) as unknown as { v: number }[]
+      )[0]!.v,
+    );
+    expect(v1).toBe(v0 + 3);
+    await expect(
+      decideSyncDiff(db, by('insert').id, { approve: true, userId: admin }),
+    ).rejects.toThrow(StaleDiffError);
+    const audit = (await db.execute(
+      sql`select action from audit_log where entity_type = 'sync_diff'`,
+    )) as unknown as {
+      action: string;
+    }[];
+    expect(audit.map((a) => a.action).sort()).toEqual([
+      'sync.approved',
+      'sync.approved',
+      'sync.approved',
+      'sync.rejected',
+    ]);
+  });
+
+  it('refuses a text diff when the hadith changed in the meantime', async () => {
+    const v = volume();
+    v.sections[0]!.chapters[0]!.hadiths.find(
+      (h) => h.language === 'AR' && h.number === 2,
+    )!.content += ' [FIXTURE 2]';
+    const bumped = list().map((b) => (b.id === 1 ? { ...b, version: b.version + 2 } : b));
+    await syncThaqalayn(db, { list: async () => bumped, volume: async () => v });
+    const d = (await diffs()).find(
+      (x) => x.status === 'pending' && x.diff.op === 'update' && x.diff.field === 'text_ar_full',
+    )!;
+    await db.execute(
+      sql`update hadith set text_ar_full = text_ar_full || ' edited' where id = ${d.entity_id}`,
+    );
+    await expect(decideSyncDiff(db, d.id, { approve: true, userId: admin })).rejects.toThrow(
+      'changed since',
+    );
   });
 });

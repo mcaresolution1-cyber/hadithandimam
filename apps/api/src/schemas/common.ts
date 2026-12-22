@@ -72,6 +72,10 @@ export const Translation = z
     source: z
       .object({ key: z.string(), name: z.string(), license: z.string().nullable() })
       .nullable(),
+    reviewedBy: z
+      .object({ name: z.string(), at: z.string() })
+      .nullable()
+      .describe('Reviewer credit for approved machine and community translations'),
   })
   .meta({ id: 'Translation' });
 

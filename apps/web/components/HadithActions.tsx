@@ -6,6 +6,7 @@ import { useToast } from '@hl/ui/client';
 import { translator, withCitation, type Citation, type Locale } from '@hl/shared';
 import { BookmarkButton } from './BookmarkButton';
 import { ShareCardButton } from './ShareCard';
+import { SuggestButton, type SuggestTranslation } from './contrib/Suggest';
 
 const icon = { size: 18, strokeWidth: 1.5, 'aria-hidden': true } as const;
 
@@ -17,6 +18,7 @@ export function HadithActions({
   citation,
   compact = false,
   translation,
+  translations,
 }: {
   locale: Locale;
   hadithId: number;
@@ -25,6 +27,8 @@ export function HadithActions({
   compact?: boolean;
   /** Translation shown on the share image. */
   translation?: { text: string; lang: string };
+  /** Translations a correction can point at. */
+  translations?: SuggestTranslation[];
 }) {
   const t = translator(locale);
   const toast = useToast();
@@ -80,6 +84,11 @@ export function HadithActions({
           <ButtonLink size="sm" variant="ghost" href={`/${locale}/ask?about=hadith:${hadithId}`}>
             <MessageCircleQuestion {...icon} /> {t('reader.ask')}
           </ButtonLink>
+          <SuggestButton
+            locale={locale}
+            entity={{ type: 'hadith', id: hadithId }}
+            translations={translations}
+          />
         </>
       ) : null}
     </>

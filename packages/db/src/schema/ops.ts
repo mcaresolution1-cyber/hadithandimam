@@ -4,6 +4,8 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
+  real,
   text,
   timestamp,
   uuid,
@@ -62,6 +64,54 @@ export const bookRequests = pgTable(
   (t) => [
     index('book_requests_user_idx').on(t.userId),
     index('book_requests_votes_idx').on(t.votes),
+  ],
+);
+
+/** One vote per reader per request; book_requests.votes is the cached count. */
+export const bookRequestVotes = pgTable(
+  'book_request_votes',
+  {
+    requestId: uuid()
+      .notNull()
+      .references(() => bookRequests.id, { onDelete: 'cascade' }),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.requestId, t.userId] }),
+    index('book_request_votes_user_idx').on(t.userId),
+  ],
+);
+
+/**
+ * AI work submitted in bulk (Gemini Batch API) or run directly: what was asked, its provider job
+ * id while it runs, token usage and cost. Translation workers poll these until done.
+ */
+export const aiJobs = pgTable(
+  'ai_jobs',
+  {
+    id: contentId(),
+    kind: text().notNull(),
+    params: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+    /** Provider batch id (e.g. "batches/abc"); null for direct runs. */
+    providerJob: text(),
+    model: text().notNull(),
+    status: jobStatus().notNull().default('queued'),
+    itemCount: integer().notNull().default(0),
+    stats: jsonb().$type<Record<string, number>>().notNull().default({}),
+    inputTokens: integer().notNull().default(0),
+    outputTokens: integer().notNull().default(0),
+    costUsd: real().notNull().default(0),
+    error: text(),
+    createdBy: uuid().references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    finishedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [
+    index('ai_jobs_status_idx').on(t.status),
+    index('ai_jobs_created_by_idx').on(t.createdBy),
   ],
 );
 

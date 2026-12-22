@@ -10,9 +10,11 @@
     "start": "NODE_USE_ENV_PROXY=1 node dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint src",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "translate": "NODE_USE_ENV_PROXY=1 tsx --env-file-if-exists=../../.env src/cli/translate.ts"
   },
   "dependencies": {
+    "@hl/ai": "workspace:*",
     "@hl/data": "workspace:*",
     "@hl/db": "workspace:*",
     "@hl/search": "workspace:*",

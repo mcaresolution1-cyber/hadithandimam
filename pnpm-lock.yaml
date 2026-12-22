@@ -62,6 +62,12 @@ importers:
       '@fastify/swagger-ui':
         specifier: ^5.2.6
         version: 5.2.6
+      '@hl/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
+      '@hl/data':
+        specifier: workspace:*
+        version: link:../../data
       '@hl/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -74,6 +80,9 @@ importers:
       '@node-rs/argon2':
         specifier: ^2.2.2
         version: 2.2.2
+      bullmq:
+        specifier: ^5.81.6
+        version: 5.81.6
       fastify:
         specifier: ^5.6.0
         version: 5.12.10
@@ -105,9 +114,6 @@ importers:
       '@hl/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
-      '@hl/data':
-        specifier: workspace:*
-        version: link:../../data
       '@types/nodemailer':
         specifier: ^8.0.2
         version: 8.0.2
@@ -181,12 +187,18 @@ importers:
       '@types/react-dom':
         specifier: ^19.2.0
         version: 19.3.0(@types/react@19.3.4)
+      postgres:
+        specifier: 3.4.11
+        version: 3.4.11
       serwist:
         specifier: ^9.6.0
         version: 9.6.0(browserslist@4.30.0)(typescript@5.9.3)
 
   apps/workers:
     dependencies:
+      '@hl/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@hl/data':
         specifier: workspace:*
         version: link:../../data
@@ -214,6 +226,12 @@ importers:
       '@hl/shared':
         specifier: workspace:*
         version: link:../packages/shared
+
+  packages/ai:
+    dependencies:
+      '@hl/shared':
+        specifier: workspace:*
+        version: link:../shared
 
   packages/api-client:
     dependencies:

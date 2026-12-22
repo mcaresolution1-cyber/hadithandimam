@@ -321,3 +321,218 @@
   font-size: 13px;
   color: var(--hl-ink-muted);
 }
+
+/* ---- Contributions (milestone 9) ---- */
+.contrib-form {
+  display: grid;
+  gap: var(--hl-space-3);
+  min-width: min(560px, 84vw);
+}
+.contrib-form__hint {
+  margin: 0;
+  color: var(--hl-ink-muted);
+  font-size: 0.9rem;
+}
+.contrib-form__error {
+  margin: 0;
+  color: var(--hl-error);
+}
+.contrib-status {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.contrib-status--approved {
+  color: var(--hl-primary);
+}
+.contrib-status--rejected {
+  color: var(--hl-ink-muted);
+}
+.req-form {
+  display: grid;
+  grid-template-columns: 2fr 1fr auto;
+  gap: var(--hl-space-3);
+  align-items: end;
+  margin-block-end: var(--hl-space-5);
+}
+@media (max-width: 640px) {
+  .req-form {
+    grid-template-columns: 1fr;
+  }
+}
+.req-row {
+  display: flex;
+  align-items: center;
+  gap: var(--hl-space-3);
+  padding-block: var(--hl-space-3);
+  border-block-end: 1px solid var(--hl-hairline);
+}
+.req-row__main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.req-row__title {
+  font-weight: 600;
+}
+
+/* ---- Admin (milestone 9): desktop-first, simple ---- */
+.admin h2 {
+  margin-block: var(--hl-space-6, 32px) var(--hl-space-3);
+}
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hl-space-2);
+  margin-block-end: var(--hl-space-5);
+  border-block-end: 1px solid var(--hl-hairline);
+  padding-block-end: var(--hl-space-3);
+}
+.admin-nav a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: var(--hl-ink);
+  text-decoration: none;
+}
+.admin-nav a[aria-current='page'] {
+  background: var(--hl-primary);
+  color: var(--hl-on-primary);
+}
+.admin-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--hl-space-3);
+}
+.admin-tile__value {
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+.admin-tile__sub {
+  font-size: 0.85rem;
+}
+.admin-filters,
+.admin-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hl-space-3);
+  align-items: end;
+  margin-block: var(--hl-space-3);
+}
+.admin-inline-form .hl-input {
+  min-width: 160px;
+  flex: 1;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.admin-table th,
+.admin-table td {
+  text-align: start;
+  vertical-align: top;
+  padding: var(--hl-space-2) var(--hl-space-3);
+  border-block-end: 1px solid var(--hl-hairline);
+}
+.admin-queue {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--hl-space-4);
+}
+.admin-review {
+  border: 1px solid var(--hl-hairline);
+  border-radius: var(--hl-radius-md);
+  padding: var(--hl-space-4);
+  background: var(--hl-paper);
+}
+.admin-review__meta {
+  font-size: 0.9rem;
+  margin-block-end: var(--hl-space-3);
+}
+.admin-review__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--hl-space-4);
+}
+.admin-review__pair h3 {
+  font-size: 0.85rem;
+  margin: 0 0 var(--hl-space-2);
+  color: var(--hl-ink-muted);
+}
+.admin-review__ar {
+  font-family: var(--hl-font-arabic);
+  font-size: 1.25rem;
+  line-height: 2;
+  margin: 0;
+}
+.admin-review__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hl-space-3);
+  margin-block-start: var(--hl-space-3);
+  align-items: center;
+}
+.admin-review__actions .hl-input {
+  flex: 1;
+  min-width: 200px;
+}
+.admin-diff__text {
+  white-space: pre-wrap;
+  margin: 0;
+}
+.admin-warn {
+  color: var(--hl-madder);
+  font-size: 0.9rem;
+}
+.admin-sources {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--hl-space-3);
+}
+.admin-source {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1fr auto auto;
+  gap: var(--hl-space-3);
+  align-items: center;
+  padding-block: var(--hl-space-3);
+  border-block-end: 1px solid var(--hl-hairline);
+}
+.admin-check {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+}
+.admin-row--off td {
+  opacity: 0.55;
+}
+.admin-json {
+  max-width: 480px;
+  overflow: auto;
+  font-size: 0.8rem;
+}
+.admin-box {
+  border: 1px solid var(--hl-hairline);
+  border-radius: var(--hl-radius-md);
+  padding: var(--hl-space-3) var(--hl-space-4);
+  margin-block-end: var(--hl-space-4);
+}
+.admin-box summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .admin-review__pair,
+  .admin-source {
+    grid-template-columns: 1fr;
+  }
+  .admin-table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+.library-request {
+  margin-block-start: var(--hl-space-6);
+  color: var(--hl-ink-muted);
+}

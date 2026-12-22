@@ -44,7 +44,18 @@ export function HadithBlock({
           x.label.kind === 'published' ? undefined : (
             <TranslationBadge kind={x.label.kind} label={t(`tr.${x.label.kind}`)} />
           ),
-        credit: x.translator ? <span>{x.translator}</span> : undefined,
+        credit:
+          x.translator || x.reviewedBy ? (
+            <span>
+              {x.translator}
+              {x.reviewedBy ? (
+                <>
+                  {x.translator ? ' · ' : ''}
+                  {t('tr.reviewedBy', { name: x.reviewedBy.name })}
+                </>
+              ) : null}
+            </span>
+          ) : undefined,
       }))}
       badges={
         grade ? (
@@ -68,6 +79,12 @@ export function HadithBlock({
             translations.find((x) => x.lang === (locale === 'ar' ? 'en' : locale)) ??
             translations[0]
           }
+          translations={translations.map((x) => ({
+            id: x.id,
+            lang: x.lang,
+            translator: x.translator,
+            origin: x.origin,
+          }))}
         />
       }
     />

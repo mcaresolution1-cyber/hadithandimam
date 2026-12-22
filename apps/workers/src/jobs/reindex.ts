@@ -1,5 +1,5 @@
 import type { Job } from 'bullmq';
-import { createDb } from '@hl/db';
+import { conn } from './conn.js';
 import { meiliClient, reindexAll, SCOPES, type Scope } from '@hl/search';
 
 export interface ReindexJobData {
@@ -8,12 +8,6 @@ export interface ReindexJobData {
   /** Replace only this book's documents in the live indexes. */
   book?: string;
 }
-
-let shared: ReturnType<typeof createDb> | null = null;
-const conn = () =>
-  (shared ??= createDb(process.env.DATABASE_URL ?? 'postgres://hl:hl@localhost:5432/hl', {
-    max: 2,
-  }));
 
 /** `reindex` queue: rebuilds Meilisearch indexes from Postgres (full rebuilds swap in atomically). */
 export async function reindexProcessor(job: Job<ReindexJobData>) {

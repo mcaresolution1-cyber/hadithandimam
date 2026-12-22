@@ -10,6 +10,9 @@ import {
   LogOut,
   MonitorSmartphone,
   Download,
+  PencilLine,
+  ShieldCheck,
+  BookPlus,
 } from 'lucide-react';
 import { unwrap } from '@hl/api-client';
 import { Button, ButtonLink, Card, EmptyState, Field, Input, ListRow, Skeleton } from '@hl/ui';
@@ -23,6 +26,7 @@ const icon = { size: 20, strokeWidth: 1.5, 'aria-hidden': true } as const;
 
 function Sections({ locale, counts }: { locale: Locale; counts?: { bookmarks: number } }) {
   const t = translator(locale);
+  const role = useSession().user?.role;
   const b = `/${locale}/me`;
   return (
     <Card>
@@ -45,6 +49,23 @@ function Sections({ locale, counts }: { locale: Locale; counts?: { bookmarks: nu
           leading={<Download {...icon} />}
           title={t('me.downloads')}
         />
+        <ListRow
+          href={`${b}/contributions`}
+          leading={<PencilLine {...icon} />}
+          title={t('contrib.mine')}
+        />
+        <ListRow
+          href={`/${locale}/requests`}
+          leading={<BookPlus {...icon} />}
+          title={t('req.title')}
+        />
+        {role === 'reviewer' || role === 'admin' ? (
+          <ListRow
+            href={`/${locale}/admin`}
+            leading={<ShieldCheck {...icon} />}
+            title={t('admin.title')}
+          />
+        ) : null}
       </ul>
     </Card>
   );

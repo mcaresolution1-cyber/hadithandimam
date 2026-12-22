@@ -135,6 +135,9 @@ export async function LibraryView({
           })}
         </div>
       )}
+      <p className="library-request">
+        <a href={`/${locale}/requests`}>{t('req.title')}</a> · {t('req.intro')}
+      </p>
     </div>
   );
 }

@@ -20,6 +20,22 @@ importWorker.on('completed', () => {
   );
 });
 
+// Pick up finished Gemini batch translations every 10 minutes.
+const translateQueue = new Queue('translate', { connection });
+void translateQueue.upsertJobScheduler(
+  'collect-batches',
+  { every: 10 * 60_000 },
+  { name: 'collect' },
+);
+
+// Monthly Thaqalayn sync (03:17 UTC on the 1st): differences wait for an admin's approval.
+const syncQueue = new Queue('sync', { connection });
+void syncQueue.upsertJobScheduler(
+  'monthly-thaqalayn',
+  { pattern: '17 3 1 * *' },
+  { name: 'thaqalayn' },
+);
+
 for (const w of workers) {
   w.on('failed', (job, err) =>
     console.error(JSON.stringify({ queue: w.name, job: job?.id, err: err.message })),
@@ -48,6 +64,8 @@ const shutdown = async () => {
   server.close();
   await Promise.all(workers.map((w) => w.close()));
   await reindexQueue.close();
+  await translateQueue.close();
+  await syncQueue.close();
   process.exit(0);
 };
 process.on('SIGINT', shutdown);

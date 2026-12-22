@@ -97,6 +97,46 @@ code on the `reindex` queue, and queue a rebuild after every import. The API use
   production, a labelled dev sender logs `[DEV PUSH - not sent]` instead; in production push is
   off and in-app notifications still work.
 
+## Contributions (milestone 9)
+
+Signed-in readers; nothing changes in the library until a reviewer approves it.
+
+- `POST /v1/submissions`: `kind` is `correction` (`entityType` hadith/ayah/dua/chapter/book, or
+  `translation` with a translation id; `field`; `suggested`; `note`), `translation`
+  (`entityType`, `entityId`, `lang` ur/en, `text`) or `book` (`title`, `author`, `url`,
+  `license`). Unknown targets are 404; at most 50 pending per reader; 20 an hour.
+- `GET /v1/me/submissions`: your suggestions and the reviewers' notes.
+- `GET /v1/requests?status=open`: book requests, most votes first (`voted` for the signed-in
+  reader). `POST /v1/requests {title, author}` creates one, or adds your vote to an open request
+  with the same title. `POST|DELETE /v1/requests/{id}/vote`: one vote per reader; only open
+  requests take votes.
+
+## Admin (milestone 9)
+
+Every route checks the role on the server (`reviewer` includes nothing below it; `admin` includes
+`reviewer`). Responses are `private, no-store`. Each write adds an `audit_log` row.
+
+| Route                                                                          | Role     | What                                                                                                                                                                                                                                              |
+| ------------------------------------------------------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/admin/stats`                                                          | reviewer | Dashboard counts, translations by language, origin and status, AI cost                                                                                                                                                                            |
+| `GET /v1/admin/translations?status&lang&origin&book`                           | reviewer | Review queue with the Arabic beside each draft; keyset paging (`before`)                                                                                                                                                                          |
+| `POST /v1/admin/translations/{id}/review {action, text?}`                      | reviewer | Approve (optionally edited) or reject. Published translations are refused (409); dev-fallback placeholders need a written text                                                                                                                    |
+| `GET /v1/admin/submissions`, `POST …/{id}/decision {action, note?, text?}`     | reviewer | Approved translations go live as community translations credited to the contributor; approved fixes to machine or community translations are applied; Arabic and other corrections are marked accepted for an editor. The contributor is notified |
+| `PATCH /v1/admin/requests/{id} {status}`                                       | reviewer | open, planned, added, declined                                                                                                                                                                                                                    |
+| `GET /v1/admin/glossary`, `PUT /v1/admin/glossary`, `DELETE …/{id}`            | reviewer | Glossary used in translation prompts                                                                                                                                                                                                              |
+| `POST /v1/admin/translate {lang, book?, limit, mode}`, `GET /v1/admin/ai-jobs` | admin    | Queue machine translation (direct or Batch API); runs with token cost                                                                                                                                                                             |
+| `GET /v1/admin/sync-diffs`, `POST …/{id}/decision`, `POST /v1/admin/sync`      | admin    | Monthly Thaqalayn sync differences; applied only on approval (409 if the row changed since)                                                                                                                                                       |
+| `GET /v1/admin/sources`, `PATCH /v1/admin/sources/{id}`                        | admin    | Licence register: licence, attribution, permission, commercial use                                                                                                                                                                                |
+| `GET /v1/admin/books`, `PATCH /v1/admin/books/{id} {status, license}`          | admin    | Publishing. The database refuses to publish without a cleared source and a licence; that refusal comes back as 409 with its reason                                                                                                                |
+| `GET /v1/admin/users?q`, `PATCH /v1/admin/users/{id} {role, disabled}`         | admin    | Roles; disabling ends every session; nobody changes their own account                                                                                                                                                                             |
+| `GET /v1/admin/audit`                                                          | admin    | Who changed what                                                                                                                                                                                                                                  |
+
+Approvals that change searchable text queue a reindex of that book (`reindex` queue). Without a
+job queue (`REDIS_URL`), routes that need workers answer 503.
+
+Translations now carry `reviewedBy: { name, at }` for approved machine and community
+translations (reviewer credit, spec §7.5).
+
 ## Rules every content route follows
 
 - **Only licensed content is served.** A book is visible when it is `published`, its source is

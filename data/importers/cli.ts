@@ -15,6 +15,7 @@ Examples:
   pnpm run import thaqalayn --book al-kafi --volume 1
   pnpm run import quran
   pnpm run import bookscollection
+  pnpm run import glossary
   pnpm run import dev-subset`;
 
 const { values, positionals } = parseArgs({

@@ -3,6 +3,7 @@ import { importThaqalayn } from './thaqalayn.js';
 import { importTanzil } from './tanzil.js';
 import { importFawazQuran } from './fawaz-quran.js';
 import { importBooksCollection } from './bookscollection.js';
+import { importGlossary } from './glossary.js';
 
 export const IMPORT_KINDS = [
   'thaqalayn',
@@ -10,6 +11,7 @@ export const IMPORT_KINDS = [
   'fawaz-quran',
   'quran',
   'bookscollection',
+  'glossary',
   'dev-subset',
   'all',
 ] as const;
@@ -54,16 +56,21 @@ export async function runImport(db: Db, kind: ImportKind, args: ImportArgs = {})
     case 'bookscollection':
       results.bookscollection = await importBooksCollection(db, args);
       break;
+    case 'glossary':
+      results.glossary = await importGlossary(db);
+      break;
     case 'dev-subset':
       results.thaqalayn = await importThaqalayn(db, { ...args, ...DEV_SUBSET.thaqalayn });
       await quran();
       for (const book of DEV_SUBSET.bookscollection)
         results[`bookscollection:${book}`] = await importBooksCollection(db, { ...args, book });
+      results.glossary = await importGlossary(db);
       break;
     case 'all':
       results.thaqalayn = await importThaqalayn(db, args);
       await quran();
       results.bookscollection = await importBooksCollection(db, args);
+      results.glossary = await importGlossary(db);
       break;
     default:
       throw new Error(

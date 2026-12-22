@@ -12,6 +12,8 @@ export interface TranslationRow {
   source_key: string | null;
   source_name: string | null;
   source_license: string | null;
+  reviewer_name: string | null;
+  reviewed_at: string | null;
 }
 
 export function translationLabel(
@@ -39,6 +41,11 @@ export function toTranslation(r: TranslationRow) {
     source: r.source_key
       ? { key: r.source_key, name: r.source_name!, license: r.source_license }
       : null,
+    // Reviewer credit (spec §7): shown on approved machine and community translations.
+    reviewedBy:
+      r.review_status === 'approved' && r.origin !== 'published' && r.reviewed_at
+        ? { name: r.reviewer_name || 'Reviewer', at: new Date(r.reviewed_at).toISOString() }
+        : null,
   };
 }
 
@@ -58,8 +65,10 @@ export async function translationsFor(
   const result = await rows<TranslationRow>(
     db,
     sql`select t.id, t.entity_id, t.lang, t.text, t.translator, t.origin, t.review_status,
-               s.key as source_key, s.name as source_name, s.license as source_license
+               s.key as source_key, s.name as source_name, s.license as source_license,
+               u.name as reviewer_name, t.reviewed_at
         from translations t left join sources s on s.id = t.source_id
+        left join users u on u.id = t.reviewed_by
         where t.entity_type = ${entityType}
           and t.entity_id in ${ids}
           and t.review_status <> 'rejected'

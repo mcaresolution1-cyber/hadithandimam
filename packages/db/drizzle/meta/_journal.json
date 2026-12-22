@@ -36,6 +36,13 @@
       "when": 1797932302030,
       "tag": "0004_r2_key_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797940282032,
+      "tag": "0005_votes_and_ai_jobs",
+      "breakpoints": true
     }
   ]
 }
