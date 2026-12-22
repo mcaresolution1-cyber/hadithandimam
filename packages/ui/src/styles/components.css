@@ -754,3 +754,37 @@ a.hl-row:hover {
   border-top: 0;
   padding-top: 0;
 }
+
+/* ---- Reader preferences on <html> -------------------------------------
+ * data-langs="ar ur en" and data-view="stacked|parallel|interlinear|single" are set from the
+ * reader's preferences, so toggles need no re-render. */
+html:not([data-langs~='ar']) .hl-hadith-card__ar {
+  display: none;
+}
+html:not([data-langs~='ur']) [data-tr-lang='ur'],
+html:not([data-langs~='en']) [data-tr-lang='en'] {
+  display: none;
+}
+html[data-view='single'] .hl-hadith-card__tr {
+  display: none;
+}
+html[data-view='interlinear'] .hl-hadith-card__tr {
+  border-top: 0;
+  padding-top: 0;
+}
+@media (min-width: 900px) {
+  html[data-view='parallel'] .hl-hadith-card__body {
+    grid-template-columns: 1fr 1fr;
+    direction: rtl;
+  }
+  html[data-view='parallel'] .hl-hadith-card__tr {
+    direction: ltr;
+    border-top: 0;
+    padding-top: 0;
+    padding-inline-end: var(--hl-space-5);
+    border-inline-end: 1px solid var(--hl-hairline);
+  }
+  html[data-view='parallel'] .hl-column {
+    max-width: 1080px;
+  }
+}

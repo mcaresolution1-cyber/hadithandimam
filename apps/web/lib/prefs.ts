@@ -35,6 +35,8 @@ export function htmlPrefs(p: Prefs) {
   return {
     'data-theme': p.theme === 'auto' ? undefined : p.theme,
     'data-urdu-font': p.urduFont,
+    'data-langs': p.langs.join(' '),
+    'data-view': p.view,
     style: { ['--hl-reading-scale' as string]: String(p.scale) },
   };
 }

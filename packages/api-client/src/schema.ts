@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/books/{slug}/volumes/{volume}/sections/{section}/chapters/{chapter}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Chapter by its reading path (book, volume, section and chapter numbers) */
+        get: operations["getChapterByPath"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/volumes/{id}": {
         parameters: {
             query?: never;
@@ -496,6 +513,15 @@ export interface components {
             translations: components["schemas"]["TranslationInput"][];
             gradings: components["schemas"]["GradingInput"][];
         };
+        ChapterLinkInput: {
+            id: number;
+            title: components["schemas"]["TitlesInput"];
+            path: {
+                volume: number;
+                section: number;
+                chapter: number;
+            };
+        };
         ChapterDetailInput: {
             id: number;
             number: number;
@@ -506,14 +532,8 @@ export interface components {
                 number: number;
             };
             section: components["schemas"]["RefInput"];
-            prev: {
-                id: number;
-                title: components["schemas"]["TitlesInput"];
-            } | null;
-            next: {
-                id: number;
-                title: components["schemas"]["TitlesInput"];
-            } | null;
+            prev: components["schemas"]["ChapterLinkInput"] | null;
+            next: components["schemas"]["ChapterLinkInput"] | null;
             hadith: components["schemas"]["HadithBriefInput"][];
             pages: {
                 first: number;
@@ -562,6 +582,11 @@ export interface components {
             citation: components["schemas"]["CitationInput"];
             prev: number | null;
             next: number | null;
+            related: {
+                id: number;
+                number: number;
+                excerptAr: string;
+            }[];
         };
         NarratorDetailInput: {
             id: number;
@@ -903,6 +928,15 @@ export interface components {
             translations: components["schemas"]["Translation"][];
             gradings: components["schemas"]["Grading"][];
         };
+        ChapterLink: {
+            id: number;
+            title: components["schemas"]["Titles"];
+            path: {
+                volume: number;
+                section: number;
+                chapter: number;
+            };
+        };
         ChapterDetail: {
             id: number;
             number: number;
@@ -913,14 +947,8 @@ export interface components {
                 number: number;
             };
             section: components["schemas"]["Ref"];
-            prev: {
-                id: number;
-                title: components["schemas"]["Titles"];
-            } | null;
-            next: {
-                id: number;
-                title: components["schemas"]["Titles"];
-            } | null;
+            prev: components["schemas"]["ChapterLink"] | null;
+            next: components["schemas"]["ChapterLink"] | null;
             hadith: components["schemas"]["HadithBrief"][];
             pages: {
                 first: number;
@@ -969,6 +997,11 @@ export interface components {
             citation: components["schemas"]["Citation"];
             prev: number | null;
             next: number | null;
+            related: {
+                id: number;
+                number: number;
+                excerptAr: string;
+            }[];
         };
         NarratorDetail: {
             id: number;
@@ -1297,6 +1330,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BookPage"];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getChapterByPath: {
+        parameters: {
+            query?: {
+                langs?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+                volume: number;
+                section: number;
+                chapter: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChapterDetail"];
                 };
             };
             /** @description Default Response */

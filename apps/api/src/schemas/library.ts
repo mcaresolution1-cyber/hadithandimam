@@ -112,6 +112,18 @@ export const HadithBrief = z
   })
   .meta({ id: 'HadithBrief' });
 
+export const ChapterLink = z
+  .object({
+    id: z.number().int(),
+    title: Titles,
+    path: z.object({
+      volume: z.number().int(),
+      section: z.number().int(),
+      chapter: z.number().int(),
+    }),
+  })
+  .meta({ id: 'ChapterLink' });
+
 export const ChapterDetail = z
   .object({
     id: z.number().int(),
@@ -120,8 +132,8 @@ export const ChapterDetail = z
     book: BookContext,
     volume: z.object({ id: z.number().int(), number: z.number().int() }),
     section: Ref,
-    prev: z.object({ id: z.number().int(), title: Titles }).nullable(),
-    next: z.object({ id: z.number().int(), title: Titles }).nullable(),
+    prev: ChapterLink.nullable(),
+    next: ChapterLink.nullable(),
     hadith: z.array(HadithBrief),
     pages: z.object({ first: z.number().int(), last: z.number().int() }).nullable(),
   })
@@ -155,6 +167,9 @@ export const HadithDetail = HadithBrief.extend({
   citation: Citation,
   prev: z.number().int().nullable(),
   next: z.number().int().nullable(),
+  related: z.array(
+    z.object({ id: z.number().int(), number: z.number().int(), excerptAr: z.string() }),
+  ),
 }).meta({ id: 'HadithDetail' });
 
 export const NarratorDetail = z

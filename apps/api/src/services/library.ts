@@ -375,6 +375,24 @@ async function hadithBriefs(db: Db, list: HadithRow[], langs: string[] | null) {
 /** Ordering of chapters inside a book: (volume, section, chapter). */
 const chapterOrder = sql`v.number, se.number, c.number`;
 
+/** Chapter id from its reading path: /book/{slug}/{volume}/{section}/{chapter}. */
+export async function chapterIdByPath(
+  db: Db,
+  slug: string,
+  volume: number,
+  section: number,
+  chapter: number,
+  cfg: ServiceConfig,
+) {
+  const r = await one<{ id: number }>(
+    db,
+    sql`select c.id from chapters c join sections se on se.id = c.section_id join volumes v on v.id = se.volume_id
+        join books b on b.id = v.book_id join sources s on s.id = b.source_id
+        where b.slug = ${slug} and v.number = ${volume} and se.number = ${section} and c.number = ${chapter} and ${visibleBook(cfg.env)}`,
+  );
+  return r ? Number(r.id) : null;
+}
+
 export async function getChapter(db: Db, id: number, langs: string[] | null, cfg: ServiceConfig) {
   const c = await one<CtxRow & Record<string, unknown>>(
     db,
@@ -391,7 +409,7 @@ export async function getChapter(db: Db, id: number, langs: string[] | null, cfg
   const neighbour = (dir: 'prev' | 'next') =>
     one<Record<string, unknown>>(
       db,
-      sql`select c.id, c.title_ar, c.title_en, c.title_ur
+      sql`select c.id, c.title_ar, c.title_en, c.title_ur, v.number as vnum, se.number as snum, c.number as cnum
           from chapters c join sections se on se.id = c.section_id join volumes v on v.id = se.volume_id
           where v.book_id = ${c.book_id} and (v.number, se.number, c.number) ${dir === 'next' ? sql`>` : sql`<`} ${key}
           order by ${dir === 'next' ? chapterOrder : sql`v.number desc, se.number desc, c.number desc`} limit 1`,
@@ -410,7 +428,14 @@ export async function getChapter(db: Db, id: number, langs: string[] | null, cfg
           from book_pages where chapter_id = ${id}`,
     ),
   ]);
-  const nav = (r?: Record<string, unknown>) => (r ? { id: Number(r.id), title: titles(r) } : null);
+  const nav = (r?: Record<string, unknown>) =>
+    r
+      ? {
+          id: Number(r.id),
+          title: titles(r),
+          path: { volume: r.vnum as number, section: r.snum as number, chapter: r.cnum as number },
+        }
+      : null;
   return {
     id: Number(c.id),
     number: c.number as number,
@@ -462,7 +487,12 @@ export async function getHadith(
               order by ${dir === 'next' ? chapterOrder : sql`v.number desc, se.number desc, c.number desc`} limit 1)
           ) as id`,
     );
-  const [brief, chain, prev, next] = await Promise.all([
+  const relatedQ = rows<{ id: number; number: number; matn: string }>(
+    db,
+    sql`select id, number, left(coalesce(matn_ar, text_ar_full), 220) as matn from hadith
+        where chapter_id = ${h.cid as number} and id <> ${id} order by abs(number - ${h.number}), number limit 3`,
+  );
+  const [brief, chain, prev, next, related] = await Promise.all([
     hadithBriefs(db, [h], langs),
     rows<Record<string, unknown>>(
       db,
@@ -471,6 +501,7 @@ export async function getHadith(
     ),
     step('prev'),
     step('next'),
+    relatedQ,
   ]);
   const bookTitle = { ar: h.b_title_ar, en: h.b_title_en, ur: h.b_title_ur };
   const chapterTitle = titles(h, 'c_');
@@ -520,6 +551,7 @@ export async function getHadith(
     citation: { ...cite, text: formatCitation(cite, locale) },
     prev: prev?.id != null ? Number(prev.id) : null,
     next: next?.id != null ? Number(next.id) : null,
+    related: related.map((r) => ({ id: Number(r.id), number: r.number, excerptAr: r.matn })),
   };
 }
 

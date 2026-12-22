@@ -891,6 +891,49 @@
           "gradings"
         ]
       },
+      "ChapterLinkInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "$ref": "#/components/schemas/TitlesInput"
+          },
+          "path": {
+            "type": "object",
+            "properties": {
+              "volume": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "section": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "chapter": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "volume",
+              "section",
+              "chapter"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "path"
+        ]
+      },
       "ChapterDetailInput": {
         "type": "object",
         "properties": {
@@ -935,21 +978,7 @@
           "prev": {
             "anyOf": [
               {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
-                  },
-                  "title": {
-                    "$ref": "#/components/schemas/TitlesInput"
-                  }
-                },
-                "required": [
-                  "id",
-                  "title"
-                ]
+                "$ref": "#/components/schemas/ChapterLinkInput"
               },
               {
                 "type": "null"
@@ -959,21 +988,7 @@
           "next": {
             "anyOf": [
               {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
-                  },
-                  "title": {
-                    "$ref": "#/components/schemas/TitlesInput"
-                  }
-                },
-                "required": [
-                  "id",
-                  "title"
-                ]
+                "$ref": "#/components/schemas/ChapterLinkInput"
               },
               {
                 "type": "null"
@@ -1232,6 +1247,32 @@
                 "type": "null"
               }
             ]
+          },
+          "related": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "number": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "excerptAr": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "excerptAr"
+              ]
+            }
           }
         },
         "required": [
@@ -1255,7 +1296,8 @@
           "source",
           "citation",
           "prev",
-          "next"
+          "next",
+          "related"
         ]
       },
       "NarratorDetailInput": {
@@ -3070,6 +3112,51 @@
         ],
         "additionalProperties": false
       },
+      "ChapterLink": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "$ref": "#/components/schemas/Titles"
+          },
+          "path": {
+            "type": "object",
+            "properties": {
+              "volume": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "section": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "chapter": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "volume",
+              "section",
+              "chapter"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "path"
+        ],
+        "additionalProperties": false
+      },
       "ChapterDetail": {
         "type": "object",
         "properties": {
@@ -3115,22 +3202,7 @@
           "prev": {
             "anyOf": [
               {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
-                  },
-                  "title": {
-                    "$ref": "#/components/schemas/Titles"
-                  }
-                },
-                "required": [
-                  "id",
-                  "title"
-                ],
-                "additionalProperties": false
+                "$ref": "#/components/schemas/ChapterLink"
               },
               {
                 "type": "null"
@@ -3140,22 +3212,7 @@
           "next": {
             "anyOf": [
               {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
-                  },
-                  "title": {
-                    "$ref": "#/components/schemas/Titles"
-                  }
-                },
-                "required": [
-                  "id",
-                  "title"
-                ],
-                "additionalProperties": false
+                "$ref": "#/components/schemas/ChapterLink"
               },
               {
                 "type": "null"
@@ -3420,6 +3477,33 @@
                 "type": "null"
               }
             ]
+          },
+          "related": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "number": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "excerptAr": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "excerptAr"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -3443,7 +3527,8 @@
           "source",
           "citation",
           "prev",
-          "next"
+          "next",
+          "related"
         ],
         "additionalProperties": false
       },
@@ -4692,6 +4777,97 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BookPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/books/{slug}/volumes/{volume}/sections/{section}/chapters/{chapter}": {
+      "get": {
+        "operationId": "getChapterByPath",
+        "summary": "Chapter by its reading path (book, volume, section and chapter numbers)",
+        "tags": [
+          "library"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}(,[a-z]{2})*$"
+            },
+            "in": "query",
+            "name": "langs",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "in": "path",
+            "name": "slug",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "volume",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "section",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "chapter",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterDetail"
                 }
               }
             }

@@ -199,7 +199,7 @@ export function HadithCard({
         {shown.length ? (
           <div className="hl-hadith-card__tr">
             {shown.map((t, i) => (
-              <div key={i} className="hl-stack" style={{ gap: 6 }}>
+              <div key={i} className="hl-stack" style={{ gap: 6 }} data-tr-lang={t.lang}>
                 <p
                   className={t.lang === 'ur' ? 'hl-ur' : t.lang === 'ar' ? 'hl-ar' : 'hl-en'}
                   lang={t.lang}

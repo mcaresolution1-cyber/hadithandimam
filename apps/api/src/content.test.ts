@@ -422,3 +422,26 @@ describe('typed client', () => {
     });
   });
 });
+
+describe('reading paths', () => {
+  it('finds a chapter by book, volume, section and chapter number, with path links', async () => {
+    const byId = (await get(`/chapters/${ids.chapter}`)).json();
+    const res = await get(
+      `/books/al-kafi/volumes/${byId.volume.number}/sections/${byId.section.number}/chapters/${byId.number}`,
+    );
+    expect(res.statusCode).toBe(200);
+    expect(res.json().id).toBe(ids.chapter);
+    expect(byId.next.path).toMatchObject({
+      volume: 1,
+      section: expect.any(Number),
+      chapter: expect.any(Number),
+    });
+    expect((await get('/books/al-kafi/volumes/1/sections/99/chapters/1')).statusCode).toBe(404);
+  });
+
+  it('lists related hadith from the same chapter', async () => {
+    const h = (await get(`/hadith/${ids.splitHadith}`)).json();
+    expect(h.related.length).toBeGreaterThan(0);
+    expect(h.related.every((r: { id: number }) => r.id !== ids.splitHadith)).toBe(true);
+  });
+});

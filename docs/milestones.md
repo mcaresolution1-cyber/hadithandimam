@@ -6,9 +6,9 @@
 | 1   | Database: schema, migrations, indexes, seeds, licence register            | done        |
 | 2   | Importers                                                                 | done        |
 | 3   | API core                                                                  | done        |
-| 4   | Design system                                                             | next        |
-| 5   | Web reader                                                                | not started |
-| 6   | Auth + personal                                                           | not started |
+| 4   | Design system                                                             | done        |
+| 5   | Web reader                                                                | done        |
+| 6   | Auth + personal                                                           | next        |
 | 7   | Search                                                                    | not started |
 | 8   | PWA                                                                       | not started |
 | 9   | Admin + translation                                                       | not started |
@@ -93,3 +93,44 @@ Not done: word-by-word Quran data and transliteration (no cleared source importe
 `words=true` returns empty lists), duas (no cleared source), narrator records (the API serves them
 once milestone 9 creates them), per-user rate limits and `continueReading` (milestone 6). The hadith
 of the day is chosen automatically from short sahih-graded hadith; editorial curation is milestone 9.
+
+## Milestone 4: Design system
+
+Built: `@hl/ui` with design tokens for light, sepia and dark (generated into `tokens.css`; a test
+fails on drift), the type scale, the paper grain and the geometric ornaments (header band, divider,
+rosette); primitives (button, field, search bar, chip, card, list row, skeleton, empty state);
+content components (grading badge, translation badge, citation chip, generated book covers, book
+card, hadith card in four layouts); interactive components (segmented control, tabs, bottom sheet,
+modal, toast); sidebar, bottom navigation and top bar. `@hl/shared` gained the English, Urdu and
+Arabic UI strings with locale-aware numbers. The web app moved under `/[locale]` with RTL, fonts
+self-hosted through Fontsource, reader preferences in a cookie (so the first paint is right) and a
+style guide at `/en/design`.
+
+Verified: 10 UI tests, including WCAG AA contrast for body text and AAA for reading text in every
+theme; screenshots in all three themes and locales, phone and desktop, with no console errors.
+
+## Milestone 5: Web reader
+
+Built: home (hadith of the day, books, continue reading, ask entry), library with category, kind and
+language filters in grid or list, book pages with metadata, translators, source and licence, volume
+contents, the chapter reader, the text-book page reader, the hadith page (gradings with an
+explanation sheet, the chain linked to narrators, footnotes, Quran references, citation, related
+hadith, JSON-LD), narrator pages, the Quran (surah list, surah reader in Uthmani or Indo-Pak script,
+word by word when data exists) and duas. Reader settings (languages, view mode, text size, Urdu
+font, theme) apply instantly through attributes on `<html>`, so no re-render is needed. Swipe and
+arrow keys move between hadith, chapters, pages and surahs, mirrored in RTL. Copy with citation,
+share, a share image drawn in the app's own type, bookmarks and reading progress kept in IndexedDB
+for guests, and book downloads for offline reading. 404 and error pages, sitemap, robots, hreflang
+and an Open Graph image.
+
+API changes: chapters by reading path, prev/next carry that path, hadith include related hadith,
+and section or chapter number 0 is accepted (Al-Kafi's introduction is section 0).
+
+Verified: every route answers against the full imported data (chapters in 30–50 ms server time);
+9 Playwright tests (`pnpm --filter @hl/web e2e`, desktop and phone) cover the spec flow from home to
+a hadith, language toggles kept across reloads, RTL arrow-key navigation, bookmarks and continue
+reading, RTL layout and 404s. Screenshots show no console errors.
+
+Not done: the Open Graph image shows the English translation only, because the server-side renderer
+does not shape Arabic (the in-app share image does). Highlights and notes, and syncing bookmarks to
+an account, come with milestone 6.

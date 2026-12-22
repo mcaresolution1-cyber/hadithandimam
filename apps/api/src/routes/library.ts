@@ -121,6 +121,35 @@ export const libraryRoutes: FastifyPluginAsync<RouteDeps> = async (app, { db, cf
   );
 
   r.get(
+    '/books/:slug/volumes/:volume/sections/:section/chapters/:chapter',
+    {
+      schema: {
+        tags: ['library'],
+        operationId: 'getChapterByPath',
+        summary: 'Chapter by its reading path (book, volume, section and chapter numbers)',
+        params: z.object({
+          slug: z.string().regex(/^[a-z0-9-]+$/),
+          volume: z.coerce.number().int().positive(),
+          section: z.coerce.number().int().nonnegative(),
+          chapter: z.coerce.number().int().nonnegative(),
+        }),
+        querystring: z.object({ langs: LangList.optional() }),
+        response: { 200: ChapterDetail, ...errors },
+      },
+    },
+    async (req, reply) => {
+      const p = req.params;
+      const id = await lib.chapterIdByPath(db, p.slug, p.volume, p.section, p.chapter, cfg);
+      const c = id
+        ? await lib.getChapter(db, id, req.query.langs?.filter((l) => l !== 'ar') ?? null, cfg)
+        : null;
+      if (!c) throw notFound('Chapter');
+      publicCache(reply);
+      return c;
+    },
+  );
+
+  r.get(
     '/volumes/:id',
     {
       schema: {

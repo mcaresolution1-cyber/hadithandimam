@@ -15,6 +15,8 @@ export function PrefsProvider({ initial, children }: { initial: Prefs; children:
       if (next.theme === 'auto') html.removeAttribute('data-theme');
       else html.setAttribute('data-theme', next.theme);
       html.setAttribute('data-urdu-font', next.urduFont);
+      html.setAttribute('data-langs', next.langs.join(' '));
+      html.setAttribute('data-view', next.view);
       html.style.setProperty('--hl-reading-scale', String(next.scale));
       document.cookie = `hl_prefs=${encodeURIComponent(JSON.stringify(next))}; path=/; max-age=31536000; samesite=lax`;
       return next;
