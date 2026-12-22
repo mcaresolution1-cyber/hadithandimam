@@ -190,6 +190,14 @@ describe('parsers and metadata', () => {
       [2, 0],
       [3, 0],
     ]);
+    // Chapter 2 starts on page 3, which belongs to chapter 1 because it opens with chapter 1 text.
+    expect(v.chapterPages).toEqual([2, 3]);
+  });
+
+  it('records the start page of chapters that share a page', () => {
+    const v = parseVolumeText('x\nPAGE_SEPARATOR\n## أ\nنص\n## ب\nنص\nPAGE_SEPARATOR\nنص');
+    expect(v.chapterPages).toEqual([2, 2]);
+    expect(v.pages.map((p) => p.chapter)).toEqual([null, 0, 1]);
   });
 
   it('orders volume files', () => {

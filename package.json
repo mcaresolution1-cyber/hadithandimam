@@ -20,7 +20,8 @@
     "infra:up": "docker compose -f infra/docker-compose.yml up -d postgres redis meilisearch s3 s3-init",
     "infra:down": "docker compose -f infra/docker-compose.yml down",
     "ci": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
-    "import": "pnpm --filter @hl/data run import"
+    "import": "pnpm --filter @hl/data run import",
+    "api:openapi": "pnpm --filter @hl/api openapi && pnpm --filter @hl/api-client generate"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

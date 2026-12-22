@@ -64,7 +64,7 @@ export const pdfPages = pgTable(
       .notNull()
       .references(() => pdfFiles.id, { onDelete: 'cascade' }),
     pageNo: integer().notNull(),
-    imageR2Key: text(),
+    imageR2Key: text('image_r2_key'),
     ocrText: text(),
     ocrTextNorm: text(),
     /** Engine name, or "text-layer" for born-digital pages. */

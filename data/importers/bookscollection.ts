@@ -25,6 +25,8 @@ export interface ParsedVolume {
   header: string;
   author: string | null;
   chapters: string[];
+  /** Page on which each chapter heading appears (same order as `chapters`). */
+  chapterPages: number[];
   pages: ParsedPage[];
 }
 
@@ -37,6 +39,7 @@ export function parseVolumeText(raw: string): ParsedVolume {
   const text = raw.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
   const parts = text.split('PAGE_SEPARATOR');
   const chapters: string[] = [];
+  const chapterPages: number[] = [];
   const pages: ParsedPage[] = [];
   let current: number | null = null;
   parts.forEach((part, i) => {
@@ -47,6 +50,7 @@ export function parseVolumeText(raw: string): ParsedVolume {
       const h = /^##\s+(.+?)\s*$/.exec(line);
       if (h) {
         chapters.push(h[1]!);
+        chapterPages.push(i + 1);
         current = chapters.length - 1;
         if (!seenText) pageChapter = current;
       } else if (line.trim()) {
@@ -66,7 +70,7 @@ export function parseVolumeText(raw: string): ParsedVolume {
       .replace(/^[:\s]+/, '')
       .replace(/\s{2,}/g, ' ')
       .trim();
-  return { header: headerLines.slice(0, 6).join('\n'), author, chapters, pages };
+  return { header: headerLines.slice(0, 6).join('\n'), author, chapters, chapterPages, pages };
 }
 
 /** book.txt → 1, book2.txt → 2, other names after those, in name order. */
@@ -184,7 +188,12 @@ export async function importBcBook(ctx: ImportContext, input: BcBookInput, sourc
 
     const chapterIds: number[] = [];
     await inChunks(
-      v.parsed.chapters.map((title, i) => ({ sectionId, number: i + 1, titleAr: title })),
+      v.parsed.chapters.map((title, i) => ({
+        sectionId,
+        number: i + 1,
+        titleAr: title,
+        externalIds: { startPage: v.parsed.chapterPages[i]! },
+      })),
       500,
       async (chunk) => {
         const rows = await db
@@ -192,7 +201,7 @@ export async function importBcBook(ctx: ImportContext, input: BcBookInput, sourc
           .values(chunk)
           .onConflictDoUpdate({
             target: [schema.chapters.sectionId, schema.chapters.number],
-            set: { titleAr: sql`excluded.title_ar` },
+            set: { titleAr: sql`excluded.title_ar`, externalIds: sql`excluded.external_ids` },
           })
           .returning({ id: schema.chapters.id, number: schema.chapters.number });
         for (const r of rows) chapterIds[r.number - 1] = r.id;

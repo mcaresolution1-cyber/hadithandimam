@@ -7,19 +7,29 @@ export const healthRoutes: FastifyPluginAsync<{ checks: Record<string, HealthChe
   app,
   { checks },
 ) => {
-  app.get('/health', { schema: { tags: ['meta'] } }, async (_req, reply) => {
-    const results: Record<string, 'ok' | string> = {};
-    await Promise.all(
-      Object.entries(checks).map(async ([name, check]) => {
-        try {
-          await check();
-          results[name] = 'ok';
-        } catch (err) {
-          results[name] = err instanceof Error ? err.message : 'error';
-        }
-      }),
-    );
-    const ok = Object.values(results).every((r) => r === 'ok');
-    return reply.code(ok ? 200 : 503).send({ status: ok ? 'ok' : 'degraded', checks: results });
-  });
+  app.get(
+    '/health',
+    {
+      schema: {
+        tags: ['meta'],
+        operationId: 'getHealth',
+        summary: 'Liveness and dependency checks',
+      },
+    },
+    async (_req, reply) => {
+      const results: Record<string, 'ok' | string> = {};
+      await Promise.all(
+        Object.entries(checks).map(async ([name, check]) => {
+          try {
+            await check();
+            results[name] = 'ok';
+          } catch (err) {
+            results[name] = err instanceof Error ? err.message : 'error';
+          }
+        }),
+      );
+      const ok = Object.values(results).every((r) => r === 'ok');
+      return reply.code(ok ? 200 : 503).send({ status: ok ? 'ok' : 'degraded', checks: results });
+    },
+  );
 };

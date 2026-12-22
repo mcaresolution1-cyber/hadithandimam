@@ -9,6 +9,8 @@ const redis = new Redis(env.REDIS_URL, { lazyConnect: true, maxRetriesPerRequest
 
 const app = await buildApp({
   env,
+  db,
+  redis,
   checks: {
     db: async () => {
       await db.execute(sql`select 1`);

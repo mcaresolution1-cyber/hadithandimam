@@ -1,0 +1,5512 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Hadith Library API",
+    "version": "1.0.0",
+    "description": "Public read API. Every content response carries its source and licence."
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "ErrorInput": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "bad_request",
+                  "not_found",
+                  "rate_limited",
+                  "unauthorized",
+                  "forbidden",
+                  "internal"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "details": {},
+              "requestId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "TitlesInput": {
+        "type": "object",
+        "properties": {
+          "ar": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ur": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ar",
+          "en",
+          "ur"
+        ]
+      },
+      "SourceCreditInput": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attribution": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "termsUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "url",
+          "license",
+          "attribution",
+          "termsUrl"
+        ]
+      },
+      "RefInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "$ref": "#/components/schemas/TitlesInput"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title"
+        ]
+      },
+      "CitationInput": {
+        "type": "object",
+        "properties": {
+          "book": {
+            "type": "string"
+          },
+          "bookSlug": {
+            "type": "string"
+          },
+          "volume": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "section": {
+            "type": "string"
+          },
+          "chapter": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "hadithNo": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "url": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "description": "Formatted citation in the requested locale"
+          }
+        },
+        "required": [
+          "book",
+          "text"
+        ]
+      },
+      "TranslationLabelInput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "published",
+              "community",
+              "machine_pending",
+              "machine_approved",
+              "rejected"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "Short badge text, e.g. \"Machine translated · pending review\""
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ]
+      },
+      "TranslationInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "lang": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "translator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "published",
+              "machine",
+              "community"
+            ]
+          },
+          "reviewStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          },
+          "label": {
+            "$ref": "#/components/schemas/TranslationLabelInput"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "license": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "key",
+                  "name",
+                  "license"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "lang",
+          "text",
+          "translator",
+          "origin",
+          "reviewStatus",
+          "label",
+          "source"
+        ]
+      },
+      "GradingInput": {
+        "type": "object",
+        "properties": {
+          "grader": {
+            "type": "string"
+          },
+          "work": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gradeAr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gradeEn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gradeCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sahih",
+                  "muwaththaq",
+                  "hasan",
+                  "daif",
+                  "majhul",
+                  "mursal"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "grader",
+          "work",
+          "gradeAr",
+          "gradeEn",
+          "gradeCode",
+          "reference"
+        ]
+      },
+      "AuthorInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "$ref": "#/components/schemas/TitlesInput"
+          },
+          "deathYearAh": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "deathYearAh"
+        ]
+      },
+      "BookSummaryInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "$ref": "#/components/schemas/TitlesInput"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuthorInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "hadith",
+              "quran_tafsir",
+              "duas",
+              "history",
+              "fiqh",
+              "akhlaq",
+              "pdf",
+              "aqaid",
+              "rijal",
+              "usul",
+              "language"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "structured",
+              "text",
+              "pdf"
+            ]
+          },
+          "centuryAh": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "volumeCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "contentVersion": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceCreditInput"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "author",
+          "category",
+          "kind",
+          "centuryAh",
+          "coverUrl",
+          "volumeCount",
+          "contentVersion",
+          "source"
+        ]
+      },
+      "SectionInfoInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "$ref": "#/components/schemas/TitlesInput"
+          },
+          "chapterCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "hadithCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "chapterCount",
+          "hadithCount"
+        ]
+      },
+      "VolumeInfoInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "$ref": "#/components/schemas/TitlesInput"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SectionInfoInput"
+            }
+          },
+          "pageCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "sections",
+          "pageCount"
+        ]
+      },
+      "TranslatorCreditInput": {
+        "type": "object",
+        "properties": {
+          "lang": {
+            "type": "string"
+          },
+          "translator": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "lang",
+          "translator",
+          "origin",
+          "count"
+        ]
+      },
+      "BookDetailInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "$ref": "#/components/schemas/TitlesInput"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuthorInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "hadith",
+              "quran_tafsir",
+              "duas",
+              "history",
+              "fiqh",
+              "akhlaq",
+              "pdf",
+              "aqaid",
+              "rijal",
+              "usul",
+              "language"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "structured",
+              "text",
+              "pdf"
+            ]
+          },
+          "centuryAh": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "volumeCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "contentVersion": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceCreditInput"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "translators": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranslatorCreditInput"
+            }
+          },
+          "volumes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VolumeInfoInput"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "author",
+          "category",
+          "kind",
+          "centuryAh",
+          "coverUrl",
+          "volumeCount",
+          "contentVersion",
+          "source",
+          "description",
+          "license",
+          "translators",
+          "volumes"
+        ]
+      },
+      "BookContextInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "$ref": "#/components/schemas/TitlesInput"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "structured",
+              "text",
+              "pdf"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "kind"
+        ]
+      },
+      "ChapterInfoInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "$ref": "#/components/schemas/TitlesInput"
+          },
+          "hadithCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "firstPage": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "hadithCount",
+          "firstPage"
+        ]
+      },
+      "VolumeDetailInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "$ref": "#/components/schemas/TitlesInput"
+          },
+          "book": {
+            "$ref": "#/components/schemas/BookContextInput"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "number": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "title": {
+                  "$ref": "#/components/schemas/TitlesInput"
+                },
+                "chapters": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChapterInfoInput"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "title",
+                "chapters"
+              ]
+            }
+          },
+          "pageCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "book",
+          "sections",
+          "pageCount"
+        ]
+      },
+      "HadithBriefInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "numberInBook": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "isnadAr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "matnAr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "textAr": {
+            "type": "string"
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranslationInput"
+            }
+          },
+          "gradings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GradingInput"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "numberInBook",
+          "isnadAr",
+          "matnAr",
+          "textAr",
+          "translations",
+          "gradings"
+        ]
+      },
+      "ChapterDetailInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "$ref": "#/components/schemas/TitlesInput"
+          },
+          "book": {
+            "$ref": "#/components/schemas/BookContextInput"
+          },
+          "volume": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "number": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id",
+              "number"
+            ]
+          },
+          "section": {
+            "$ref": "#/components/schemas/RefInput"
+          },
+          "prev": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "title": {
+                    "$ref": "#/components/schemas/TitlesInput"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "title": {
+                    "$ref": "#/components/schemas/TitlesInput"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hadith": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HadithBriefInput"
+            }
+          },
+          "pages": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "first": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "last": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "first",
+                  "last"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "book",
+          "volume",
+          "section",
+          "prev",
+          "next",
+          "hadith",
+          "pages"
+        ]
+      },
+      "ChainLinkInput": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "rawNameAr": {
+            "type": "string"
+          },
+          "narrator": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "nameAr": {
+                    "type": "string"
+                  },
+                  "nameEn": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "nameAr",
+                  "nameEn"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "position",
+          "rawNameAr",
+          "narrator"
+        ]
+      },
+      "HadithDetailInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "numberInBook": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "isnadAr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "matnAr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "textAr": {
+            "type": "string"
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranslationInput"
+            }
+          },
+          "gradings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GradingInput"
+            }
+          },
+          "book": {
+            "$ref": "#/components/schemas/BookContextInput"
+          },
+          "volume": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "number": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id",
+              "number"
+            ]
+          },
+          "section": {
+            "$ref": "#/components/schemas/RefInput"
+          },
+          "chapter": {
+            "$ref": "#/components/schemas/RefInput"
+          },
+          "chain": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChainLinkInput"
+            }
+          },
+          "chainSplit": {
+            "type": "string",
+            "enum": [
+              "heuristic",
+              "none",
+              "source"
+            ],
+            "description": "How the isnad was separated from the matn"
+          },
+          "footnotes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "marker": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "lang": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "marker",
+                "text"
+              ]
+            }
+          },
+          "quranRefs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceCreditInput"
+          },
+          "citation": {
+            "$ref": "#/components/schemas/CitationInput"
+          },
+          "prev": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "numberInBook",
+          "isnadAr",
+          "matnAr",
+          "textAr",
+          "translations",
+          "gradings",
+          "book",
+          "volume",
+          "section",
+          "chapter",
+          "chain",
+          "chainSplit",
+          "footnotes",
+          "quranRefs",
+          "sourceUrl",
+          "source",
+          "citation",
+          "prev",
+          "next"
+        ]
+      },
+      "NarratorDetailInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "nameAr": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kunya": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "laqab": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deathYearAh": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tabaqa": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bio": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "opinions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "scholar": {
+                  "type": "string"
+                },
+                "verdict": {
+                  "type": "string"
+                },
+                "sourceRef": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "scholar",
+                "verdict",
+                "sourceRef"
+              ]
+            }
+          },
+          "hadithCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "nameAr",
+          "nameEn",
+          "kunya",
+          "laqab",
+          "deathYearAh",
+          "tabaqa",
+          "bio",
+          "opinions",
+          "hadithCount"
+        ]
+      },
+      "BookPageInput": {
+        "type": "object",
+        "properties": {
+          "book": {
+            "$ref": "#/components/schemas/BookContextInput"
+          },
+          "volume": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "number": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id",
+              "number"
+            ]
+          },
+          "pageNo": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "pageCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "textAr": {
+            "type": "string"
+          },
+          "chapter": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "title": {
+                    "$ref": "#/components/schemas/TitlesInput"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prev": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceCreditInput"
+          },
+          "citation": {
+            "$ref": "#/components/schemas/CitationInput"
+          }
+        },
+        "required": [
+          "book",
+          "volume",
+          "pageNo",
+          "pageCount",
+          "textAr",
+          "chapter",
+          "prev",
+          "next",
+          "source",
+          "citation"
+        ]
+      },
+      "SourceInfoInput": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attribution": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "termsUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "permissionStatus": {
+            "type": "string",
+            "enum": [
+              "cleared",
+              "pending",
+              "denied"
+            ]
+          },
+          "commercialOk": {
+            "type": "boolean"
+          },
+          "publishedBooks": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "importedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "url",
+          "license",
+          "attribution",
+          "termsUrl",
+          "permissionStatus",
+          "commercialOk",
+          "publishedBooks",
+          "importedAt"
+        ]
+      },
+      "SurahInput": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "$ref": "#/components/schemas/TitlesInput"
+          },
+          "revelationPlace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ayahCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "number",
+          "name",
+          "revelationPlace",
+          "ayahCount"
+        ]
+      },
+      "AyahWordInput": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "textAr": {
+            "type": "string"
+          },
+          "transliteration": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "translationEn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "translationUr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "root": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lemma": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "position",
+          "textAr",
+          "transliteration",
+          "translationEn",
+          "translationUr",
+          "root",
+          "lemma"
+        ]
+      },
+      "AyahInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "verseKey": {
+            "type": "string"
+          },
+          "surah": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "ayahNo": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "text": {
+            "type": "string",
+            "description": "Arabic in the requested script"
+          },
+          "script": {
+            "type": "string",
+            "enum": [
+              "uthmani",
+              "indopak",
+              "simple"
+            ]
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranslationInput"
+            }
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AyahWordInput"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "verseKey",
+          "surah",
+          "ayahNo",
+          "text",
+          "script",
+          "translations"
+        ]
+      },
+      "SurahDetailInput": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "$ref": "#/components/schemas/TitlesInput"
+          },
+          "revelationPlace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ayahCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "ayahs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AyahInput"
+            }
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "attribution": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "attribution",
+              "url"
+            ]
+          }
+        },
+        "required": [
+          "number",
+          "name",
+          "revelationPlace",
+          "ayahCount",
+          "ayahs",
+          "source"
+        ]
+      },
+      "QuranTranslationInfoInput": {
+        "type": "object",
+        "properties": {
+          "lang": {
+            "type": "string"
+          },
+          "translator": {
+            "type": "string"
+          },
+          "ayahCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "lang",
+          "translator",
+          "ayahCount"
+        ]
+      },
+      "DuaSummaryInput": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "$ref": "#/components/schemas/TitlesInput"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "dua",
+              "ziyarat"
+            ]
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "category"
+        ]
+      },
+      "DuaDetailInput": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "$ref": "#/components/schemas/TitlesInput"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "dua",
+              "ziyarat"
+            ]
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ar": {
+                  "type": "string"
+                },
+                "translit": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ar"
+              ]
+            }
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranslationInput"
+            }
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "category",
+          "segments",
+          "translations"
+        ]
+      },
+      "ApiInfoInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version"
+        ]
+      },
+      "BookListInput": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookSummaryInput"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ]
+      },
+      "SourceListInput": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceInfoInput"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "HomeInput": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "hadithOfTheDay": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HadithDetailInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "featured": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookSummaryInput"
+            }
+          },
+          "continueReading": {
+            "type": "array",
+            "items": {},
+            "description": "Filled for signed-in users (milestone 6)"
+          }
+        },
+        "required": [
+          "date",
+          "hadithOfTheDay",
+          "featured",
+          "continueReading"
+        ]
+      },
+      "OfflineManifestInput": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "structured",
+                    "text",
+                    "pdf"
+                  ]
+                },
+                "volumes": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "updatedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "slug",
+                "version",
+                "kind",
+                "volumes",
+                "updatedAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "OfflinePackInput": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "number",
+            "const": 1
+          },
+          "slug": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "generatedAt": {
+            "type": "string"
+          },
+          "book": {
+            "$ref": "#/components/schemas/BookDetailInput"
+          },
+          "chapters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "sectionId": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "volume": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "number": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "title": {
+                  "type": "object",
+                  "properties": {
+                    "ar": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "en": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "ur": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ar",
+                    "en",
+                    "ur"
+                  ]
+                },
+                "hadith": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HadithBriefInput"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "sectionId",
+                "volume",
+                "number",
+                "title",
+                "hadith"
+              ]
+            }
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "volume": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "pageNo": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "chapterId": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "textAr": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "volume",
+                "pageNo",
+                "chapterId",
+                "textAr"
+              ]
+            }
+          }
+        },
+        "required": [
+          "format",
+          "slug",
+          "version",
+          "volume",
+          "generatedAt",
+          "book",
+          "chapters",
+          "pages"
+        ]
+      },
+      "SurahListInput": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurahInput"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "QuranTranslationListInput": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuranTranslationInfoInput"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "DuaListInput": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DuaSummaryInput"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "bad_request",
+                  "not_found",
+                  "rate_limited",
+                  "unauthorized",
+                  "forbidden",
+                  "internal"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "details": {},
+              "requestId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "Titles": {
+        "type": "object",
+        "properties": {
+          "ar": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ur": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ar",
+          "en",
+          "ur"
+        ],
+        "additionalProperties": false
+      },
+      "SourceCredit": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attribution": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "termsUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "url",
+          "license",
+          "attribution",
+          "termsUrl"
+        ],
+        "additionalProperties": false
+      },
+      "Ref": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "$ref": "#/components/schemas/Titles"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "Citation": {
+        "type": "object",
+        "properties": {
+          "book": {
+            "type": "string"
+          },
+          "bookSlug": {
+            "type": "string"
+          },
+          "volume": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "section": {
+            "type": "string"
+          },
+          "chapter": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "hadithNo": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "url": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "description": "Formatted citation in the requested locale"
+          }
+        },
+        "required": [
+          "book",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "TranslationLabel": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "published",
+              "community",
+              "machine_pending",
+              "machine_approved",
+              "rejected"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "Short badge text, e.g. \"Machine translated · pending review\""
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "Translation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "lang": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "translator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "published",
+              "machine",
+              "community"
+            ]
+          },
+          "reviewStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          },
+          "label": {
+            "$ref": "#/components/schemas/TranslationLabel"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "license": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "key",
+                  "name",
+                  "license"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "lang",
+          "text",
+          "translator",
+          "origin",
+          "reviewStatus",
+          "label",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "Grading": {
+        "type": "object",
+        "properties": {
+          "grader": {
+            "type": "string"
+          },
+          "work": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gradeAr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gradeEn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gradeCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sahih",
+                  "muwaththaq",
+                  "hasan",
+                  "daif",
+                  "majhul",
+                  "mursal"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "grader",
+          "work",
+          "gradeAr",
+          "gradeEn",
+          "gradeCode",
+          "reference"
+        ],
+        "additionalProperties": false
+      },
+      "Author": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "$ref": "#/components/schemas/Titles"
+          },
+          "deathYearAh": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "deathYearAh"
+        ],
+        "additionalProperties": false
+      },
+      "BookSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Titles"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Author"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "hadith",
+              "quran_tafsir",
+              "duas",
+              "history",
+              "fiqh",
+              "akhlaq",
+              "pdf",
+              "aqaid",
+              "rijal",
+              "usul",
+              "language"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "structured",
+              "text",
+              "pdf"
+            ]
+          },
+          "centuryAh": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "volumeCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "contentVersion": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceCredit"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "author",
+          "category",
+          "kind",
+          "centuryAh",
+          "coverUrl",
+          "volumeCount",
+          "contentVersion",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "SectionInfo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "$ref": "#/components/schemas/Titles"
+          },
+          "chapterCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "hadithCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "chapterCount",
+          "hadithCount"
+        ],
+        "additionalProperties": false
+      },
+      "VolumeInfo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "$ref": "#/components/schemas/Titles"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SectionInfo"
+            }
+          },
+          "pageCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "sections",
+          "pageCount"
+        ],
+        "additionalProperties": false
+      },
+      "TranslatorCredit": {
+        "type": "object",
+        "properties": {
+          "lang": {
+            "type": "string"
+          },
+          "translator": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "lang",
+          "translator",
+          "origin",
+          "count"
+        ],
+        "additionalProperties": false
+      },
+      "BookDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Titles"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Author"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "hadith",
+              "quran_tafsir",
+              "duas",
+              "history",
+              "fiqh",
+              "akhlaq",
+              "pdf",
+              "aqaid",
+              "rijal",
+              "usul",
+              "language"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "structured",
+              "text",
+              "pdf"
+            ]
+          },
+          "centuryAh": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "volumeCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "contentVersion": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceCredit"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "translators": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranslatorCredit"
+            }
+          },
+          "volumes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VolumeInfo"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "author",
+          "category",
+          "kind",
+          "centuryAh",
+          "coverUrl",
+          "volumeCount",
+          "contentVersion",
+          "source",
+          "description",
+          "license",
+          "translators",
+          "volumes"
+        ],
+        "additionalProperties": false
+      },
+      "BookContext": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Titles"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "structured",
+              "text",
+              "pdf"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "ChapterInfo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "$ref": "#/components/schemas/Titles"
+          },
+          "hadithCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "firstPage": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "hadithCount",
+          "firstPage"
+        ],
+        "additionalProperties": false
+      },
+      "VolumeDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "$ref": "#/components/schemas/Titles"
+          },
+          "book": {
+            "$ref": "#/components/schemas/BookContext"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "number": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "title": {
+                  "$ref": "#/components/schemas/Titles"
+                },
+                "chapters": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChapterInfo"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "title",
+                "chapters"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "pageCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "book",
+          "sections",
+          "pageCount"
+        ],
+        "additionalProperties": false
+      },
+      "HadithBrief": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "numberInBook": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "isnadAr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "matnAr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "textAr": {
+            "type": "string"
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Translation"
+            }
+          },
+          "gradings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Grading"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "numberInBook",
+          "isnadAr",
+          "matnAr",
+          "textAr",
+          "translations",
+          "gradings"
+        ],
+        "additionalProperties": false
+      },
+      "ChapterDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "$ref": "#/components/schemas/Titles"
+          },
+          "book": {
+            "$ref": "#/components/schemas/BookContext"
+          },
+          "volume": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "number": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id",
+              "number"
+            ],
+            "additionalProperties": false
+          },
+          "section": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "prev": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "title": {
+                    "$ref": "#/components/schemas/Titles"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "title": {
+                    "$ref": "#/components/schemas/Titles"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hadith": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HadithBrief"
+            }
+          },
+          "pages": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "first": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "last": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "first",
+                  "last"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "book",
+          "volume",
+          "section",
+          "prev",
+          "next",
+          "hadith",
+          "pages"
+        ],
+        "additionalProperties": false
+      },
+      "ChainLink": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "rawNameAr": {
+            "type": "string"
+          },
+          "narrator": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "nameAr": {
+                    "type": "string"
+                  },
+                  "nameEn": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "nameAr",
+                  "nameEn"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "position",
+          "rawNameAr",
+          "narrator"
+        ],
+        "additionalProperties": false
+      },
+      "HadithDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "numberInBook": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "isnadAr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "matnAr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "textAr": {
+            "type": "string"
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Translation"
+            }
+          },
+          "gradings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Grading"
+            }
+          },
+          "book": {
+            "$ref": "#/components/schemas/BookContext"
+          },
+          "volume": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "number": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id",
+              "number"
+            ],
+            "additionalProperties": false
+          },
+          "section": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "chapter": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "chain": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChainLink"
+            }
+          },
+          "chainSplit": {
+            "type": "string",
+            "enum": [
+              "heuristic",
+              "none",
+              "source"
+            ],
+            "description": "How the isnad was separated from the matn"
+          },
+          "footnotes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "marker": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "lang": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "marker",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "quranRefs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceCredit"
+          },
+          "citation": {
+            "$ref": "#/components/schemas/Citation"
+          },
+          "prev": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "numberInBook",
+          "isnadAr",
+          "matnAr",
+          "textAr",
+          "translations",
+          "gradings",
+          "book",
+          "volume",
+          "section",
+          "chapter",
+          "chain",
+          "chainSplit",
+          "footnotes",
+          "quranRefs",
+          "sourceUrl",
+          "source",
+          "citation",
+          "prev",
+          "next"
+        ],
+        "additionalProperties": false
+      },
+      "NarratorDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "nameAr": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kunya": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "laqab": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deathYearAh": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tabaqa": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bio": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "opinions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "scholar": {
+                  "type": "string"
+                },
+                "verdict": {
+                  "type": "string"
+                },
+                "sourceRef": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "scholar",
+                "verdict",
+                "sourceRef"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "hadithCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "nameAr",
+          "nameEn",
+          "kunya",
+          "laqab",
+          "deathYearAh",
+          "tabaqa",
+          "bio",
+          "opinions",
+          "hadithCount"
+        ],
+        "additionalProperties": false
+      },
+      "BookPage": {
+        "type": "object",
+        "properties": {
+          "book": {
+            "$ref": "#/components/schemas/BookContext"
+          },
+          "volume": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "number": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id",
+              "number"
+            ],
+            "additionalProperties": false
+          },
+          "pageNo": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "pageCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "textAr": {
+            "type": "string"
+          },
+          "chapter": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "title": {
+                    "$ref": "#/components/schemas/Titles"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prev": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceCredit"
+          },
+          "citation": {
+            "$ref": "#/components/schemas/Citation"
+          }
+        },
+        "required": [
+          "book",
+          "volume",
+          "pageNo",
+          "pageCount",
+          "textAr",
+          "chapter",
+          "prev",
+          "next",
+          "source",
+          "citation"
+        ],
+        "additionalProperties": false
+      },
+      "SourceInfo": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attribution": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "termsUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "permissionStatus": {
+            "type": "string",
+            "enum": [
+              "cleared",
+              "pending",
+              "denied"
+            ]
+          },
+          "commercialOk": {
+            "type": "boolean"
+          },
+          "publishedBooks": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "importedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "url",
+          "license",
+          "attribution",
+          "termsUrl",
+          "permissionStatus",
+          "commercialOk",
+          "publishedBooks",
+          "importedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Surah": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "$ref": "#/components/schemas/Titles"
+          },
+          "revelationPlace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ayahCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "number",
+          "name",
+          "revelationPlace",
+          "ayahCount"
+        ],
+        "additionalProperties": false
+      },
+      "AyahWord": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "textAr": {
+            "type": "string"
+          },
+          "transliteration": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "translationEn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "translationUr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "root": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lemma": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "position",
+          "textAr",
+          "transliteration",
+          "translationEn",
+          "translationUr",
+          "root",
+          "lemma"
+        ],
+        "additionalProperties": false
+      },
+      "Ayah": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "verseKey": {
+            "type": "string"
+          },
+          "surah": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "ayahNo": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "text": {
+            "type": "string",
+            "description": "Arabic in the requested script"
+          },
+          "script": {
+            "type": "string",
+            "enum": [
+              "uthmani",
+              "indopak",
+              "simple"
+            ]
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Translation"
+            }
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AyahWord"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "verseKey",
+          "surah",
+          "ayahNo",
+          "text",
+          "script",
+          "translations"
+        ],
+        "additionalProperties": false
+      },
+      "SurahDetail": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "$ref": "#/components/schemas/Titles"
+          },
+          "revelationPlace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ayahCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "ayahs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Ayah"
+            }
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "attribution": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "attribution",
+              "url"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "number",
+          "name",
+          "revelationPlace",
+          "ayahCount",
+          "ayahs",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "QuranTranslationInfo": {
+        "type": "object",
+        "properties": {
+          "lang": {
+            "type": "string"
+          },
+          "translator": {
+            "type": "string"
+          },
+          "ayahCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "lang",
+          "translator",
+          "ayahCount"
+        ],
+        "additionalProperties": false
+      },
+      "DuaSummary": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Titles"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "dua",
+              "ziyarat"
+            ]
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "category"
+        ],
+        "additionalProperties": false
+      },
+      "DuaDetail": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Titles"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "dua",
+              "ziyarat"
+            ]
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ar": {
+                  "type": "string"
+                },
+                "translit": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ar"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Translation"
+            }
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "category",
+          "segments",
+          "translations"
+        ],
+        "additionalProperties": false
+      },
+      "ApiInfo": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "BookList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookSummary"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "additionalProperties": false
+      },
+      "SourceList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceInfo"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "Home": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "hadithOfTheDay": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HadithDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "featured": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookSummary"
+            }
+          },
+          "continueReading": {
+            "type": "array",
+            "items": {},
+            "description": "Filled for signed-in users (milestone 6)"
+          }
+        },
+        "required": [
+          "date",
+          "hadithOfTheDay",
+          "featured",
+          "continueReading"
+        ],
+        "additionalProperties": false
+      },
+      "OfflineManifest": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "structured",
+                    "text",
+                    "pdf"
+                  ]
+                },
+                "volumes": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "updatedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "slug",
+                "version",
+                "kind",
+                "volumes",
+                "updatedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "OfflinePack": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "number",
+            "const": 1
+          },
+          "slug": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "generatedAt": {
+            "type": "string"
+          },
+          "book": {
+            "$ref": "#/components/schemas/BookDetail"
+          },
+          "chapters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "sectionId": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "volume": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "number": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "title": {
+                  "type": "object",
+                  "properties": {
+                    "ar": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "en": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "ur": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ar",
+                    "en",
+                    "ur"
+                  ],
+                  "additionalProperties": false
+                },
+                "hadith": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HadithBrief"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "sectionId",
+                "volume",
+                "number",
+                "title",
+                "hadith"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "volume": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "pageNo": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "chapterId": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "textAr": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "volume",
+                "pageNo",
+                "chapterId",
+                "textAr"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "format",
+          "slug",
+          "version",
+          "volume",
+          "generatedAt",
+          "book",
+          "chapters",
+          "pages"
+        ],
+        "additionalProperties": false
+      },
+      "SurahList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Surah"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "QuranTranslationList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuranTranslationInfo"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "DuaList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DuaSummary"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Liveness and dependency checks",
+        "tags": [
+          "meta"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1": {
+      "get": {
+        "operationId": "getApiInfo",
+        "summary": "API name and version",
+        "tags": [
+          "meta"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/books": {
+      "get": {
+        "operationId": "listBooks",
+        "summary": "List published books",
+        "tags": [
+          "library"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "hadith",
+                "quran_tafsir",
+                "duas",
+                "history",
+                "fiqh",
+                "akhlaq",
+                "pdf",
+                "aqaid",
+                "rijal",
+                "usul",
+                "language"
+              ]
+            },
+            "in": "query",
+            "name": "category",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "structured",
+                "text",
+                "pdf"
+              ]
+            },
+            "in": "query",
+            "name": "kind",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "author",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "century",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}$"
+            },
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "description": "Books that have text in this language"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "in": "query",
+            "name": "has_audio",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "in": "query",
+            "name": "reviewed",
+            "required": false,
+            "description": "true: no translations pending review"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "description": "Title search"
+          },
+          {
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "offset",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/books/{slug}": {
+      "get": {
+        "operationId": "getBook",
+        "summary": "Book with volumes, sections, counts, translators, source and licence",
+        "tags": [
+          "library"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "in": "path",
+            "name": "slug",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/books/{slug}/volumes/{volume}/pages/{page}": {
+      "get": {
+        "operationId": "getBookPage",
+        "summary": "One page of a text book, with page-exact citation",
+        "tags": [
+          "library"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "ur",
+                "ar"
+              ]
+            },
+            "in": "query",
+            "name": "locale",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "in": "path",
+            "name": "slug",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "volume",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "page",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/volumes/{id}": {
+      "get": {
+        "operationId": "getVolume",
+        "summary": "Volume table of contents",
+        "tags": [
+          "library"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VolumeDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chapters/{id}": {
+      "get": {
+        "operationId": "getChapter",
+        "summary": "Chapter with its hadith and translations",
+        "tags": [
+          "library"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}(,[a-z]{2})*$"
+            },
+            "in": "query",
+            "name": "langs",
+            "required": false,
+            "description": "Translation languages, e.g. \"ur,en\". Arabic is always included."
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/hadith/{id}": {
+      "get": {
+        "operationId": "getHadith",
+        "summary": "Hadith with isnad, matn, labelled translations, gradings, chain, citation and prev/next",
+        "tags": [
+          "library"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}(,[a-z]{2})*$"
+            },
+            "in": "query",
+            "name": "langs",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "ur",
+                "ar"
+              ]
+            },
+            "in": "query",
+            "name": "locale",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HadithDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/narrators/{id}": {
+      "get": {
+        "operationId": "getNarrator",
+        "summary": "Narrator biography and opinions",
+        "tags": [
+          "library"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NarratorDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sources": {
+      "get": {
+        "operationId": "listSources",
+        "summary": "Licence register and credits",
+        "tags": [
+          "library"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/home": {
+      "get": {
+        "operationId": "getHome",
+        "summary": "Home screen: hadith of the day and featured books",
+        "tags": [
+          "library"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "description": "Defaults to today (UTC)"
+          },
+          {
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "ur",
+                "ar"
+              ]
+            },
+            "in": "query",
+            "name": "locale",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}(,[a-z]{2})*$"
+            },
+            "in": "query",
+            "name": "langs",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Home"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/offline/manifest": {
+      "get": {
+        "operationId": "getOfflineManifest",
+        "summary": "Versions of every downloadable book",
+        "tags": [
+          "offline"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfflineManifest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/offline/books/{file}": {
+      "get": {
+        "operationId": "getOfflinePack",
+        "summary": "Versioned offline pack: /offline/books/{slug}.json (optionally ?volume=n)",
+        "tags": [
+          "offline"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "volume",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+\\.json$"
+            },
+            "in": "path",
+            "name": "file",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfflinePack"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/quran/surahs": {
+      "get": {
+        "operationId": "listSurahs",
+        "summary": "All 114 surahs",
+        "tags": [
+          "quran"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurahList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/quran/translations": {
+      "get": {
+        "operationId": "listQuranTranslations",
+        "summary": "Available Quran translations",
+        "tags": [
+          "quran"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuranTranslationList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/quran/surahs/{n}": {
+      "get": {
+        "operationId": "getSurah",
+        "summary": "Surah with ayahs, optional translations and word-by-word",
+        "tags": [
+          "quran"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}(,[a-z]{2})*$"
+            },
+            "in": "query",
+            "name": "translations",
+            "required": false,
+            "description": "Translation languages, e.g. \"ur,en\""
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "in": "query",
+            "name": "translators",
+            "required": false,
+            "description": "Translator names, comma separated (see /quran/translations)"
+          },
+          {
+            "schema": {
+              "default": "uthmani",
+              "type": "string",
+              "enum": [
+                "uthmani",
+                "indopak",
+                "simple"
+              ]
+            },
+            "in": "query",
+            "name": "script",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "in": "query",
+            "name": "words",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 114
+            },
+            "in": "path",
+            "name": "n",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurahDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/quran/ayahs/{verseKey}": {
+      "get": {
+        "operationId": "getAyah",
+        "summary": "One ayah by verse key, e.g. 2:255",
+        "tags": [
+          "quran"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}(,[a-z]{2})*$"
+            },
+            "in": "query",
+            "name": "translations",
+            "required": false,
+            "description": "Translation languages, e.g. \"ur,en\""
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "in": "query",
+            "name": "translators",
+            "required": false,
+            "description": "Translator names, comma separated (see /quran/translations)"
+          },
+          {
+            "schema": {
+              "default": "uthmani",
+              "type": "string",
+              "enum": [
+                "uthmani",
+                "indopak",
+                "simple"
+              ]
+            },
+            "in": "query",
+            "name": "script",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "in": "query",
+            "name": "words",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,3}:\\d{1,3}$"
+            },
+            "in": "path",
+            "name": "verseKey",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ayah"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/duas": {
+      "get": {
+        "operationId": "listDuas",
+        "summary": "Duas and ziyarat",
+        "tags": [
+          "duas"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "dua",
+                "ziyarat"
+              ]
+            },
+            "in": "query",
+            "name": "category",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuaList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/duas/{slug}": {
+      "get": {
+        "operationId": "getDua",
+        "summary": "One dua or ziyarat",
+        "tags": [
+          "duas"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}(,[a-z]{2})*$"
+            },
+            "in": "query",
+            "name": "langs",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "in": "path",
+            "name": "slug",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuaDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [],
+  "tags": [
+    {
+      "name": "library",
+      "description": "Books, chapters, hadith, narrators and pages"
+    },
+    {
+      "name": "quran",
+      "description": "Quran text, translations and word-by-word"
+    },
+    {
+      "name": "duas",
+      "description": "Duas and ziyarat"
+    },
+    {
+      "name": "offline",
+      "description": "Versioned downloadable packs"
+    },
+    {
+      "name": "meta",
+      "description": "Health and API info"
+    }
+  ]
+}

@@ -48,7 +48,7 @@ pnpm ci                # prettier, eslint, tsc, vitest
 
 Database integration tests use `TEST_DATABASE_URL` (the `hl_test` database created by `infra/postgres/init.sql`).
 
-See [docs/data-import.md](docs/data-import.md) for importer details.
+See [docs/data-import.md](docs/data-import.md) for importer details and [docs/api.md](docs/api.md) for the API (docs at http://localhost:4000/docs).
 
 ## Status
 

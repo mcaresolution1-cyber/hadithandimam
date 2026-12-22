@@ -3,10 +3,10 @@
 | #   | Milestone                                                                 | Status      |
 | --- | ------------------------------------------------------------------------- | ----------- |
 | 0   | Foundation: monorepo, Docker Compose, env, lint/format, CI, health checks | done        |
-| 1   | Database: schema, migrations, indexes, seeds, licence register            | in progress |
-| 2   | Importers                                                                 | not started |
-| 3   | API core                                                                  | not started |
-| 4   | Design system                                                             | not started |
+| 1   | Database: schema, migrations, indexes, seeds, licence register            | done        |
+| 2   | Importers                                                                 | done        |
+| 3   | API core                                                                  | done        |
+| 4   | Design system                                                             | next        |
 | 5   | Web reader                                                                | not started |
 | 6   | Auth + personal                                                           | not started |
 | 7   | Search                                                                    | not started |
@@ -69,3 +69,27 @@ text; a real job ran through BullMQ end to end. 58 tests in total pass.
 Not done: French Nahj al-Balagha rows, narrator resolution, duas (no cleared source), Urdu surah
 names, printed page numbers for text books, author merging. Monthly sync diffs are milestone 9.
 See [data-import.md](data-import.md).
+
+## Milestone 3: API core
+
+Built: every read endpoint in spec §8.2 and §8.4, plus text-book pages, the licence register and
+the Quran translation list. Zod schemas drive validation, serialisation and the OpenAPI 3.1
+document; `@hl/api-client` is generated from it (openapi-typescript + openapi-fetch). ETags and
+304s, CDN cache headers, a per-IP rate limit shared through Redis, CORS, security headers and one
+error format. Visibility follows the licence rules on every route, including offline packs.
+See [api.md](api.md).
+
+Fixed along the way: migration 0004 renames `books.cover_r_2_key` and `pdf_pages.image_r_2_key`
+(a Drizzle naming slip from milestone 1); the BooksCollection importer now records each chapter's
+start page, so chapters that begin mid-page link to the right page.
+
+Verified: 29 API tests run the real importers on the offline fixtures and cover filters, licence
+visibility (draft, uncleared and non-commercial books), labelled translations, navigation across
+volumes, citations in two locales, Quran scripts and translators, offline packs and their 304s,
+errors, rate limits, CORS and the typed client. The OpenAPI document validates with Redocly
+(warnings only), and a test fails if the committed copy drifts. 85 tests in total pass.
+
+Not done: word-by-word Quran data and transliteration (no cleared source imported yet, so
+`words=true` returns empty lists), duas (no cleared source), narrator records (the API serves them
+once milestone 9 creates them), per-user rate limits and `continueReading` (milestone 6). The hadith
+of the day is chosen automatically from short sahih-graded hadith; editorial curation is milestone 9.

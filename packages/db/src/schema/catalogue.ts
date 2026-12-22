@@ -24,7 +24,7 @@ export const books = pgTable(
     kind: bookKind().notNull(),
     centuryAh: integer(),
     descriptionMd: text(),
-    coverR2Key: text(),
+    coverR2Key: text('cover_r2_key'),
     sourceId: contentRef().references(() => sources.id, { onDelete: 'restrict' }),
     license: text(),
     status: publishStatus().notNull().default('draft'),
