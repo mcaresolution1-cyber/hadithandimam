@@ -6,6 +6,7 @@ import { api, load, READER_LANGS } from '@/lib/api';
 import { i18n, localeFrom, pickTitle } from '@/lib/i18n';
 import { links } from '@/lib/links';
 import { GradeExplain } from '@/components/GradeExplain';
+import { Annotations } from '@/components/Annotations';
 import { HadithActions } from '@/components/HadithActions';
 import { ReaderControls } from '@/components/ReaderControls';
 import { ReadingTracker } from '@/components/ReadingTracker';
@@ -79,6 +80,7 @@ export default async function HadithPage({ params }: { params: Params }) {
     <div className="hl-column">
       <SwipeNav prev={h.prev ? L.hadith(h.prev) : null} next={h.next ? L.hadith(h.next) : null} />
       <ReadingTracker
+        entity={{ type: 'hadith', id: h.id }}
         bookSlug={h.book.slug}
         bookTitle={bookTitle}
         href={L.hadith(h.id)}
@@ -105,7 +107,7 @@ export default async function HadithPage({ params }: { params: Params }) {
         </div>
       </header>
 
-      <article className="hl-card hl-hadith-card">
+      <article className="hl-card hl-hadith-card" data-hl-entity={`hadith:${h.id}`}>
         <div className="hl-hadith-card__body">
           <div className="hl-hadith-card__ar">
             {h.isnadAr ? (
@@ -116,7 +118,7 @@ export default async function HadithPage({ params }: { params: Params }) {
                 </p>
               </details>
             ) : null}
-            <p className="hl-ar" lang="ar" dir="rtl">
+            <p className="hl-ar" lang="ar" dir="rtl" data-hl-text="ar">
               {h.matnAr ?? h.textAr}
             </p>
           </div>
@@ -128,6 +130,7 @@ export default async function HadithPage({ params }: { params: Params }) {
               <div key={x.id} className="hl-stack" style={{ gap: 6 }} data-tr-lang={x.lang}>
                 <p
                   className={x.lang === 'ur' ? 'hl-ur' : 'hl-en'}
+                  data-hl-text={x.lang}
                   lang={x.lang}
                   dir={x.lang === 'ur' ? 'rtl' : 'ltr'}
                   style={{ margin: 0 }}
@@ -142,6 +145,11 @@ export default async function HadithPage({ params }: { params: Params }) {
             ))}
           </div>
         </div>
+        <Annotations
+          locale={locale}
+          entity={{ type: 'hadith', id: h.id }}
+          label={h.citation.text}
+        />
         <footer className="hl-cluster">
           <HadithActions
             locale={locale}

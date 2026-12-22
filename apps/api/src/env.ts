@@ -13,8 +13,21 @@ const envSchema = z.object({
   CORS_ORIGINS: z.string().default(''),
   /** Requests per minute per IP for public reads. */
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
+  /** Requests per minute per IP on sign-in, register, reset and code checks. */
+  AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
   /** Same default as @hl/shared: non-commercial sources stay hidden unless switched on. */
   ALLOW_NONCOMMERCIAL_SOURCES: z.string().default('false'),
+  /** Signs access tokens and OTP hashes. Must be long and random in production. */
+  AUTH_SECRET: z.string().min(32).default('dev-only-secret-change-me-at-least-32-chars'),
+  /** Public URL of the API, used for the Google OAuth callback. */
+  API_URL: z.string().default('http://localhost:4000'),
+  GOOGLE_CLIENT_ID: z.string().default(''),
+  GOOGLE_CLIENT_SECRET: z.string().default(''),
+  SMTP_HOST: z.string().default(''),
+  SMTP_PORT: z.coerce.number().int().default(587),
+  SMTP_USER: z.string().default(''),
+  SMTP_PASS: z.string().default(''),
+  MAIL_FROM: z.string().default('Hadith Library <no-reply@localhost>'),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -24,5 +37,9 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
   if (!parsed.success) {
     throw new Error(`Invalid environment: ${parsed.error.message}`);
   }
-  return parsed.data;
+  const env = parsed.data;
+  if (env.NODE_ENV === 'production' && env.AUTH_SECRET.startsWith('dev-only')) {
+    throw new Error('AUTH_SECRET must be set in production');
+  }
+  return env;
 }

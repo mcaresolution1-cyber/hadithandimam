@@ -46,6 +46,7 @@ export default async function TextPage({ params }: { params: Params }) {
     <div className="hl-column">
       <SwipeNav prev={prev} next={next} />
       <ReadingTracker
+        entity={{ type: 'book_page', id: pg.id }}
         bookSlug={pg.book.slug}
         bookTitle={bookTitle}
         href={here}
@@ -92,7 +93,7 @@ export default async function TextPage({ params }: { params: Params }) {
         />
         <BookmarkButton
           locale={locale}
-          entity={{ type: 'page', id: `${pg.book.slug}/${pg.volume.number}/${pg.pageNo}` }}
+          entity={{ type: 'book_page', id: pg.id }}
           label={pg.citation.text}
         />
       </div>

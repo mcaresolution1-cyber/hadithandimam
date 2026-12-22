@@ -6,9 +6,10 @@ import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
  * Everything the reader keeps on the device: personal data (guest mode, and the offline copy of a
  * signed-in reader's data), an outbox of changes waiting to sync, and downloaded books.
  */
+/** Same shape as the API's EntityRef, so local items sync without translation. */
 export interface EntityRef {
-  type: 'hadith' | 'chapter' | 'book' | 'page' | 'ayah' | 'dua' | 'pdf_page';
-  id: number | string;
+  type: 'book' | 'chapter' | 'hadith' | 'book_page' | 'ayah' | 'dua';
+  id: number;
 }
 
 export interface LocalBookmark {
@@ -17,6 +18,8 @@ export interface LocalBookmark {
   label: string;
   collection?: string | null;
   createdAt: number;
+  /** Last change, for last-write-wins merging with the account. */
+  updatedAt?: number;
   serverId?: string;
 }
 export interface LocalHighlight {
@@ -40,6 +43,7 @@ export interface LocalNote {
   serverId?: string;
 }
 export interface LocalProgress {
+  entity: EntityRef;
   bookSlug: string;
   bookTitle: string;
   href: string;

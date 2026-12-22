@@ -191,6 +191,7 @@ export const NarratorDetail = z
 
 export const BookPage = z
   .object({
+    id: z.number().int(),
     book: BookContext,
     volume: z.object({ id: z.number().int(), number: z.number().int() }),
     pageNo: z.number().int(),

@@ -62,6 +62,7 @@ export default async function ChapterPage({ params }: { params: Params }) {
     <div className="hl-column">
       <SwipeNav prev={prev} next={next} />
       <ReadingTracker
+        entity={{ type: 'chapter', id: c.id }}
         bookSlug={c.book.slug}
         bookTitle={bookTitle}
         href={here}

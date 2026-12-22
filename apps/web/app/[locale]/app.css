@@ -80,3 +80,47 @@
   margin: 0;
   padding: 6px 8px;
 }
+
+/* ---- Highlights (CSS Custom Highlight API) and notes ---- */
+::highlight(hl-gold) {
+  background-color: var(--hl-highlight-gold, rgb(232 200 120 / 0.55));
+}
+::highlight(hl-green) {
+  background-color: var(--hl-highlight-green, rgb(140 200 160 / 0.5));
+}
+::highlight(hl-blue) {
+  background-color: var(--hl-highlight-blue, rgb(140 180 230 / 0.5));
+}
+::highlight(hl-rose) {
+  background-color: var(--hl-highlight-rose, rgb(230 160 170 / 0.5));
+}
+.hl-swatch-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--hl-hairline);
+  cursor: pointer;
+}
+.hl-swatch-btn[data-color='gold'],
+.hl-chip[data-color='gold'] {
+  background: var(--hl-highlight-gold, rgb(232 200 120 / 0.55));
+}
+.hl-swatch-btn[data-color='green'],
+.hl-chip[data-color='green'] {
+  background: var(--hl-highlight-green, rgb(140 200 160 / 0.5));
+}
+.hl-swatch-btn[data-color='blue'],
+.hl-chip[data-color='blue'] {
+  background: var(--hl-highlight-blue, rgb(140 180 230 / 0.5));
+}
+.hl-swatch-btn[data-color='rose'],
+.hl-chip[data-color='rose'] {
+  background: var(--hl-highlight-rose, rgb(230 160 170 / 0.5));
+}
+.hl-note {
+  margin: 12px 0 0;
+  padding: 12px 16px;
+  border-inline-start: 3px solid var(--hl-accent);
+  background: color-mix(in srgb, var(--hl-accent) 6%, transparent);
+  border-radius: 6px;
+}

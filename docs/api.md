@@ -26,6 +26,38 @@ the OpenAPI 3.1 document, so the docs and the typed client cannot drift from the
 | `GET /v1/quran/translations`                                                                  | Available Quran translations.                                                                                                                                            |
 | `GET /v1/duas?category=`, `GET /v1/duas/{slug}`                                               | Duas and ziyarat.                                                                                                                                                        |
 
+## Accounts and personal data (milestone 6)
+
+| Endpoint                                                                                                            | Notes                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /v1/auth/register`, `/login`                                                                                  | `client: "web"` sets the httpOnly session cookie (30 days); `client: "native"` returns a Bearer access token (15 min) and a refresh token (60 days)                         |
+| `POST /v1/auth/refresh`                                                                                             | Native only; rotates the refresh token (the old one and its access token stop working)                                                                                      |
+| `POST /v1/auth/logout`                                                                                              | This session, or `allDevices: true`                                                                                                                                         |
+| `POST /v1/auth/verify-email`                                                                                        | `{ token }` from the email link, or `{ resend: true }` when signed in                                                                                                       |
+| `POST /v1/auth/forgot-password`                                                                                     | Always 202; emails a link and a 6-digit code to real accounts                                                                                                               |
+| `POST /v1/auth/otp/verify`                                                                                          | Codes last 10 minutes and lock after 5 wrong tries. For `password_reset` returns a `resetToken`                                                                             |
+| `POST /v1/auth/reset-password`                                                                                      | `{ token, password }`; signs out every device                                                                                                                               |
+| `GET /v1/auth/google` + `/callback`                                                                                 | Signed state plus a nonce cookie; Google accounts link to an existing account only when Google says the email is verified                                                   |
+| `GET/PATCH/DELETE /v1/me`, `POST /v1/me/password`, `GET /v1/me/sessions`                                            | Profile, password, devices, account deletion                                                                                                                                |
+| `/v1/me/bookmarks`, `/highlights`, `/notes`, `/collections`, `/progress`, `/history`, `/settings`, `/notifications` | Personal data. Items carry a `label` and a platform-neutral `target` (book, volume, section, chapter, page, hadith, surah, ayah, dua) for building links                    |
+| `POST /v1/me/sync`                                                                                                  | Offline outbox and guest-data merge: last write wins by `updatedAt` (clamped to the server clock); deletions travel as tombstones; returns everything changed since `since` |
+
+Security: passwords are hashed with argon2id; session, refresh and link tokens are random and
+stored only as SHA-256 hashes; codes are HMAC-bound to their purpose and email. Cookie-authenticated
+writes need a same-site `Origin` or the `x-hl-csrf: 1` header (Bearer requests cannot be forged by
+a browser). Personal responses are `private, no-store`. Signed-in callers are rate-limited per
+session, others per IP, and credential endpoints have their own tighter per-IP limit.
+`requireRole(req, role)` guards role-restricted routes (reader < contributor < reviewer < admin).
+
+Dev fallbacks: with no `SMTP_HOST`, mail is written to the API log (`[DEV MAIL - not sent]`) and
+not sent. With no Google keys, `/v1/auth/google` opens a page labelled DEV FALLBACK that stands in
+for Google. Neither fallback exists in production (Google returns 404 there; mail is logged with an
+error).
+
+The web app reaches the API through `/api/v1/*` on its own origin (a Next.js rewrite), so the
+session cookie is first-party. For Google in production, set `API_URL` to the public URL that
+reaches the API and register `${API_URL}/v1/auth/google/callback` with Google.
+
 ## Rules every content route follows
 
 - **Only licensed content is served.** A book is visible when it is `published`, its source is

@@ -15,3 +15,28 @@ export const links = (locale: Locale) => ({
   duas: (slug?: string) => `/${locale}/duas${slug ? `/${slug}` : ''}`,
   search: (q?: string) => `/${locale}/search${q ? `?q=${encodeURIComponent(q)}` : ''}`,
 });
+
+/** Platform-neutral target from the API (bookmarks, progress, history) to a web path. */
+export interface Target {
+  book?: string;
+  volume?: number;
+  section?: number;
+  chapter?: number;
+  page?: number;
+  hadith?: number;
+  surah?: number;
+  ayah?: number;
+  dua?: string;
+}
+
+export function hrefOf(locale: Locale, t: Target): string {
+  const L = links(locale);
+  if (t.hadith) return L.hadith(t.hadith);
+  if (t.surah) return L.quran(t.surah, t.ayah);
+  if (t.dua) return L.duas(t.dua);
+  if (t.book && t.page != null) return L.page(t.book, t.volume ?? 1, t.page);
+  if (t.book && t.chapter != null && t.section != null)
+    return L.chapter(t.book, { volume: t.volume ?? 1, section: t.section, chapter: t.chapter });
+  if (t.book) return L.book(t.book);
+  return L.home;
+}

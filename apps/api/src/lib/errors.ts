@@ -1,5 +1,11 @@
 export type ErrorCode =
-  'bad_request' | 'not_found' | 'rate_limited' | 'unauthorized' | 'forbidden' | 'internal';
+  | 'bad_request'
+  | 'conflict'
+  | 'not_found'
+  | 'rate_limited'
+  | 'unauthorized'
+  | 'forbidden'
+  | 'internal';
 
 export class ApiError extends Error {
   constructor(

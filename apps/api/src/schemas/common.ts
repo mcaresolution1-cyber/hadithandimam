@@ -6,6 +6,7 @@ export const ErrorBody = z
     error: z.object({
       code: z.enum([
         'bad_request',
+        'conflict',
         'not_found',
         'rate_limited',
         'unauthorized',

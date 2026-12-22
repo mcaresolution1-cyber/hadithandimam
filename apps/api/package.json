@@ -14,6 +14,7 @@
     "openapi": "tsx src/cli/openapi.ts"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.6",
     "@fastify/cors": "^11.4.3",
     "@fastify/etag": "^6.2.2",
     "@fastify/helmet": "^13.2.1",
@@ -22,14 +23,18 @@
     "@fastify/swagger-ui": "^5.2.6",
     "@hl/db": "workspace:*",
     "@hl/shared": "workspace:*",
+    "@node-rs/argon2": "^2.2.2",
     "fastify": "^5.6.0",
+    "fastify-plugin": "^5.1.0",
     "fastify-type-provider-zod": "^7.0.0",
     "ioredis": "^5.8.0",
+    "nodemailer": "^7.0.13",
     "openapi-types": "^12.1.3",
     "zod": "^4.1.0"
   },
   "devDependencies": {
     "@hl/api-client": "workspace:*",
-    "@hl/data": "workspace:*"
+    "@hl/data": "workspace:*",
+    "@types/nodemailer": "^8.0.2"
   }
 }

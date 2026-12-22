@@ -592,7 +592,7 @@ export async function getBookPage(
 ) {
   const p = await one<CtxRow & BookRow & Record<string, unknown>>(
     db,
-    sql`select p.page_no, p.text_ar, c.id as cid, c.title_ar as c_title_ar, c.title_en as c_title_en, c.title_ur as c_title_ur,
+    sql`select p.id as page_id, p.page_no, p.text_ar, c.id as cid, c.title_ar as c_title_ar, c.title_en as c_title_en, c.title_ur as c_title_ur,
                v.id as volume_id, v.number as volume_number,
                b.id as book_id, b.slug, b.title_ar as b_title_ar, b.title_en as b_title_en, b.title_ur as b_title_ur, b.kind,
                s.key as source_key, s.name as source_name, s.url as source_url, s.license as source_license, s.attribution_text, s.terms_url,
@@ -617,6 +617,7 @@ export async function getBookPage(
     url,
   };
   return {
+    id: Number(p.page_id),
     book: bookContext(p),
     volume: { id: Number(p.volume_id), number: p.volume_number },
     pageNo,

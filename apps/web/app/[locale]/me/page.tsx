@@ -1,0 +1,15 @@
+import type { Metadata } from 'next';
+import { Profile } from '@/components/me/Profile';
+import { i18n, localeFrom } from '@/lib/i18n';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  return { title: i18n(await localeFrom(params)).t('me.title'), robots: { index: false } };
+}
+
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  return <Profile locale={await localeFrom(params)} />;
+}

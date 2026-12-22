@@ -10,7 +10,7 @@ import { Divider, Rosette } from '../ornaments.js';
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 export { cx };
 
-type Variant = 'primary' | 'secondary' | 'ghost';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 interface BtnBase {
   variant?: Variant;
   size?: 'md' | 'sm';

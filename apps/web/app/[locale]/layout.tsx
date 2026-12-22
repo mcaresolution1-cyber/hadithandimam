@@ -15,6 +15,8 @@ import { LOCALES, appName } from '@hl/shared';
 import { ToastProvider } from '@hl/ui/client';
 import { Nav } from '@/components/Nav';
 import { PrefsProvider } from '@/components/Prefs';
+import { SessionProvider } from '@/components/Session';
+import { SettingsSync } from '@/components/SettingsSync';
 import { i18n, localeFrom } from '@/lib/i18n';
 import { getPrefs, htmlPrefs } from '@/lib/prefs';
 
@@ -66,12 +68,15 @@ export default async function LocaleLayout({
         </a>
         <PrefsProvider initial={prefs}>
           <ToastProvider>
-            <div className="hl-shell">
-              <Nav locale={locale} />
-              <main id="main" className="hl-main">
-                {children}
-              </main>
-            </div>
+            <SessionProvider locale={locale}>
+              <SettingsSync />
+              <div className="hl-shell">
+                <Nav locale={locale} />
+                <main id="main" className="hl-main">
+                  {children}
+                </main>
+              </div>
+            </SessionProvider>
           </ToastProvider>
         </PrefsProvider>
       </body>

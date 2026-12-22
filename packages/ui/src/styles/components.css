@@ -55,6 +55,14 @@
 .hl-btn--ghost:hover:not(:disabled) {
   background: color-mix(in srgb, var(--hl-ink) 6%, transparent);
 }
+.hl-btn--danger {
+  background: transparent;
+  color: var(--hl-error);
+  border-color: color-mix(in srgb, var(--hl-error) 45%, transparent);
+}
+.hl-btn--danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--hl-error) 8%, transparent);
+}
 .hl-btn--icon {
   width: 44px;
   padding: 0;

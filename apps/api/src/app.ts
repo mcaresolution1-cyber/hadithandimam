@@ -1,4 +1,5 @@
 import Fastify, { type FastifyInstance } from 'fastify';
+import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import etag from '@fastify/etag';
 import helmet from '@fastify/helmet';
@@ -19,7 +20,13 @@ import { z } from 'zod';
 import type { Db } from '@hl/db';
 import { API_VERSION } from '@hl/shared';
 import type { Env } from './env.js';
+import { createGoogle, type GoogleProvider } from './auth/google.js';
+import { createMailer, type Mailer } from './auth/mail.js';
+import { authPlugin, SESSION_COOKIE } from './auth/plugin.js';
+import { sha256 } from './auth/tokens.js';
 import { ApiError } from './lib/errors.js';
+import { authRoutes } from './routes/auth.js';
+import { meRoutes } from './routes/me.js';
 import { healthRoutes, type HealthCheck } from './routes/health.js';
 import { libraryRoutes } from './routes/library.js';
 import { quranRoutes } from './routes/quran.js';
@@ -34,6 +41,10 @@ export interface AppDeps {
   /** Named dependency checks used by /health (db, redis, ...). */
   checks?: Record<string, HealthCheck>;
   logger?: boolean;
+  /** Defaults to SMTP when configured, else the dev console mailer. */
+  mailer?: Mailer;
+  /** Defaults to Google when configured, else the dev stand-in (never in production). */
+  google?: GoogleProvider | null;
 }
 
 const STATUS_CODE: Record<number, z.infer<typeof ErrorBody>['error']['code']> = {
@@ -41,6 +52,7 @@ const STATUS_CODE: Record<number, z.infer<typeof ErrorBody>['error']['code']> = 
   401: 'unauthorized',
   403: 'forbidden',
   404: 'not_found',
+  409: 'conflict',
   429: 'rate_limited',
 };
 
@@ -50,6 +62,8 @@ export async function buildApp({
   redis,
   checks = {},
   logger = true,
+  mailer,
+  google,
 }: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
     logger: logger ? { level: env.NODE_ENV === 'production' ? 'info' : 'debug' } : false,
@@ -127,6 +141,7 @@ export async function buildApp({
     maxAge: 86400,
     exposedHeaders: ['etag', 'x-request-id'],
   });
+  await app.register(cookie);
   await app.register(etag, { weak: true });
   await app.register(rateLimit, {
     global: true,
@@ -135,14 +150,21 @@ export async function buildApp({
     ...(redis ? { redis, nameSpace: 'hl:rl:', skipOnError: true } : {}),
     // Health checks come from load balancers and must never be throttled.
     allowList: (req) => req.url === '/health',
-    errorResponseBuilder: (req, ctx) => ({
-      statusCode: 429,
-      error: {
-        code: 'rate_limited',
-        message: `Too many requests; retry in ${Math.ceil(ctx.ttl / 1000)}s`,
-        requestId: req.id,
-      },
-    }),
+    // Signed-in callers are limited per session (so a shared IP is not punished), others per IP.
+    keyGenerator: (req) => {
+      const bearer = req.headers.authorization?.startsWith('Bearer ')
+        ? req.headers.authorization.slice(7)
+        : undefined;
+      const token = bearer?.split('.')[0] ?? (req.cookies?.[SESSION_COOKIE] as string | undefined);
+      return token ? `t:${sha256(token).slice(0, 24)}` : `ip:${req.ip}`;
+    },
+    // Thrown as an ApiError so the error handler gives it the standard envelope.
+    errorResponseBuilder: (_req, ctx) =>
+      new ApiError(
+        429,
+        'rate_limited',
+        `Too many requests; retry in ${Math.ceil(ctx.ttl / 1000)}s`,
+      ),
   });
 
   await app.register(swagger, {
@@ -159,10 +181,30 @@ export async function buildApp({
         { name: 'quran', description: 'Quran text, translations and word-by-word' },
         { name: 'duas', description: 'Duas and ziyarat' },
         { name: 'offline', description: 'Versioned downloadable packs' },
+        { name: 'auth', description: 'Accounts, sessions and tokens' },
+        {
+          name: 'me',
+          description: 'The signed-in reader: profile, bookmarks, notes, progress, sync',
+        },
         { name: 'meta', description: 'Health and API info' },
       ],
-      components: { securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer' } } },
-      // Public reads need no credentials; signed-in routes (milestone 6) declare bearerAuth.
+      components: {
+        securitySchemes: {
+          bearerAuth: {
+            type: 'http',
+            scheme: 'bearer',
+            description: 'Native clients: access token from /v1/auth/login with client=native',
+          },
+          cookieAuth: {
+            type: 'apiKey',
+            in: 'cookie',
+            name: SESSION_COOKIE,
+            description:
+              'Web: httpOnly session cookie. Writes also need a same-site Origin or the header x-hl-csrf: 1',
+          },
+        },
+      },
+      // Public reads need no credentials; signed-in routes declare bearerAuth or cookieAuth.
       security: [],
     },
     transform: jsonSchemaTransform,
@@ -198,6 +240,14 @@ export async function buildApp({
             NODE_ENV: env.NODE_ENV,
           },
         };
+        await v1.register(authPlugin, { db, env, origins });
+        await v1.register(authRoutes, {
+          db,
+          env,
+          mailer: mailer ?? createMailer(env, app.log),
+          google: google === undefined ? createGoogle(env) : google,
+        });
+        await v1.register(meRoutes, { db, env });
         await v1.register(libraryRoutes, { db, cfg });
         await v1.register(quranRoutes, { db, cfg });
       }
