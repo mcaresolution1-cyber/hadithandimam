@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+packages/db/drizzle/meta/
+data/raw/
+teamhub-demo/
+docs/TEAMHUB_PLAN.md
+.next/
+dist/

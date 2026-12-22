@@ -1,0 +1,25 @@
+import type { Job } from 'bullmq';
+import type { QueueName } from '../queues.js';
+
+export type Processor = (job: Job) => Promise<unknown>;
+
+/**
+ * Job processors per queue. Each milestone replaces its placeholder with the real
+ * implementation; until then the job fails loudly instead of silently succeeding.
+ */
+const notImplemented =
+  (queue: QueueName): Processor =>
+  async (job) => {
+    throw new Error(`Queue "${queue}" job "${job.name}" is not implemented yet`);
+  };
+
+export const processors: Record<QueueName, Processor> = {
+  import: notImplemented('import'),
+  sync: notImplemented('sync'),
+  ocr: notImplemented('ocr'),
+  embed: notImplemented('embed'),
+  translate: notImplemented('translate'),
+  tts: notImplemented('tts'),
+  reindex: notImplemented('reindex'),
+  backup: notImplemented('backup'),
+};

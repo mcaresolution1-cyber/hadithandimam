@@ -1,0 +1,9 @@
+{
+  "name": "@hl/data",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint importers --no-error-on-unmatched-pattern"
+  }
+}

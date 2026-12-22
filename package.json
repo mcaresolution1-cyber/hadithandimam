@@ -1,0 +1,36 @@
+{
+  "name": "hadith-library",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "pnpm --filter @hl/db generate",
+    "db:migrate": "pnpm --filter @hl/db migrate",
+    "db:seed": "pnpm --filter @hl/db seed",
+    "seed:dev": "pnpm --filter @hl/db seed:dev",
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d postgres redis meilisearch s3 s3-init",
+    "infra:down": "docker compose -f infra/docker-compose.yml down",
+    "ci": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@types/node": "^22.10.0",
+    "eslint": "^9.39.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.10.0",
+    "tsx": "^4.23.0",
+    "turbo": "^2.11.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^3.2.0"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@hl/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint app",
+    "test": "echo \"web: e2e tests arrive with the reader (milestone 5)\""
+  },
+  "dependencies": {
+    "@hl/shared": "workspace:*",
+    "next": "15.5.x",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0"
+  }
+}

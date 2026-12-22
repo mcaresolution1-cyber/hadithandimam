@@ -1,0 +1,21 @@
+{
+  "name": "@hl/workers",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@hl/db": "workspace:*",
+    "@hl/shared": "workspace:*",
+    "bullmq": "^5.60.0",
+    "ioredis": "^5.8.0"
+  }
+}
