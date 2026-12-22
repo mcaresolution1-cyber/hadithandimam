@@ -15,6 +15,7 @@
   "dependencies": {
     "@hl/data": "workspace:*",
     "@hl/db": "workspace:*",
+    "@hl/search": "workspace:*",
     "@hl/shared": "workspace:*",
     "bullmq": "^5.60.0",
     "ioredis": "^5.8.0"

@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { Worker } from 'bullmq';
+import { Queue, Worker } from 'bullmq';
 import { QUEUES, redisConnection } from './queues.js';
 import { processors } from './jobs/index.js';
 
@@ -9,6 +9,17 @@ const connection = redisConnection(redisUrl);
 const workers = QUEUES.map(
   (name) => new Worker(name, processors[name], { connection, concurrency: 2 }),
 );
+// After an import, rebuild the search indexes. A waiting rebuild absorbs later requests.
+const reindexQueue = new Queue('reindex', { connection });
+const importWorker = workers.find((w) => w.name === 'import')!;
+importWorker.on('completed', () => {
+  void reindexQueue.add(
+    'after-import',
+    {},
+    { jobId: 'reindex-after-import', removeOnComplete: true, removeOnFail: 50 },
+  );
+});
+
 for (const w of workers) {
   w.on('failed', (job, err) =>
     console.error(JSON.stringify({ queue: w.name, job: job?.id, err: err.message })),
@@ -36,6 +47,7 @@ server.listen(port, () =>
 const shutdown = async () => {
   server.close();
   await Promise.all(workers.map((w) => w.close()));
+  await reindexQueue.close();
   process.exit(0);
 };
 process.on('SIGINT', shutdown);

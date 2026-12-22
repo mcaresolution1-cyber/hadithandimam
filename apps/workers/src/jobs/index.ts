@@ -1,6 +1,7 @@
 import type { Job } from 'bullmq';
 import type { QueueName } from '../queues.js';
 import { importProcessor } from './import.js';
+import { reindexProcessor } from './reindex.js';
 
 export type Processor = (job: Job) => Promise<unknown>;
 
@@ -21,6 +22,6 @@ export const processors: Record<QueueName, Processor> = {
   embed: notImplemented('embed'),
   translate: notImplemented('translate'),
   tts: notImplemented('tts'),
-  reindex: notImplemented('reindex'),
+  reindex: reindexProcessor as Processor,
   backup: notImplemented('backup'),
 };

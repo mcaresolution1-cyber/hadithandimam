@@ -23,3 +23,11 @@ describe('import queue', () => {
     );
   });
 });
+
+describe('reindex queue', () => {
+  it('has a real processor', async () => {
+    const { processors: p } = await import('./jobs/index.js');
+    const { reindexProcessor } = await import('./jobs/reindex.js');
+    expect(p.reindex).toBe(reindexProcessor);
+  });
+});

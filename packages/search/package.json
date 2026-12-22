@@ -1,0 +1,29 @@
+{
+  "name": "@hl/search",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run --passWithNoTests",
+    "reindex": "tsx --env-file-if-exists=../../.env src/cli.ts"
+  },
+  "dependencies": {
+    "@hl/db": "workspace:*",
+    "@hl/shared": "workspace:*",
+    "meilisearch": "^0.44.1"
+  },
+  "devDependencies": {
+    "@hl/data": "workspace:*"
+  }
+}

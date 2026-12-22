@@ -9,8 +9,8 @@
 | 4   | Design system                                                             | done        |
 | 5   | Web reader                                                                | done        |
 | 6   | Auth + personal                                                           | done        |
-| 7   | Search                                                                    | next        |
-| 8   | PWA                                                                       | not started |
+| 7   | Search                                                                    | done        |
+| 8   | PWA                                                                       | next        |
 | 9   | Admin + translation                                                       | not started |
 | 10  | PDF + OCR                                                                 | not started |
 | 11  | Dictionary                                                                | not started |
@@ -166,3 +166,37 @@ highlights and notes kept across reloads.
 Not done: Google sign-in for native apps (needs a native client id; the web flow is complete),
 push notifications (the subscriptions table exists; sending is milestone 8), onboarding slides
 (the settings page covers the preference choices).
+
+## Milestone 7: Search
+
+Built: a `@hl/search` package with Meilisearch index definitions for hadith, books and chapters,
+the Quran, text-book pages, duas and narrators; document builders that read Postgres and apply
+the licence rule; an indexer that rebuilds into a fresh index and swaps it in atomically (or
+replaces one book in place); and the query layer with a Postgres fallback. `GET /v1/search`
+returns results grouped by scope with highlighted snippets and a link target. The workers'
+`reindex` queue runs the indexer, and a rebuild is queued after each import. CI now runs
+Meilisearch as a service.
+
+Web: `/[locale]/search` with the home search bar feeding it, scope chips, filters (book, grade,
+has translation, exact phrase), grouped results with highlighted matches, paging within a scope,
+recent searches kept on the device, and a notice when the fallback is in use. It works without
+JavaScript (a plain GET form).
+
+Measured on the dev library: 82,572 documents (26,154 hadith, 13,888 books and chapters, 6,236
+ayahs, 36,294 pages) indexed in 2 min 45 s; queries over all scopes take 10–120 ms in Meilisearch
+and about 0.5 s in the Postgres fallback.
+
+Tuning found by testing real queries: the Arabic article ال is tokenised on its own, so it is a
+stop word (otherwise every document matches); every query word must match; typo tolerance is off
+for Arabic-script fields (نماز matched نازلة).
+
+Verified: 12 API tests on the importers' fixtures (vowelled and plain spellings, alef forms,
+translations, Quran, exact phrase, book and grade filters, paging, unpublished books never
+indexed, caching, fallback when the engine is down, validation), a worker test, and 2 Playwright
+tests (home search → scope → grade filter → open a hit → recent searches; no results; Urdu RTL).
+
+Not done: the dictionary scope (milestone 11); PDF pages are indexed by the PDF pipeline
+(milestone 10); semantic (vector) retrieval comes with Ask AI (milestone 13). Duas and narrators
+are indexed but the dev library has no cleared dua source or narrator data yet, so those groups are
+empty. A React hydration warning appeared once in the first Playwright run after a server start
+and did not recur in 27 further runs.

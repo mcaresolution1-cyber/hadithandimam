@@ -58,6 +58,31 @@ The web app reaches the API through `/api/v1/*` on its own origin (a Next.js rew
 session cookie is first-party. For Google in production, set `API_URL` to the public URL that
 reaches the API and register `${API_URL}/v1/auth/google/callback` with Google.
 
+## Search (milestone 7)
+
+`GET /v1/search?q=&scope=&book=&author=&grade=&lang=&phrase=&limit=&offset=`
+
+- Scopes: `hadith`, `books` (books and chapter titles), `quran`, `pages` (text-book pages), `duas`,
+  `narrators`. Default: all, grouped in that order. `limit` is per group; `offset` needs one scope.
+- Arabic and Urdu are normalised the same way at index time and at query time (diacritics,
+  tatweel, alef forms, ى/ي, ة/ه, Urdu letter variants). The original vowelled text is what is
+  highlighted. Typo tolerance is off for Arabic-script fields, where one letter changes the word.
+- `phrase=true` matches the words together, in order. `book` and `author` limit results to hadith,
+  books and pages; `grade` to hadith; `lang=ur|en` to items that have that translation.
+- Snippets mark matches with U+E000 … U+E001 (`marks` in the response), so no client has to parse
+  HTML. Totals above 1,000 are estimates (clients show "1,000+").
+- Each hit has a `target` (the same platform-neutral shape as bookmarks) to open it.
+- `engine` is `meilisearch`, or `postgres` when the engine is unreachable. The fallback uses
+  substring matching on the normalised columns, is unranked and is not cached.
+- Only publicly visible content is indexed: the same licence rule as every content route, and
+  only published or approved translations.
+
+Indexing: `pnpm search:reindex` rebuilds every scope into a fresh index and swaps it in
+atomically; `pnpm search:reindex hadith quran` rebuilds some scopes; `--book <slug>` replaces one
+book's documents in place; `--settings` re-applies index settings only. The workers run the same
+code on the `reindex` queue, and queue a rebuild after every import. The API uses
+`MEILI_SEARCH_KEY` (a search-only key; the master key is accepted outside production only).
+
 ## Rules every content route follows
 
 - **Only licensed content is served.** A book is visible when it is `published`, its source is

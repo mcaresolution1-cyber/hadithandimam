@@ -820,6 +820,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search hadith, books and chapters, text pages, the Quran, duas and narrators
+         * @description Arabic and Urdu are normalised (diacritics, alef forms, ya, ta marbuta, Urdu letter variants) before matching, so vowelled and plain spellings find the same text. Results come grouped by scope.
+         */
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1372,6 +1392,66 @@ export interface components {
                 note?: string;
             }[];
             translations: components["schemas"]["TranslationInput"][];
+        };
+        /** @description Where the hit opens; the same shape on every platform */
+        SearchTargetInput: {
+            book?: string;
+            volume?: number;
+            section?: number;
+            chapter?: number;
+            page?: number;
+            hadith?: number;
+            surah?: number;
+            ayah?: number;
+            dua?: string;
+            narrator?: number;
+        };
+        SearchHitInput: {
+            id: string;
+            /** @enum {string} */
+            scope: "hadith" | "books" | "quran" | "pages" | "duas" | "narrators";
+            kind: string;
+            title: {
+                ar: string | null;
+                en: string | null;
+                ur: string | null;
+            };
+            /** @description Excerpts; matches sit between U+E000 and U+E001 */
+            snippets: {
+                /** @enum {string} */
+                lang: "ar" | "en" | "ur";
+                text: string;
+            }[];
+            book: {
+                slug: string;
+                title: {
+                    ar: string | null;
+                    en: string | null;
+                };
+            } | null;
+            grade: string[];
+            number: number | string | null;
+            target: components["schemas"]["SearchTargetInput"];
+        };
+        SearchResponseInput: {
+            /**
+             * @description postgres = fallback while the search engine is unavailable
+             * @enum {string}
+             */
+            engine: "meilisearch" | "postgres";
+            /** @description The normalised query */
+            query: string;
+            marks: {
+                start: string;
+                end: string;
+            };
+            groups: {
+                /** @enum {string} */
+                scope: "hadith" | "books" | "quran" | "pages" | "duas" | "narrators";
+                total: number;
+                hits: components["schemas"]["SearchHitInput"][];
+            }[];
+            ms: number;
         };
         ApiInfoInput: {
             name: string;
@@ -2000,6 +2080,66 @@ export interface components {
                 note?: string;
             }[];
             translations: components["schemas"]["Translation"][];
+        };
+        /** @description Where the hit opens; the same shape on every platform */
+        SearchTarget: {
+            book?: string;
+            volume?: number;
+            section?: number;
+            chapter?: number;
+            page?: number;
+            hadith?: number;
+            surah?: number;
+            ayah?: number;
+            dua?: string;
+            narrator?: number;
+        };
+        SearchHit: {
+            id: string;
+            /** @enum {string} */
+            scope: "hadith" | "books" | "quran" | "pages" | "duas" | "narrators";
+            kind: string;
+            title: {
+                ar: string | null;
+                en: string | null;
+                ur: string | null;
+            };
+            /** @description Excerpts; matches sit between U+E000 and U+E001 */
+            snippets: {
+                /** @enum {string} */
+                lang: "ar" | "en" | "ur";
+                text: string;
+            }[];
+            book: {
+                slug: string;
+                title: {
+                    ar: string | null;
+                    en: string | null;
+                };
+            } | null;
+            grade: string[];
+            number: number | string | null;
+            target: components["schemas"]["SearchTarget"];
+        };
+        SearchResponse: {
+            /**
+             * @description postgres = fallback while the search engine is unavailable
+             * @enum {string}
+             */
+            engine: "meilisearch" | "postgres";
+            /** @description The normalised query */
+            query: string;
+            marks: {
+                start: string;
+                end: string;
+            };
+            groups: {
+                /** @enum {string} */
+                scope: "hadith" | "books" | "quran" | "pages" | "duas" | "narrators";
+                total: number;
+                hits: components["schemas"]["SearchHit"][];
+            }[];
+            ms: number;
         };
         ApiInfo: {
             name: string;
@@ -5215,6 +5355,49 @@ export interface operations {
             };
             /** @description Default Response */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query: {
+                q: string;
+                /** @description Comma separated: hadith, books, quran, pages, duas, narrators. Default: all */
+                scope?: string;
+                book?: string;
+                author?: number;
+                grade?: "sahih" | "muwaththaq" | "hasan" | "daif" | "majhul" | "mursal";
+                /** @description Only items that have this language (translations) */
+                lang?: "ar" | "en" | "ur";
+                phrase?: "true" | "false";
+                /** @description Results per group */
+                limit?: number;
+                /** @description With a single scope only */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponse"];
+                };
+            };
+            /** @description Default Response */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

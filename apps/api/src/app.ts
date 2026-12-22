@@ -30,6 +30,8 @@ import { meRoutes } from './routes/me.js';
 import { healthRoutes, type HealthCheck } from './routes/health.js';
 import { libraryRoutes } from './routes/library.js';
 import { quranRoutes } from './routes/quran.js';
+import { searchRoutes } from './routes/search.js';
+import { Meilisearch } from 'meilisearch';
 import { ErrorBody } from './schemas/common.js';
 
 export interface AppDeps {
@@ -45,6 +47,16 @@ export interface AppDeps {
   mailer?: Mailer;
   /** Defaults to Google when configured, else the dev stand-in (never in production). */
   google?: GoogleProvider | null;
+  /** Defaults to MEILI_HOST; null = Postgres fallback only. */
+  meili?: Meilisearch | null;
+}
+
+function meiliFromEnv(env: Env): Meilisearch | null {
+  if (!env.MEILI_HOST) return null;
+  // The API only needs a search key; the master key is tolerated outside production.
+  const apiKey =
+    env.MEILI_SEARCH_KEY || (env.NODE_ENV === 'production' ? undefined : env.MEILI_MASTER_KEY);
+  return new Meilisearch({ host: env.MEILI_HOST, apiKey, timeout: 3000 });
 }
 
 const STATUS_CODE: Record<number, z.infer<typeof ErrorBody>['error']['code']> = {
@@ -64,6 +76,7 @@ export async function buildApp({
   logger = true,
   mailer,
   google,
+  meili,
 }: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
     logger: logger ? { level: env.NODE_ENV === 'production' ? 'info' : 'debug' } : false,
@@ -179,6 +192,7 @@ export async function buildApp({
       tags: [
         { name: 'library', description: 'Books, chapters, hadith, narrators and pages' },
         { name: 'quran', description: 'Quran text, translations and word-by-word' },
+        { name: 'search', description: 'Keyword search with Arabic and Urdu normalisation' },
         { name: 'duas', description: 'Duas and ziyarat' },
         { name: 'offline', description: 'Versioned downloadable packs' },
         { name: 'auth', description: 'Accounts, sessions and tokens' },
@@ -250,6 +264,12 @@ export async function buildApp({
         await v1.register(meRoutes, { db, env });
         await v1.register(libraryRoutes, { db, cfg });
         await v1.register(quranRoutes, { db, cfg });
+        await v1.register(searchRoutes, {
+          db,
+          meili: meili === undefined ? meiliFromEnv(env) : meili,
+          indexPrefix: env.MEILI_INDEX_PREFIX,
+          env: cfg.env,
+        });
       }
     },
     { prefix: `/${API_VERSION}` },

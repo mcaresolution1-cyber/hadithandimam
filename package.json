@@ -21,6 +21,7 @@
     "infra:down": "docker compose -f infra/docker-compose.yml down",
     "ci": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "import": "pnpm --filter @hl/data run import",
+    "search:reindex": "pnpm --filter @hl/search run reindex",
     "api:openapi": "pnpm --filter @hl/api openapi && pnpm --filter @hl/api-client generate"
   },
   "devDependencies": {

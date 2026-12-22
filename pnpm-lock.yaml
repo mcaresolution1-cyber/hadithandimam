@@ -65,6 +65,9 @@ importers:
       '@hl/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@hl/search':
+        specifier: workspace:*
+        version: link:../../packages/search
       '@hl/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -83,6 +86,9 @@ importers:
       ioredis:
         specifier: ^5.8.0
         version: 5.11.1
+      meilisearch:
+        specifier: 0.44.1
+        version: 0.44.1
       nodemailer:
         specifier: ^7.0.13
         version: 7.0.13
@@ -175,6 +181,9 @@ importers:
       '@hl/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@hl/search':
+        specifier: workspace:*
+        version: link:../../packages/search
       '@hl/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -219,6 +228,22 @@ importers:
       drizzle-kit:
         specifier: ^0.31.0
         version: 0.31.11
+
+  packages/search:
+    dependencies:
+      '@hl/db':
+        specifier: workspace:*
+        version: link:../db
+      '@hl/shared':
+        specifier: workspace:*
+        version: link:../shared
+      meilisearch:
+        specifier: ^0.44.1
+        version: 0.44.1
+    devDependencies:
+      '@hl/data':
+        specifier: workspace:*
+        version: link:../../data
 
   packages/shared:
     dependencies:
@@ -2061,6 +2086,9 @@ packages:
 
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
+
+  meilisearch@0.44.1:
+    resolution: {integrity: sha512-ZTZYBmomtRwjaWbvU8U8ct04g/YnrNOlvchogJOPgHcQIQBfjdbAvMJ8mLhuZEzpioYXIT6Cv+FcE150pc2+nw==}
 
   mime@3.0.0:
     resolution: {integrity: sha512-jSCU7/VB1loIWBZe14aEYHU/+1UMEHoaO7qxCOVJOw9GgH72VAWppxNcjU+x9a2k3GSIBXNKxXQFqRvvZ7vr3A==}
@@ -4084,6 +4112,8 @@ snapshots:
   magic-string@0.30.21:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  meilisearch@0.44.1: {}
 
   mime@3.0.0: {}
 

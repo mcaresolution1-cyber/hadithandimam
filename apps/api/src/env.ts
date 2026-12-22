@@ -9,6 +9,15 @@ const envSchema = z.object({
   REDIS_URL: z.string().default('redis://localhost:6379'),
   WEB_URL: z.string().default('http://localhost:3000'),
   R2_PUBLIC_URL: z.string().optional(),
+  /** Empty MEILI_HOST = search uses the Postgres fallback. */
+  MEILI_HOST: z.string().optional(),
+  /** Search-only key for the API. The master key is accepted in dev only. */
+  MEILI_SEARCH_KEY: z.string().optional(),
+  MEILI_MASTER_KEY: z.string().optional(),
+  MEILI_INDEX_PREFIX: z
+    .string()
+    .regex(/^[a-z0-9_]+$/)
+    .default('hl'),
   /** Comma-separated extra origins allowed by CORS (WEB_URL is always allowed). */
   CORS_ORIGINS: z.string().default(''),
   /** Requests per minute per IP for public reads. */
