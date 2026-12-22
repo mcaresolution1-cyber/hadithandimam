@@ -1,0 +1,80 @@
+import type { Metadata, Viewport } from 'next';
+import type { ReactNode } from 'react';
+import '@fontsource/amiri/400.css';
+import '@fontsource/amiri/700.css';
+import '@fontsource/amiri-quran/400.css';
+import '@fontsource/ibm-plex-sans-arabic/400.css';
+import '@fontsource/ibm-plex-sans-arabic/500.css';
+import '@fontsource/noto-nastaliq-urdu/400.css';
+import '@fontsource/noto-naskh-arabic/400.css';
+import '@fontsource-variable/inter/index.css';
+import '@fontsource-variable/source-serif-4/index.css';
+import '@hl/ui/styles.css';
+import './app.css';
+import { LOCALES, appName } from '@hl/shared';
+import { ToastProvider } from '@hl/ui/client';
+import { Nav } from '@/components/Nav';
+import { PrefsProvider } from '@/components/Prefs';
+import { i18n, localeFrom } from '@/lib/i18n';
+import { getPrefs, htmlPrefs } from '@/lib/prefs';
+
+export function generateStaticParams() {
+  return LOCALES.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const locale = await localeFrom(params);
+  const site = process.env.WEB_URL ?? 'http://localhost:3000';
+  return {
+    metadataBase: new URL(site),
+    title: { default: appName(), template: `%s · ${appName()}` },
+    description: i18n(locale).t('app.tagline'),
+    applicationName: appName(),
+    alternates: { languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}`])) },
+  };
+}
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F7F1E3' },
+    { media: '(prefers-color-scheme: dark)', color: '#12110F' },
+  ],
+};
+
+export default async function LocaleLayout({
+  children,
+  params,
+}: {
+  children: ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const locale = await localeFrom(params);
+  const { t, dir } = i18n(locale);
+  const prefs = await getPrefs();
+  return (
+    <html lang={locale} dir={dir} {...htmlPrefs(prefs)} suppressHydrationWarning>
+      <body>
+        <a className="hl-skip-link" href="#main">
+          {t('nav.skip')}
+        </a>
+        <PrefsProvider initial={prefs}>
+          <ToastProvider>
+            <div className="hl-shell">
+              <Nav locale={locale} />
+              <main id="main" className="hl-main">
+                {children}
+              </main>
+            </div>
+          </ToastProvider>
+        </PrefsProvider>
+      </body>
+    </html>
+  );
+}

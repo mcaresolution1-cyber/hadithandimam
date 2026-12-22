@@ -1,0 +1,82 @@
+/* App-level layout helpers on top of @hl/ui. */
+.page-head {
+  display: grid;
+  gap: var(--hl-space-2);
+  padding: var(--hl-space-6) 0 var(--hl-space-4);
+}
+.page-head__eyebrow {
+  font-size: 13px;
+  color: var(--hl-ink-muted);
+}
+.section {
+  display: grid;
+  gap: var(--hl-space-4);
+  margin-top: var(--hl-space-7);
+}
+.section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--hl-space-3);
+}
+.section__head h2 {
+  margin: 0;
+}
+.hero-band {
+  padding-top: var(--hl-space-2);
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hl-space-2);
+}
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--hl-space-3);
+  margin: var(--hl-space-7) 0;
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--hl-space-2) var(--hl-space-5);
+  margin: 0;
+  font-size: 14px;
+}
+.meta-grid dt {
+  color: var(--hl-ink-muted);
+}
+.meta-grid dd {
+  margin: 0;
+}
+.book-hero {
+  display: grid;
+  gap: var(--hl-space-5);
+  grid-template-columns: 140px 1fr;
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .book-hero {
+    grid-template-columns: 200px 1fr;
+  }
+}
+.swatch-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--hl-space-3);
+}
+.swatch {
+  border: 1px solid var(--hl-hairline);
+  border-radius: var(--hl-radius-md);
+  overflow: hidden;
+  font-size: 12px;
+}
+.swatch span {
+  display: block;
+  height: 44px;
+}
+.swatch p {
+  margin: 0;
+  padding: 6px 8px;
+}

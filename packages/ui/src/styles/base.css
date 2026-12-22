@@ -1,0 +1,176 @@
+/* Base: reset, type, focus, motion. Uses tokens.css. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--hl-paper);
+  color: var(--hl-ink);
+  font-family: var(--hl-font-ui);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+:lang(ar) {
+  font-family: var(--hl-font-arabic-ui);
+}
+:lang(ur) {
+  font-family: var(--hl-font-urdu-ui);
+  line-height: 2.2;
+}
+a {
+  color: var(--hl-primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  outline: 2px solid var(--hl-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+::selection {
+  background: var(--hl-highlight-gold);
+  color: var(--hl-ink);
+}
+img,
+svg {
+  max-width: 100%;
+}
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--hl-space-3);
+}
+h1 {
+  font-size: 30px;
+  line-height: 1.2;
+}
+h2 {
+  font-size: 23px;
+  line-height: 1.3;
+}
+h3 {
+  font-size: 19px;
+  line-height: 1.4;
+}
+.hl-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.hl-skip-link {
+  position: absolute;
+  inset-inline-start: var(--hl-space-4);
+  top: var(--hl-space-2);
+  transform: translateY(-200%);
+  z-index: 100;
+  padding: var(--hl-space-2) var(--hl-space-4);
+  background: var(--hl-primary);
+  color: var(--hl-on-primary);
+  border-radius: var(--hl-radius-md);
+}
+.hl-skip-link:focus {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Reading text ---------------------------------------------------- */
+.hl-ar {
+  font-family: var(--hl-font-arabic);
+  font-size: calc(var(--hl-reading-ar) * var(--hl-reading-scale));
+  line-height: 2;
+  direction: rtl;
+  text-align: start;
+  font-feature-settings: 'kern', 'liga', 'calt';
+}
+.hl-quran {
+  font-family: var(--hl-font-quran);
+  font-size: calc(var(--hl-reading-ar) * var(--hl-reading-scale) * 1.1);
+  line-height: 2.2;
+  direction: rtl;
+}
+.hl-ur {
+  font-family: var(--hl-font-urdu);
+  font-size: calc(var(--hl-reading-ur) * var(--hl-reading-scale));
+  line-height: 2.4;
+  direction: rtl;
+}
+[data-urdu-font='naskh'] .hl-ur {
+  font-family: var(--hl-font-urdu-naskh);
+  line-height: 2.1;
+}
+.hl-en {
+  font-family: var(--hl-font-serif);
+  font-size: calc(var(--hl-reading-en) * var(--hl-reading-scale));
+  line-height: 1.65;
+}
+.hl-translit {
+  font-family: var(--hl-font-serif);
+  font-style: italic;
+  color: var(--hl-ink-muted);
+}
+.hl-muted {
+  color: var(--hl-ink-muted);
+}
+.hl-ref {
+  color: var(--hl-lapis);
+}
+.hl-grain {
+  position: relative;
+  isolation: isolate;
+}
+/* Grain sits under content at 3–6% so text stays flat and calm. */
+.hl-grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--hl-grain);
+  background-size: 160px;
+  opacity: 0.05;
+  pointer-events: none;
+}
+[data-theme='dark'] .hl-grain::before {
+  opacity: 0.03;
+}
+.hl-ornament {
+  color: var(--hl-accent);
+  /* Background line-work stays at 6–12%; small 1px marks need more to be seen at all. */
+  opacity: calc(var(--hl-ornament-opacity) * 5);
+}
+.hl-ornament--band {
+  display: block;
+  width: 100%;
+  height: 28px;
+  opacity: var(--hl-ornament-opacity);
+}
+.hl-ornament--divider {
+  display: block;
+  width: 120px;
+  height: 16px;
+  margin: var(--hl-space-5) auto;
+}
+.hl-ornament--rosette {
+  width: 64px;
+  height: 64px;
+}
