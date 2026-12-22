@@ -36,7 +36,12 @@ jobs:
       - name: PDF, audio and backup tools (poppler, Tesseract with Arabic, Urdu and Persian; ffmpeg, eSpeak NG; PostgreSQL 16 client)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-ara tesseract-ocr-urd tesseract-ocr-fas ffmpeg espeak-ng postgresql-client-16
+          sudo apt-get install -y -qq --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-ara tesseract-ocr-urd tesseract-ocr-fas ffmpeg espeak-ng postgresql-common
+          # The PostgreSQL 16 client comes from the PostgreSQL project's apt repository (PGDG),
+          # set up with its own script: newer Ubuntu releases only package newer majors.
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq --no-install-recommends postgresql-client-16
+          /usr/lib/postgresql/16/bin/pg_dump --version
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
       - name: Cache CAMeL Tools (virtualenv and calima-msa-r13 data)
