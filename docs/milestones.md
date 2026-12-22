@@ -544,7 +544,8 @@ Built:
     (`BACKUP_RETENTION_DAYS`, newest 7 always kept).
   - `pnpm backup` runs it now; `--list` and `--get` support restores. Storage gained a streaming
     `putFile`, so a large dump is never held in memory.
-  - The workers image now includes the PostgreSQL 16 client.
+  - The workers image now includes the PostgreSQL 16 client, copied from `postgres:16-alpine`
+    because Alpine 3.25 (today's `node:22-alpine`) no longer packages PostgreSQL 16.
 - **Cloudflare Workers build.** `@opennextjs/cloudflare` with `open-next.config.ts` (R2 ISR
   cache) and `wrangler.jsonc`; `cf:build`, `cf:preview` and `cf:deploy` scripts.
 - **VPS production stack.**
