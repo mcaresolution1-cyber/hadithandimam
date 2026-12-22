@@ -157,7 +157,15 @@ export function ChipLink({
   className,
   ...rest
 }: AnchorHTMLAttributes<HTMLAnchorElement> & { pressed?: boolean }) {
-  return <a className={cx('hl-chip', className)} aria-pressed={pressed} {...rest} />;
+  // Links cannot be "pressed"; the selected filter is the current one (WCAG 4.1.2).
+  return (
+    <a
+      className={cx('hl-chip', className)}
+      aria-current={pressed ? 'true' : undefined}
+      data-selected={pressed ? '' : undefined}
+      {...rest}
+    />
+  );
 }
 
 export function Card({

@@ -126,6 +126,14 @@ test.describe('contributions and review', () => {
     // The reader was told.
     const notes = await api(reader.page.request, '/me/notifications');
     expect(JSON.stringify(notes)).toContain('Your suggestion was approved');
+    // …and sees it on the Notifications screen, unread until opened.
+    await reader.page.goto('/en/me/notifications');
+    const list = reader.page.getByRole('list', { name: 'Notifications' });
+    await expect(list.getByText('Your suggestion was approved')).toBeVisible();
+    await expect(list.getByRole('img', { name: 'Unread' })).toHaveCount(1);
+    await expect
+      .poll(async () => (await api(reader.page.request, '/me/notifications')).items[0].readAt)
+      .not.toBeNull();
     await reader.context.close();
     await reviewer.context.close();
   });

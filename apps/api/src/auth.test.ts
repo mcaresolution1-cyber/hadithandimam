@@ -212,6 +212,16 @@ describe('register, verify, sign in', () => {
     );
     expect((await call('GET', '/me', { cookie })).statusCode).toBe(401);
   });
+
+  it('reports the session with 200 for guests and signed-in readers alike', async () => {
+    const guest = await call('GET', '/session', {});
+    expect(guest.statusCode).toBe(200);
+    expect(guest.json()).toEqual({ user: null });
+    const { cookie } = await register('session@example.org');
+    const me = await call('GET', '/session', { cookie });
+    expect(me.json().user.email).toBe('session@example.org');
+    expect(me.headers['cache-control']).toContain('no-store');
+  });
 });
 
 describe('native tokens', () => {

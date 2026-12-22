@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test.describe('reader', () => {
   test('home → library → Al-Kafi → volume → chapter → hadith', async ({ page }) => {
     const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
     await page.goto('/en');
     await expect(page.getByRole('heading', { name: 'Hadith of the day' })).toBeVisible();
 

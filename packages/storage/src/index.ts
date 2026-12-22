@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { copyFile, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
 import {
   CreateBucketCommand,
@@ -19,6 +20,8 @@ import {
 export interface Storage {
   readonly kind: 's3' | 'local';
   put(key: string, body: Uint8Array, contentType: string): Promise<void>;
+  /** Uploads a file from disk without reading it into memory (backups, large PDFs). */
+  putFile(key: string, path: string, contentType: string): Promise<void>;
   /** null when the object does not exist. */
   get(key: string): Promise<Buffer | null>;
   delete(key: string): Promise<void>;
@@ -73,6 +76,20 @@ export function s3Storage(env: Required<Pick<StorageEnv, 'S3_BUCKET'>> & Storage
         new PutObjectCommand({ Bucket, Key: assertKey(key), Body: body, ContentType: contentType }),
       );
     },
+    async putFile(key, file, contentType) {
+      await ensure();
+      // A single PUT with a known length streams the file (S3 and R2 accept up to 5 GB).
+      const { size } = await stat(file);
+      await client.send(
+        new PutObjectCommand({
+          Bucket,
+          Key: assertKey(key),
+          Body: createReadStream(file),
+          ContentLength: size,
+          ContentType: contentType,
+        }),
+      );
+    },
     async get(key) {
       await ensure();
       try {
@@ -104,6 +121,11 @@ export function localStorage(dir: string): Storage {
       const p = path(key);
       await mkdir(dirname(p), { recursive: true });
       await writeFile(p, body);
+    },
+    async putFile(key, file) {
+      const p = path(key);
+      await mkdir(dirname(p), { recursive: true });
+      await copyFile(file, p);
     },
     async get(key) {
       const p = path(key);

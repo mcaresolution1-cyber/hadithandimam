@@ -1,0 +1,21 @@
+# Production: the API on its own domain with automatic TLS (Let's Encrypt). The web app is on
+# Cloudflare Workers and reaches this host as API_URL. See docs/deployment.md.
+{
+	email {$ACME_EMAIL}
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	# /docs (Swagger UI) is public read-only documentation of /v1; remove it here to hide it.
+	@api path /v1/* /health /docs*
+	handle @api {
+		reverse_proxy api:4000
+	}
+	handle {
+		respond 404
+	}
+	log {
+		output stdout
+		format json
+	}
+}

@@ -88,8 +88,49 @@ export function DictionaryTap({ locale }: { locale: Locale }) {
       mark(range);
       void lookup(w.word);
     };
+    /** The Arabic word at the start of the reader's selection (the keyboard path). */
+    const fromSelection = () => {
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return false;
+      const r = sel.getRangeAt(0);
+      let node: Node | null = r.startContainer;
+      let offset = r.startOffset;
+      // A selection that starts on an element: step into its first text node.
+      if (node.nodeType !== Node.TEXT_NODE) {
+        const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+        node = walker.nextNode();
+        offset = 0;
+      }
+      if (!node || !node.parentElement?.closest('[data-dict]')) return false;
+      const lang = node.parentElement.closest('[lang]')?.getAttribute('lang') ?? '';
+      if (!/^ar\b/i.test(lang)) return false;
+      const text = node.textContent ?? '';
+      // Skip spaces and punctuation at the selection's edge.
+      let i = offset;
+      while (i < text.length && !arabicWordAt(text, i)) i++;
+      const w = arabicWordAt(text, Math.min(i, text.length));
+      if (!w) return false;
+      const range = document.createRange();
+      range.setStart(node, w.start);
+      range.setEnd(node, w.end);
+      mark(range);
+      void lookup(w.word);
+      return true;
+    };
+    // Alt+Shift+D, or the "Look up" button under a passage, looks up the selected word.
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey || e.code !== 'KeyD') return;
+      if (fromSelection()) e.preventDefault();
+    };
+    const onRequest = () => void fromSelection();
     document.addEventListener('click', onClick);
-    return () => document.removeEventListener('click', onClick);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('hl:lookup-selection', onRequest);
+    return () => {
+      document.removeEventListener('click', onClick);
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('hl:lookup-selection', onRequest);
+    };
   }, [lookup]);
 
   const close = () => {

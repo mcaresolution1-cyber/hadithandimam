@@ -15,6 +15,41 @@ const withSerwist = withSerwistInit({
   additionalPrecacheEntries: ['en', 'ur', 'ar'].map((l) => ({ url: `/${l}/offline`, revision })),
 });
 
+/*
+ * Security headers for every page. Everything the app loads is same-origin (fonts are
+ * self-hosted, the API is proxied under /api), so the policy names no other host. Next's inline
+ * bootstrap scripts need 'unsafe-inline' for script-src unless every page is rendered per request
+ * with a nonce, which would end static caching; object-src, base-uri, form-action and
+ * frame-ancestors are locked down instead. See docs/deployment.md.
+ */
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "media-src 'self' blob:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+const securityHeaders = [
+  { key: 'Content-Security-Policy', value: csp },
+  { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  {
+    key: 'Permissions-Policy',
+    value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+  },
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+];
+
 const nextConfig: NextConfig = {
   output: 'standalone',
   transpilePackages: ['@hl/shared', '@hl/ui', '@hl/api-client'],
@@ -23,6 +58,9 @@ const nextConfig: NextConfig = {
   eslint: { ignoreDuringBuilds: true },
   // The browser talks to the API through /api on the web origin, so the session cookie is
   // first-party and no CORS preflight is needed. Server components call API_URL directly.
+  async headers() {
+    return [{ source: '/:path*', headers: securityHeaders }];
+  },
   async rewrites() {
     const api = (process.env.API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
     return [{ source: '/api/v1/:path*', destination: `${api}/v1/:path*` }];

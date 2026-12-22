@@ -1,5 +1,5 @@
 # Built from the repo root: docker build -f apps/web/Dockerfile .
-# Production web hosting is Cloudflare Workers via OpenNext (docs/runbook.md);
+# Production web hosting is Cloudflare Workers via OpenNext (docs/deployment.md);
 # this image is for local full-stack runs and VPS fallback.
 FROM node:22-alpine AS build
 RUN corepack enable

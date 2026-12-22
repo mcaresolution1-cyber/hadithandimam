@@ -1,4 +1,4 @@
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -18,6 +18,10 @@ describe('storage', () => {
     await s.delete('a/b.txt');
     expect(await s.get('a/b.txt')).toBeNull();
     expect(await s.get('missing')).toBeNull();
+    const file = join(await mkdtemp(join(tmpdir(), 'hl-file-')), 'f.bin');
+    await writeFile(file, Buffer.from('from disk'));
+    await s.putFile('c/f.bin', file, 'application/octet-stream');
+    expect((await s.get('c/f.bin'))!.toString()).toBe('from disk');
   });
 
   it('uses S3 when configured, and refuses to fall back in production', () => {
@@ -32,5 +36,10 @@ describe('storage', () => {
     expect([...(await s.get('t/x.bin'))!]).toEqual([1, 2, 3]);
     await s.delete('t/x.bin');
     expect(await s.get('t/x.bin')).toBeNull();
+    const file = join(await mkdtemp(join(tmpdir(), 'hl-file-')), 'f.bin');
+    await writeFile(file, Buffer.alloc(3 * 1024 * 1024, 7));
+    await s.putFile('t/big.bin', file, 'application/octet-stream');
+    expect((await s.get('t/big.bin'))!.length).toBe(3 * 1024 * 1024);
+    await s.delete('t/big.bin');
   });
 });

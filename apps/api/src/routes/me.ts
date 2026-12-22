@@ -219,6 +219,25 @@ export const meRoutes: FastifyPluginAsync<{ db: Db; env: Env }> = async (app, { 
     },
   );
 
+  r.get(
+    '/session',
+    {
+      schema: {
+        ...s(
+          'getSession',
+          'Who is signed in, or null for a guest (always 200, so a guest page load logs no error)',
+        ),
+        response: { 200: z.object({ user: PublicUser.nullable() }) },
+      },
+    },
+    async (req, reply) => {
+      reply.header('cache-control', 'private, no-store');
+      if (!req.user) return { user: null };
+      const u = await auth.userById(db, req.user.id);
+      return { user: u ? auth.publicUser(u) : null };
+    },
+  );
+
   r.patch(
     '/me',
     {

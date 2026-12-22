@@ -30,5 +30,5 @@ export async function freshDatabase(opts: { suffix?: string } = {}) {
   await c.end();
 
   await runMigrations(testUrl);
-  return createDb(testUrl, { max: 2 });
+  return { ...createDb(testUrl, { max: 2 }), url: testUrl };
 }

@@ -38,12 +38,14 @@ export function SessionProvider({ locale, children }: { locale: Locale; children
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const refresh = useCallback(async () => {
+    // /session answers 200 for guests too, so a guest page load logs no failed request.
     const { data } = await browserApi()
-      .GET('/v1/me')
+      .GET('/v1/session')
       .catch(() => ({ data: undefined }));
-    setUser(data ?? null);
+    const u = data?.user ?? null;
+    setUser(u);
     setLoading(false);
-    return data ?? null;
+    return u;
   }, []);
 
   const runSync = useCallback(() => {

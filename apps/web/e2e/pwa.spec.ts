@@ -109,3 +109,13 @@ test.describe('PWA', () => {
     await expect(page.getByText('No downloads')).toBeVisible();
   });
 });
+
+test('security headers on pages', async ({ request }) => {
+  const res = await request.get('/en');
+  const h = res.headers();
+  expect(h['content-security-policy']).toContain("frame-ancestors 'none'");
+  expect(h['content-security-policy']).toContain("object-src 'none'");
+  expect(h['x-content-type-options']).toBe('nosniff');
+  expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin');
+  expect(h['x-powered-by']).toBeUndefined();
+});

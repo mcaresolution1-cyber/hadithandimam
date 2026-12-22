@@ -5,6 +5,7 @@ import { i18n, localeFrom, pickTitle } from '@/lib/i18n';
 import { links } from '@/lib/links';
 import { HadithBlock } from '@/components/reader/HadithBlock';
 import { ContinueReading } from '@/components/ContinueReading';
+import { WelcomeHint } from '@/components/Onboarding';
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = await localeFrom(params);
@@ -17,6 +18,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <div className="hl-column">
       <HeaderBand />
+      <WelcomeHint locale={locale} />
       <form action={L.search()} className="section" style={{ marginTop: 24 }}>
         <SearchBar name="q" label={t('search.placeholder')} placeholder={t('search.placeholder')} />
       </form>

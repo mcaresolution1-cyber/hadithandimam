@@ -62,7 +62,37 @@ test.describe('dictionary', () => {
     await expect(page.locator('.dict-result__word').first()).toHaveText('عِلْم');
     await page.locator('.dict-result').first().click();
     await expect(page).toHaveURL(/\/en\/dictionary\/%D8%B9/);
-    await expect(page.getByText('knowledge; knowing')).toBeVisible();
+    await expect(
+      page.getByRole('region', { name: 'Meaning' }).getByText('knowledge; knowing'),
+    ).toBeVisible();
+  });
+
+  test('the keyboard path: select a word, then Alt+Shift+D or Look up', async ({ page }) => {
+    await page.goto('/en/hadith/100', { waitUntil: 'networkidle' });
+    // Select the third Arabic word of the text, as Shift+arrow keys would.
+    const word = await page.evaluate(() => {
+      const p = document.querySelector('main p[data-hl-text="ar"]')!;
+      const node = [...p.childNodes].find((n) => n.nodeType === Node.TEXT_NODE)!;
+      const m = [...node.textContent!.matchAll(/[\u0621-\u064A\u064B-\u0652\u0670\u0671]+/g)][2]!;
+      const r = document.createRange();
+      r.setStart(node, m.index!);
+      r.setEnd(node, m.index! + m[0].length);
+      const sel = window.getSelection()!;
+      sel.removeAllRanges();
+      sel.addRange(r);
+      return m[0];
+    });
+    await page.keyboard.press('Alt+Shift+KeyD');
+    const sheet = page.getByRole('dialog', { name: 'Dictionary' });
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByText(word, { exact: true }).first()).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+
+    // The button does the same, and says what to do without a selection.
+    await page.evaluate(() => window.getSelection()!.removeAllRanges());
+    await page.getByRole('button', { name: 'Look up' }).click();
+    await expect(page.getByText('Select an Arabic word first')).toBeVisible();
   });
 
   test('Urdu text is not looked up as Arabic', async ({ page }) => {

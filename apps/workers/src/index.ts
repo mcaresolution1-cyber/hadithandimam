@@ -36,6 +36,14 @@ void syncQueue.upsertJobScheduler(
   { name: 'thaqalayn' },
 );
 
+// Nightly Postgres backup to object storage (02:23 UTC), kept BACKUP_RETENTION_DAYS days.
+const backupQueue = new Queue('backup', { connection });
+void backupQueue.upsertJobScheduler(
+  'nightly-postgres',
+  { pattern: '23 2 * * *' },
+  { name: 'postgres' },
+);
+
 for (const w of workers) {
   w.on('failed', (job, err) =>
     console.error(JSON.stringify({ queue: w.name, job: job?.id, err: err.message })),

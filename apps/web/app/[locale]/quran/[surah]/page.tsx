@@ -65,7 +65,8 @@ export default async function SurahPage({
         <div className="toolbar">
           <a
             className="hl-chip"
-            aria-pressed={words}
+            aria-current={words ? 'true' : undefined}
+            data-selected={words ? '' : undefined}
             href={words ? L.quran(n) : `${L.quran(n)}?words=1`}
           >
             {t('quran.words')}

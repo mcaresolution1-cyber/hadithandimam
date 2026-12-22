@@ -622,6 +622,20 @@ export const en = {
   'ask.scopePdf': 'PDF books',
   'ask.rateLimited': 'Too many questions for now; try again later.',
   'ask.unavailable': 'Ask is not available right now.',
+  'dict.lookUp': 'Look up',
+  'dict.lookUpHint': 'Select an Arabic word, then Look up (Alt+Shift+D)',
+  'dict.selectFirst': 'Select an Arabic word first',
+  'notif.title': 'Notifications',
+  'notif.empty': 'No notifications yet',
+  'notif.emptyHint': 'Review decisions on your suggestions and requests appear here.',
+  'notif.signIn': 'Sign in to see your notifications',
+  'notif.unread': 'Unread',
+  'onboarding.title': 'Welcome',
+  'onboarding.step': 'Step {n} of {total}',
+  'onboarding.language': 'Choose your language',
+  'onboarding.skip': 'Skip',
+  'onboarding.start': 'Start reading',
+  'onboarding.cta': 'New here? Set up your reading',
 } as const;
 
 export type MessageKey = keyof typeof en;

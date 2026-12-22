@@ -227,7 +227,8 @@ textarea.hl-input {
   cursor: pointer;
   text-decoration: none;
 }
-.hl-chip[aria-pressed='true'] {
+.hl-chip[aria-pressed='true'],
+.hl-chip[data-selected] {
   background: var(--hl-primary);
   border-color: var(--hl-primary);
   color: var(--hl-on-primary);

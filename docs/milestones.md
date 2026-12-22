@@ -16,7 +16,7 @@
 | 11  | Dictionary                                                                | done   |
 | 12  | Audio                                                                     | done   |
 | 13  | Ask AI                                                                    | done   |
-| 14  | Hardening                                                                 | next   |
+| 14  | Hardening                                                                 | done   |
 
 ## Milestone 0: Foundation
 
@@ -517,3 +517,92 @@ Not done or stubbed:
   passages.
 - Comparative views rely on the model following the rule; there is no separate check.
 - Rate limiting is per session for signed-in readers and per IP for guests, not both at once.
+
+## Milestone 14: Hardening (done)
+
+Built:
+
+- **Accessibility.**
+  - Added an axe-core audit (`e2e/a11y.spec.ts`, WCAG 2.0/2.1/2.2 A and AA). It covers 19
+    screens (reader, library, search, Quran, dictionary, Ask, duas, sources, settings, auth,
+    onboarding, notifications) in the en, ur and ar locales, all three themes, and desktop and
+    phone.
+  - It found one rule broken on six screens: filter chips were links carrying `aria-pressed`.
+    `ChipLink` and the Quran word-by-word toggle now mark the selected link with `aria-current`.
+  - Keyboard path to the dictionary: select an Arabic word, then press Alt+Shift+D or the
+    **Look up** button under the passage. Before this, the only way in was a tap.
+- **Guest session check.** `GET /v1/session` answers 200 with `{ user | null }`, so a guest's page
+  load no longer logs a failed `/v1/me` request.
+- **Security headers for the web app.**
+  - Content-Security-Policy (same-origin only; `object-src`, `base-uri`, `form-action` and
+    `frame-ancestors` locked down), HSTS, nosniff, `X-Frame-Options: DENY`, Referrer-Policy,
+    Permissions-Policy and COOP.
+  - No CSP violations on the key screens, and an e2e check covers the headers.
+- **Backups.**
+  - The `backup` worker queue is no longer a stub. It runs nightly at 02:23 UTC: `pg_dump` in
+    custom format, streamed to R2 under `backups/postgres/`, with a manifest and retention
+    (`BACKUP_RETENTION_DAYS`, newest 7 always kept).
+  - `pnpm backup` runs it now; `--list` and `--get` support restores. Storage gained a streaming
+    `putFile`, so a large dump is never held in memory.
+  - The workers image now includes the PostgreSQL 16 client.
+- **Cloudflare Workers build.** `@opennextjs/cloudflare` with `open-next.config.ts` (R2 ISR
+  cache) and `wrangler.jsonc`; `cf:build`, `cf:preview` and `cf:deploy` scripts.
+- **VPS production stack.**
+  - `infra/docker-compose.prod.yml`: required secrets via `${VAR:?}`, no data ports published,
+    R2 instead of SeaweedFS, restart policies, Postgres tuned for 8 GB, and the web container
+    moved to an optional profile.
+  - `infra/Caddyfile.prod` serves the API domain with automatic TLS.
+- **Screens that were missing from spec 9.6.**
+  - Onboarding (`/welcome`): three one-line slides, choose a language, then reading preferences
+    (#2, #8). Offered on Home until done or skipped.
+  - Notifications (`/me/notifications`, #30) over the existing API, marked read on view.
+- **v3 preparation.** `/.well-known/assetlinks.json` is served from `ANDROID_PACKAGE` and
+  `ANDROID_CERT_SHA256` (404 until both are set).
+- **CI.** A new `images` job builds the four Docker images and validates the production compose
+  file.
+- **Docs.**
+  - `docs/deployment.md`: R2, the VPS, Workers, headers, backup and restore, TWA and Capacitor.
+  - `docs/acceptance.md`: the spec §13 checklist with evidence, and the 39-screen map.
+
+Verified:
+
+- CI: 259 unit and integration tests (storage 3 + 1 skipped, ui 10, shared 37, ai 12, db 15,
+  workers 11, data 41, api 130). New: the backup job dumps, restores into a second database and
+  compares rows, and prunes past retention; the `/v1/session` test; `putFile` locally and
+  against SeaweedFS S3.
+- Full e2e: 160 passed, 10 skipped, including 114 axe runs with zero violations.
+- A real backup of the 1.5 GB dev database: 121 MB in 34 s, through the S3 path.
+- The OpenNext build completes. In local workerd, pages, `/api/v1`, the OG image and the service
+  worker answer 200.
+- The production compose file validates and refuses to start without its secrets.
+- Phone web vitals (Pixel 7 emulation, 150 ms latency and 1.6 Mbps, 4× CPU slowdown):
+
+| Page                  | LCP         | CLS   |
+| --------------------- | ----------- | ----- |
+| Home                  | 1.05 s      | 0.017 |
+| Library               | 1.20 s      | 0     |
+| Volume contents       | 0.82 s      | 0     |
+| Chapter (536 KB HTML) | 1.61 s      | 0.055 |
+| Hadith en/ar          | 0.87–0.96 s | 0.029 |
+| Al-Baqarah            | 1.72 s      | 0.028 |
+| Search                | 0.76 s      | 0     |
+| Dictionary entry      | 1.12 s      | 0.002 |
+| Ask                   | 0.74 s      | 0     |
+
+All are under the 2.5 s target. TTFB was about 150 ms throughout.
+
+Not done or stubbed:
+
+- **The app Docker images were not rebuilt here**, because Docker Hub answered 429 (rate limit)
+  to every pull of `node:22-alpine`. The new CI job is their first clean build since M12.
+- **Nothing has been deployed.** There is no Cloudflare account or VPS in this environment. The
+  Workers build was checked locally in workerd only, and the R2 ISR cache was not exercised.
+- `script-src` keeps `'unsafe-inline'`, which Next's inline bootstrap needs without per-request
+  nonces. Nonces would end ISR caching.
+- The admin screens are not in the automated accessibility audit, because they need signed-in
+  fixtures for every page.
+- A route-level loading screen was tried and removed: it made unknown IDs return 200 instead of 404. The splash is the installed PWA's launch screen.
+- The PDF reader's LCP was not measured, because the dev data has no published PDF.
+- A rare hydration warning (React #418) on the Al-Kafi volume page appeared twice under heavy
+  parallel load early in this milestone and not in about 1,500 later loads. The reader test now
+  records the URL with any page error.

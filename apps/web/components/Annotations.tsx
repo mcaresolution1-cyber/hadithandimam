@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Highlighter, NotebookPen, X } from 'lucide-react';
+import { BookA, Highlighter, NotebookPen, X } from 'lucide-react';
 import { Button, Textarea } from '@hl/ui';
 import { BottomSheet, useToast } from '@hl/ui/client';
 import { translator, type Locale } from '@hl/shared';
@@ -156,6 +156,21 @@ export function Annotations({
         >
           <NotebookPen size={18} strokeWidth={1.5} aria-hidden />{' '}
           {notes.length ? t('common.edit') : t('reader.addNote')}
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          title={t('dict.lookUpHint')}
+          aria-keyshortcuts="Alt+Shift+D"
+          // Keep the selection when the button is pressed.
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            const sel = window.getSelection();
+            if (!sel || sel.isCollapsed) return void toast(t('dict.selectFirst'));
+            window.dispatchEvent(new Event('hl:lookup-selection'));
+          }}
+        >
+          <BookA size={18} strokeWidth={1.5} aria-hidden /> {t('dict.lookUp')}
         </Button>
       </div>
       {items.length ? (

@@ -3,16 +3,17 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  Bell,
+  BookPlus,
   Bookmark,
+  Download,
   History,
-  NotebookPen,
-  Settings,
   LogOut,
   MonitorSmartphone,
-  Download,
+  NotebookPen,
   PencilLine,
+  Settings,
   ShieldCheck,
-  BookPlus,
 } from 'lucide-react';
 import { unwrap } from '@hl/api-client';
 import { Button, ButtonLink, Card, EmptyState, Field, Input, ListRow, Skeleton } from '@hl/ui';
@@ -39,6 +40,11 @@ function Sections({ locale, counts }: { locale: Locale; counts?: { bookmarks: nu
         />
         <ListRow href={`${b}/notes`} leading={<NotebookPen {...icon} />} title={t('me.notes')} />
         <ListRow href={`${b}/history`} leading={<History {...icon} />} title={t('me.history')} />
+        <ListRow
+          href={`${b}/notifications`}
+          leading={<Bell {...icon} />}
+          title={t('notif.title')}
+        />
         <ListRow
           href={`/${locale}/settings`}
           leading={<Settings {...icon} />}
