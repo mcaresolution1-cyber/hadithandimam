@@ -8,8 +8,8 @@
 | 3   | API core                                                                  | done        |
 | 4   | Design system                                                             | done        |
 | 5   | Web reader                                                                | done        |
-| 6   | Auth + personal                                                           | next        |
-| 7   | Search                                                                    | not started |
+| 6   | Auth + personal                                                           | done        |
+| 7   | Search                                                                    | next        |
 | 8   | PWA                                                                       | not started |
 | 9   | Admin + translation                                                       | not started |
 | 10  | PDF + OCR                                                                 | not started |
@@ -134,3 +134,35 @@ reading, RTL layout and 404s. Screenshots show no console errors.
 Not done: the Open Graph image shows the English translation only, because the server-side renderer
 does not shape Arabic (the in-app share image does). Highlights and notes, and syncing bookmarks to
 an account, come with milestone 6.
+
+## Milestone 6: Auth + personal
+
+Built: email and password accounts (argon2id), email verification and password reset by link or
+6-digit code (10 minutes, locked after 5 wrong tries), Google sign-in, web sessions in httpOnly
+cookies and Bearer + rotating refresh tokens for native apps, CSRF protection for cookie writes,
+roles with `requireRole`, per-session rate limits and a tighter limit on credential endpoints.
+Personal data: bookmarks with collections, highlights, notes, reading progress, history, settings,
+notifications and device list, plus `/v1/me/sync`, which merges offline and guest changes by
+`updatedAt`. See [api.md](api.md).
+
+Web: sign in, register (with code entry), forgot and reset password, verify email, profile with
+devices, password change and account deletion, bookmarks, notes, history and settings pages.
+Guests keep everything in IndexedDB; on sign-in it merges into the account and then syncs in the
+background (after each change, when back online, every 5 minutes). Reading preferences follow the
+account. Highlights use the CSS Custom Highlight API, so the text's markup never changes. A
+sources page lists every cleared source and its licence.
+
+Dev fallbacks: mail is logged instead of sent when `SMTP_HOST` is empty; a page labelled
+DEV FALLBACK stands in for Google when its keys are empty. Neither runs in production.
+
+Verified: 27 new API tests (58 in the API, 128 in total) cover registration, verification by link
+and code, sign-in, logout, token rotation, forged and expired tokens, reset by link and by code,
+code expiry and lock-out, Google (state, nonce, open redirects, linking by verified email, absent
+in production), CSRF, rate limits, roles, ownership checks between users, every personal route
+and sync merge rules. 4 new Playwright tests: a guest bookmark merged into a new account and seen
+on a second device, sign-out clearing the device, reset by code, Google via the dev stand-in, and
+highlights and notes kept across reloads.
+
+Not done: Google sign-in for native apps (needs a native client id; the web flow is complete),
+push notifications (the subscriptions table exists; sending is milestone 8), onboarding slides
+(the settings page covers the preference choices).
