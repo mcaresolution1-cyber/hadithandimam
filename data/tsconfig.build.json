@@ -1,0 +1,1 @@
+{ "extends": "./tsconfig.json", "exclude": ["importers/**/*.test.ts", "importers/__fixtures__/**"] }

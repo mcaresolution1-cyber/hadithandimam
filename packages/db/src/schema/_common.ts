@@ -32,6 +32,11 @@ export const bookCategory = pgEnum('book_category', [
   'fiqh',
   'akhlaq',
   'pdf',
+  // Added in migration 0003 for imported text books.
+  'aqaid',
+  'rijal',
+  'usul',
+  'language',
 ]);
 export const bookKind = pgEnum('book_kind', ['structured', 'text', 'pdf']);
 export const publishStatus = pgEnum('publish_status', ['draft', 'review', 'published']);

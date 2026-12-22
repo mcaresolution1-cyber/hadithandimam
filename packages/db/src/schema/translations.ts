@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { index, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { index, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 import {
   contentId,
   contentRef,
@@ -21,7 +21,8 @@ export const translations = pgTable(
     entityId: contentRef().notNull(),
     lang: text().notNull(),
     text: text().notNull(),
-    translator: text(),
+    /** Empty string when unknown, so (entity, lang, translator, origin) can be a plain unique key. */
+    translator: text().notNull().default(''),
     origin: translationOrigin().notNull(),
     /** AI model used, for origin = machine. */
     model: text(),
@@ -41,11 +42,11 @@ export const translations = pgTable(
       t.reviewStatus,
     ),
     // At most one row per entity, language, translator and origin, so imports upsert.
-    uniqueIndex('translations_entity_lang_translator_uq').on(
+    unique('translations_entity_lang_translator_uq').on(
       t.entityType,
       t.entityId,
       t.lang,
-      sql`coalesce(${t.translator}, '')`,
+      t.translator,
       t.origin,
     ),
     index('translations_reviewed_by_idx').on(t.reviewedBy),

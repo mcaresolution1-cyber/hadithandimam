@@ -1,0 +1,20 @@
+{
+  "books": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Al-Kafi - Volume 1",
+      "alt_title": "The Sufficient - Volume 1",
+      "author": "Shaykh Muhammad b. Yaqub al-Kulayni",
+      "translator": "Shaykh Muhammad Sarwar"
+    },
+    {
+      "id": 32,
+      "version": 1,
+      "name": "Nahj al-Balagha",
+      "alt_title": "The Peak of Eloquence",
+      "author": "al-Sharif al-Radi",
+      "translator": "Sayed Ali Raza Rizvi"
+    }
+  ]
+}

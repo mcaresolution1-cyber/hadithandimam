@@ -15,6 +15,13 @@ The source of truth is `packages/db/src/seed/sources.ts`, loaded into the `sourc
   (`canPublish` in `packages/shared/src/licence.ts`).
 - Credits on book pages and the Credits screen come from `attribution_text`.
 
+- **Translations keep their own copyright.** The fawazahmed0 repository is Unlicense, but many of
+  its editions (including the default Urdu and English ones) were taken from tanzil.net, whose
+  translation pages say the translations belong to their translators. Every translation row stores
+  the translator and is shown with that credit. Before any commercial use, confirm terms for each
+  translator.
+- **Thaqalayn translations** likewise belong to their named translators (CC BY 4.0 on the site).
+
 | Key                    | Source                        | Licence                                              | Permission | Commercial | Use                                                     |
 | ---------------------- | ----------------------------- | ---------------------------------------------------- | ---------- | ---------- | ------------------------------------------------------- |
 | thaqalayn              | Thaqalayn                     | CC BY 4.0 (site); translations belong to translators | cleared    | yes        | Main hadith source; credit Thaqalayn and the translator |

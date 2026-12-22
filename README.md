@@ -32,7 +32,9 @@ pnpm install
 pnpm infra:up          # postgres+pgvector, redis, meilisearch, local S3
 pnpm build
 pnpm db:migrate
-pnpm db:seed
+pnpm db:seed           # licence register
+pnpm seed:dev          # fixture book + a small real subset (downloads once into data/raw)
+pnpm run import all    # optional: the full library, ~2 minutes
 pnpm dev               # api :4000, web :3000, workers
 ```
 
@@ -45,6 +47,8 @@ pnpm ci                # prettier, eslint, tsc, vitest
 ```
 
 Database integration tests use `TEST_DATABASE_URL` (the `hl_test` database created by `infra/postgres/init.sql`).
+
+See [docs/data-import.md](docs/data-import.md) for importer details.
 
 ## Status
 

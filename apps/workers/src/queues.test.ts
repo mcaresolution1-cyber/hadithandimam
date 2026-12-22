@@ -14,3 +14,12 @@ describe('queues', () => {
     });
   });
 });
+
+describe('import queue', () => {
+  it('rejects unknown kinds before touching the database', async () => {
+    const { importProcessor } = await import('./jobs/import.js');
+    await expect(importProcessor({ data: { kind: 'nope' } } as never)).rejects.toThrow(
+      /Unknown import kind/,
+    );
+  });
+});

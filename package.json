@@ -16,10 +16,11 @@
     "db:generate": "pnpm --filter @hl/db generate",
     "db:migrate": "pnpm --filter @hl/db migrate",
     "db:seed": "pnpm --filter @hl/db seed",
-    "seed:dev": "pnpm --filter @hl/db seed:dev",
+    "seed:dev": "pnpm --filter @hl/db seed:dev && pnpm --filter @hl/data run import dev-subset",
     "infra:up": "docker compose -f infra/docker-compose.yml up -d postgres redis meilisearch s3 s3-init",
     "infra:down": "docker compose -f infra/docker-compose.yml down",
-    "ci": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
+    "ci": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "import": "pnpm --filter @hl/data run import"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

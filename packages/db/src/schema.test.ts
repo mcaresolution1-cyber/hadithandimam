@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from 'drizzle-orm';
-import { freshDatabase, TEST_URL } from './test/helpers.js';
+import { freshDatabase, TEST_URL } from './testing.js';
 import { runMigrations } from './migrate.js';
 import { seedBase, seedDev, SOURCE_REGISTER } from './seed/index.js';
 import { books, sources } from './schema/index.js';

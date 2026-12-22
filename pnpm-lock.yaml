@@ -87,6 +87,9 @@ importers:
 
   apps/workers:
     dependencies:
+      '@hl/data':
+        specifier: workspace:*
+        version: link:../../data
       '@hl/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -100,7 +103,14 @@ importers:
         specifier: ^5.8.0
         version: 5.11.1
 
-  data: {}
+  data:
+    dependencies:
+      '@hl/db':
+        specifier: workspace:*
+        version: link:../packages/db
+      '@hl/shared':
+        specifier: workspace:*
+        version: link:../packages/shared
 
   packages/api-client: {}
 
