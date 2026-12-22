@@ -31,3 +31,22 @@ come up healthy; extensions `vector`, `pg_trgm`, `pgcrypto` present; API `/healt
 real Postgres and Redis; S3 put/get works; workers `/health` ok.
 
 Stubbed: worker job processors throw "not implemented" until their milestone; web is a placeholder page.
+
+## Milestone 1: Database
+
+Built: Drizzle schema for all 46 spec tables (`packages/db/src/schema`), three migrations
+(extensions; schema with every unique constraint and index from spec §4, including trigram GIN on
+normalised Arabic, HNSW cosine on `chunks.embedding`, GIN on `chunks.tsv` and `hadith.external_ids`;
+triggers), a database-level licence publish gate, `updated_at` triggers, migrate and seed CLIs,
+the licence register for all §6 sources, a bootstrap admin from `ADMIN_EMAIL`, and a dev seed with a
+clearly labelled `[FIXTURE]` book. Shared `canPublish()` adds the non-commercial rule.
+
+Verified: 15 database integration tests pass against Postgres 16 + pgvector; `pnpm db:migrate` and
+`pnpm seed:dev` run twice on the dev database with unchanged row counts (13 sources, 1 book,
+6 fixture hadith, 46 tables); full `pnpm build / lint / typecheck / test` green (40 tests).
+
+Decisions: content keys are `bigint` identities, user data keys are UUIDs; personal data is
+soft-deleted for offline sync; sessions store token hashes only and serve cookies and native tokens.
+Auth tables follow the spec's shape; the auth library choice is made in milestone 6.
+
+Not yet: graders and narrators are created by the Thaqalayn importer (milestone 2), not seeded.
