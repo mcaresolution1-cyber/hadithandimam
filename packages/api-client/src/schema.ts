@@ -1114,6 +1114,135 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/audio/{entityType}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Audio for a passage: human narrations and synthetic speech, with timings
+         * @description Approved tracks only. Synthetic tracks are returned only while they still match the text (a corrected passage gets new audio). `tts` says which languages can be generated on request.
+         */
+        get: operations["listAudio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/audio/tracks/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The audio file. Supports Range requests for seeking. */
+        get: operations["getAudioFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/audio/{entityType}/{id}/tts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate synthetic speech for a hadith (signed in)
+         * @description Returns the track when it exists or can be made at once (201), or queues it for the workers (202). 503 when TTS is off or today’s AI budget is spent.
+         */
+        post: operations["requestTts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Narrations to review (reviewer) */
+        get: operations["adminListAudio"];
+        put?: never;
+        /**
+         * Upload a human narration (contributor); it waits for a reviewer
+         * @description multipart/form-data: `file` (MP3, M4A, Ogg, WAV or FLAC), `entityType`, `entityId`, `lang`, `narratorName`, `license` (required: the narrator’s permission), optional `timings` (JSON array of {seg, startMs, endMs, from?, to?}) and `durationS`.
+         */
+        post: operations["adminUploadAudio"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/audio/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Any track’s audio, for review (reviewer) */
+        get: operations["adminAudioFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/audio/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or reject a narration (reviewer) */
+        post: operations["adminDecideAudio"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/tts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Queue synthetic speech for a book or a list of hadith (admin) */
+        post: operations["adminEnqueueTts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/pdfs": {
         parameters: {
             query?: never;
@@ -2227,82 +2356,6 @@ export interface components {
             }[];
             ms: number;
         };
-        WordAnalysisInput: {
-            lemmaId: number;
-            lemma: string;
-            /** @description CAMeL root letters; "#" is a weak letter or hamza */
-            root: string | null;
-            pos: string | null;
-            /** @description CAMeL pattern of the looked-up form (digits are root letters); only for an exact form */
-            pattern: string | null;
-            glossEn: string | null;
-            glossUr: string | null;
-            /** @description s, d or p; only for an exact form */
-            number: string | null;
-            /** @description m or f; only for an exact form */
-            gender: string | null;
-            /** @description Uses in the indexed library */
-            freq: number;
-        };
-        LexiconEntryInput: {
-            id: number;
-            lexicon: string;
-            headword: string;
-            root: string | null;
-            /** @description Arabic runs sit between U+E002 and U+E003 */
-            text: string;
-            truncated: boolean;
-            /** @description The headword is the analysed lemma */
-            match: boolean;
-        };
-        WordOccurrenceInput: {
-            hadith: number;
-            number: number | string | null;
-            book: {
-                slug: string;
-                title: {
-                    ar: string | null;
-                    en: string | null;
-                };
-            };
-            volume: number | null;
-            /** @description The word sits between U+E000 and U+E001 */
-            snippet: string;
-        };
-        DictionaryLookupInput: {
-            word: string;
-            /** @description The word as looked up (one Arabic word, tatweel removed) */
-            form: string;
-            /**
-             * @description How the analysis was found
-             * @enum {string}
-             */
-            via: "form" | "norm" | "clitics" | "none";
-            /** @description Most likely first */
-            analyses: components["schemas"]["WordAnalysisInput"][];
-            lexicon: {
-                root: string;
-                entries: components["schemas"]["LexiconEntryInput"][];
-            }[];
-            related: components["schemas"]["WordAnalysisInput"][];
-            occurrences: {
-                total: number;
-                items: components["schemas"]["WordOccurrenceInput"][];
-            };
-            sources: {
-                key: string;
-                name: string;
-                license: string | null;
-                attribution: string | null;
-                url: string | null;
-            }[];
-            marks: {
-                start: string;
-                end: string;
-                arStart: string;
-                arEnd: string;
-            };
-        };
         SubmissionInput: {
             id: string;
             /** @enum {string} */
@@ -2461,6 +2514,108 @@ export interface components {
                 url: string;
             };
         };
+        AudioTrackInput: {
+            id: number;
+            lang: string;
+            /** @enum {string} */
+            kind: "human" | "tts";
+            narrator: string | null;
+            voice: string | null;
+            /** @description A development voice (eSpeak NG); label it as such */
+            dev: boolean;
+            durationS: number | null;
+            mime: string;
+            sizeBytes: number | null;
+            /** @description API path of the audio file (supports Range requests) */
+            url: string;
+            /** @description Segments: milliseconds, and character offsets in the passage */
+            timings: {
+                seg: number;
+                startMs: number;
+                endMs: number;
+                from?: number;
+                to?: number;
+            }[];
+            /** @description SHA-256 of the passage read; the client finds the paragraph with this text */
+            textHash: string | null;
+            license: string | null;
+        };
+        WordAnalysisInput: {
+            lemmaId: number;
+            lemma: string;
+            /** @description CAMeL root letters; "#" is a weak letter or hamza */
+            root: string | null;
+            pos: string | null;
+            /** @description CAMeL pattern of the looked-up form (digits are root letters); only for an exact form */
+            pattern: string | null;
+            glossEn: string | null;
+            glossUr: string | null;
+            /** @description s, d or p; only for an exact form */
+            number: string | null;
+            /** @description m or f; only for an exact form */
+            gender: string | null;
+            /** @description Uses in the indexed library */
+            freq: number;
+        };
+        LexiconEntryInput: {
+            id: number;
+            lexicon: string;
+            headword: string;
+            root: string | null;
+            /** @description Arabic runs sit between U+E002 and U+E003 */
+            text: string;
+            truncated: boolean;
+            /** @description The headword is the analysed lemma */
+            match: boolean;
+        };
+        WordOccurrenceInput: {
+            hadith: number;
+            number: number | string | null;
+            book: {
+                slug: string;
+                title: {
+                    ar: string | null;
+                    en: string | null;
+                };
+            };
+            volume: number | null;
+            /** @description The word sits between U+E000 and U+E001 */
+            snippet: string;
+        };
+        DictionaryLookupInput: {
+            word: string;
+            /** @description The word as looked up (one Arabic word, tatweel removed) */
+            form: string;
+            /**
+             * @description How the analysis was found
+             * @enum {string}
+             */
+            via: "form" | "norm" | "clitics" | "none";
+            /** @description Most likely first */
+            analyses: components["schemas"]["WordAnalysisInput"][];
+            lexicon: {
+                root: string;
+                entries: components["schemas"]["LexiconEntryInput"][];
+            }[];
+            related: components["schemas"]["WordAnalysisInput"][];
+            occurrences: {
+                total: number;
+                items: components["schemas"]["WordOccurrenceInput"][];
+            };
+            sources: {
+                key: string;
+                name: string;
+                license: string | null;
+                attribution: string | null;
+                url: string | null;
+            }[];
+            marks: {
+                start: string;
+                end: string;
+                arStart: string;
+                arEnd: string;
+            };
+        };
         ApiInfoInput: {
             name: string;
             version: string;
@@ -2485,6 +2640,39 @@ export interface components {
                 count: number;
                 snippet: string;
             }[];
+        };
+        AdminAudioTrackInput: {
+            id: number;
+            lang: string;
+            /** @enum {string} */
+            kind: "human" | "tts";
+            narrator: string | null;
+            voice: string | null;
+            /** @description A development voice (eSpeak NG); label it as such */
+            dev: boolean;
+            durationS: number | null;
+            mime: string;
+            sizeBytes: number | null;
+            /** @description API path of the audio file (supports Range requests) */
+            url: string;
+            /** @description Segments: milliseconds, and character offsets in the passage */
+            timings: {
+                seg: number;
+                startMs: number;
+                endMs: number;
+                from?: number;
+                to?: number;
+            }[];
+            /** @description SHA-256 of the passage read; the client finds the paragraph with this text */
+            textHash: string | null;
+            license: string | null;
+            /** @enum {string} */
+            entityType: "hadith" | "dua" | "ayah" | "book_page";
+            entityId: number;
+            /** @enum {string} */
+            reviewStatus: "pending" | "approved" | "rejected";
+            uploadedBy: string | null;
+            createdAt: string;
         };
         BookListInput: {
             items: components["schemas"]["BookSummaryInput"][];
@@ -3203,82 +3391,6 @@ export interface components {
             }[];
             ms: number;
         };
-        WordAnalysis: {
-            lemmaId: number;
-            lemma: string;
-            /** @description CAMeL root letters; "#" is a weak letter or hamza */
-            root: string | null;
-            pos: string | null;
-            /** @description CAMeL pattern of the looked-up form (digits are root letters); only for an exact form */
-            pattern: string | null;
-            glossEn: string | null;
-            glossUr: string | null;
-            /** @description s, d or p; only for an exact form */
-            number: string | null;
-            /** @description m or f; only for an exact form */
-            gender: string | null;
-            /** @description Uses in the indexed library */
-            freq: number;
-        };
-        LexiconEntry: {
-            id: number;
-            lexicon: string;
-            headword: string;
-            root: string | null;
-            /** @description Arabic runs sit between U+E002 and U+E003 */
-            text: string;
-            truncated: boolean;
-            /** @description The headword is the analysed lemma */
-            match: boolean;
-        };
-        WordOccurrence: {
-            hadith: number;
-            number: number | string | null;
-            book: {
-                slug: string;
-                title: {
-                    ar: string | null;
-                    en: string | null;
-                };
-            };
-            volume: number | null;
-            /** @description The word sits between U+E000 and U+E001 */
-            snippet: string;
-        };
-        DictionaryLookup: {
-            word: string;
-            /** @description The word as looked up (one Arabic word, tatweel removed) */
-            form: string;
-            /**
-             * @description How the analysis was found
-             * @enum {string}
-             */
-            via: "form" | "norm" | "clitics" | "none";
-            /** @description Most likely first */
-            analyses: components["schemas"]["WordAnalysis"][];
-            lexicon: {
-                root: string;
-                entries: components["schemas"]["LexiconEntry"][];
-            }[];
-            related: components["schemas"]["WordAnalysis"][];
-            occurrences: {
-                total: number;
-                items: components["schemas"]["WordOccurrence"][];
-            };
-            sources: {
-                key: string;
-                name: string;
-                license: string | null;
-                attribution: string | null;
-                url: string | null;
-            }[];
-            marks: {
-                start: string;
-                end: string;
-                arStart: string;
-                arEnd: string;
-            };
-        };
         Submission: {
             id: string;
             /** @enum {string} */
@@ -3437,6 +3549,108 @@ export interface components {
                 url: string;
             };
         };
+        AudioTrack: {
+            id: number;
+            lang: string;
+            /** @enum {string} */
+            kind: "human" | "tts";
+            narrator: string | null;
+            voice: string | null;
+            /** @description A development voice (eSpeak NG); label it as such */
+            dev: boolean;
+            durationS: number | null;
+            mime: string;
+            sizeBytes: number | null;
+            /** @description API path of the audio file (supports Range requests) */
+            url: string;
+            /** @description Segments: milliseconds, and character offsets in the passage */
+            timings: {
+                seg: number;
+                startMs: number;
+                endMs: number;
+                from?: number;
+                to?: number;
+            }[];
+            /** @description SHA-256 of the passage read; the client finds the paragraph with this text */
+            textHash: string | null;
+            license: string | null;
+        };
+        WordAnalysis: {
+            lemmaId: number;
+            lemma: string;
+            /** @description CAMeL root letters; "#" is a weak letter or hamza */
+            root: string | null;
+            pos: string | null;
+            /** @description CAMeL pattern of the looked-up form (digits are root letters); only for an exact form */
+            pattern: string | null;
+            glossEn: string | null;
+            glossUr: string | null;
+            /** @description s, d or p; only for an exact form */
+            number: string | null;
+            /** @description m or f; only for an exact form */
+            gender: string | null;
+            /** @description Uses in the indexed library */
+            freq: number;
+        };
+        LexiconEntry: {
+            id: number;
+            lexicon: string;
+            headword: string;
+            root: string | null;
+            /** @description Arabic runs sit between U+E002 and U+E003 */
+            text: string;
+            truncated: boolean;
+            /** @description The headword is the analysed lemma */
+            match: boolean;
+        };
+        WordOccurrence: {
+            hadith: number;
+            number: number | string | null;
+            book: {
+                slug: string;
+                title: {
+                    ar: string | null;
+                    en: string | null;
+                };
+            };
+            volume: number | null;
+            /** @description The word sits between U+E000 and U+E001 */
+            snippet: string;
+        };
+        DictionaryLookup: {
+            word: string;
+            /** @description The word as looked up (one Arabic word, tatweel removed) */
+            form: string;
+            /**
+             * @description How the analysis was found
+             * @enum {string}
+             */
+            via: "form" | "norm" | "clitics" | "none";
+            /** @description Most likely first */
+            analyses: components["schemas"]["WordAnalysis"][];
+            lexicon: {
+                root: string;
+                entries: components["schemas"]["LexiconEntry"][];
+            }[];
+            related: components["schemas"]["WordAnalysis"][];
+            occurrences: {
+                total: number;
+                items: components["schemas"]["WordOccurrence"][];
+            };
+            sources: {
+                key: string;
+                name: string;
+                license: string | null;
+                attribution: string | null;
+                url: string | null;
+            }[];
+            marks: {
+                start: string;
+                end: string;
+                arStart: string;
+                arEnd: string;
+            };
+        };
         ApiInfo: {
             name: string;
             version: string;
@@ -3461,6 +3675,39 @@ export interface components {
                 count: number;
                 snippet: string;
             }[];
+        };
+        AdminAudioTrack: {
+            id: number;
+            lang: string;
+            /** @enum {string} */
+            kind: "human" | "tts";
+            narrator: string | null;
+            voice: string | null;
+            /** @description A development voice (eSpeak NG); label it as such */
+            dev: boolean;
+            durationS: number | null;
+            mime: string;
+            sizeBytes: number | null;
+            /** @description API path of the audio file (supports Range requests) */
+            url: string;
+            /** @description Segments: milliseconds, and character offsets in the passage */
+            timings: {
+                seg: number;
+                startMs: number;
+                endMs: number;
+                from?: number;
+                to?: number;
+            }[];
+            /** @description SHA-256 of the passage read; the client finds the paragraph with this text */
+            textHash: string | null;
+            license: string | null;
+            /** @enum {string} */
+            entityType: "hadith" | "dua" | "ayah" | "book_page";
+            entityId: number;
+            /** @enum {string} */
+            reviewStatus: "pending" | "approved" | "rejected";
+            uploadedBy: string | null;
+            createdAt: string;
         };
         BookList: {
             items: components["schemas"]["BookSummary"][];
@@ -8980,6 +9227,648 @@ export interface operations {
             };
             /** @description Default Response */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listAudio: {
+        parameters: {
+            query?: {
+                lang?: "ar" | "ur" | "en";
+            };
+            header?: never;
+            path: {
+                entityType: "hadith" | "dua" | "ayah" | "book_page";
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        tracks: components["schemas"]["AudioTrack"][];
+                        tts: {
+                            available: boolean;
+                            /** @description Languages with text and no current synthetic track */
+                            langs: ("ar" | "ur" | "en")[];
+                            voice: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getAudioFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            416: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    requestTts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entityType: "hadith" | "dua" | "ayah" | "book_page";
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    lang: "ar" | "ur" | "en";
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "ready";
+                        track: components["schemas"]["AudioTrack"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "queued";
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    adminListAudio: {
+        parameters: {
+            query?: {
+                status?: "pending" | "approved" | "rejected";
+                kind?: "human" | "tts";
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["AdminAudioTrack"][];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    adminUploadAudio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        durationS: number | null;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    adminAudioFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    adminDecideAudio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "approve" | "reject";
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        reviewStatus: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    adminEnqueueTts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    lang: "ar" | "ur" | "en";
+                    book?: string;
+                    ids?: number[];
+                    /** @default 100 */
+                    limit?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        jobId: string | null;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };

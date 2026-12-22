@@ -27,6 +27,9 @@ export interface AudioTiming {
   seg: number;
   startMs: number;
   endMs: number;
+  /** Character offsets of the segment in the passage as shown (end exclusive), when known. */
+  from?: number;
+  to?: number;
 }
 
 export const audioTracks = pgTable(
@@ -41,6 +44,12 @@ export const audioTracks = pgTable(
     r2Key: text().notNull(),
     durationS: integer(),
     timings: jsonb().$type<AudioTiming[]>().notNull().default([]),
+    /** TTS voice id (e.g. "gemini-Kore", "espeak-ar"); null for human narrators. */
+    voice: text(),
+    /** SHA-256 of the passage the audio reads; a changed text gets new audio. */
+    textHash: text(),
+    mime: text().notNull().default('audio/mpeg'),
+    sizeBytes: integer(),
     license: text(),
     reviewStatus: reviewStatus().notNull().default('pending'),
     uploadedBy: uuid().references(() => users.id, { onDelete: 'set null' }),
@@ -49,6 +58,10 @@ export const audioTracks = pgTable(
   },
   (t) => [
     index('audio_tracks_entity_idx').on(t.entityType, t.entityId, t.lang),
+    uniqueIndex('audio_tracks_tts_uq')
+      .on(t.entityType, t.entityId, t.lang, t.voice, t.textHash)
+      .where(sql`kind = 'tts'`),
+    index('audio_tracks_review_idx').on(t.reviewStatus, t.createdAt),
     index('audio_tracks_uploaded_by_idx').on(t.uploadedBy),
   ],
 );

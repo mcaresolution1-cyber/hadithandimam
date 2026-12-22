@@ -128,6 +128,28 @@ tokens) had no analysis. Roots link CAMeL to Lane through `root_key` (weak lette
 folded): 2,493 of 3,088 CAMeL roots, covering 90% of analysed tokens, have a Lane article. Table
 sizes: `word_index` 192 MB, `word_forms` 134 MB, `dictionary_entries` 54 MB.
 
+## Speech (milestone 12)
+
+```bash
+pnpm tts --lang ar --book al-kafi --limit 50   # or --ids 100,101
+```
+
+Reads a hadith's Arabic matn (or the first approved Urdu or English translation), splits it at
+sentence and clause marks (`speechSegments` in `@hl/shared`, at most about 220 characters a
+segment), synthesises each segment, joins them with 350 ms of silence and encodes mono 64 kbit/s
+MP3 with ffmpeg. The track stores each segment's time span and character range, the voice and a
+SHA-256 of the text. It is idempotent: the same text and voice is never made twice, and edited
+text gets a new track (the old one stops being listed). Files go to
+`audio/tts/hadith/{id}/{lang}-{voice}-{hash}.mp3` in object storage. Real voices log cost to
+`ai_jobs` (kind `tts`); the dev voice is free and not logged.
+
+Without a TTS key the voice is eSpeak NG (`apt install espeak-ng`), labelled "Dev voice" in the
+player. It is robotic, and its Arabic ignores much of the vocalisation. It is there so the player,
+timings and caching can be built and tested, not for listeners.
+
+Human narrations are uploaded in the admin (Audio) and need a reviewer's approval and a licence
+line with the narrator's permission.
+
 ## Known limitations
 
 - **Page numbers in text books are file-sequence numbers** (page 1 = the first block of the file).

@@ -194,6 +194,33 @@ Uploads over `PDF_UPLOAD_MAX_MB` answer 413 (`too_large`).
 Entries from a source that is not cleared (or non-commercial while
 `ALLOW_NONCOMMERCIAL_SOURCES` is off) are never returned; occurrences follow the usual book rule.
 
+## Audio (milestone 12)
+
+- `GET /v1/audio/{entityType}/{id}?lang` (`hadith`, `dua`, `ayah`, `book_page`): approved tracks,
+  human narrations first. Each has `narrator`, `kind` (`human` or `tts`), `voice`, `dev` (the
+  eSpeak NG development voice, which must be labelled), `durationS`, `mime`, `url`, `licence`
+  and `timings`: segments with `startMs`/`endMs` and, for synthetic speech, `from`/`to` character
+  offsets into the passage. `textHash` is the SHA-256 of the passage read (trimmed); the client
+  finds the paragraph with that text to highlight along. A synthetic track is listed only while
+  its hash matches the current text, so a corrected passage never plays stale audio. `tts` says
+  whether speech can be made and for which languages (approved text and no current track).
+- `GET /v1/audio/tracks/{id}/file`: the audio, with `Range` support (206, 416) and a year-long
+  immutable cache (the key carries a content hash).
+- `POST /v1/audio/hadith/{id}/tts {lang}` (signed in, 30/hour): returns the track (201) when it
+  exists or the voice is the instant dev voice; otherwise queues it for the workers (202) and
+  the client polls the list. 409 without approved text in that language; 503 when TTS is off or
+  the daily AI budget (`AI_DAILY_BUDGET`, shared with page translation and Ask) is spent. The
+  Quran is never synthesised.
+- `GET /v1/admin/audio?status&kind` (reviewer), `GET /v1/admin/audio/{id}/file` (reviewer, any
+  status), `POST /v1/admin/audio` (contributor; multipart `file`, `entityType`, `entityId`,
+  `lang`, `narratorName`, `license` required, optional `timings` JSON; the format is checked by
+  its bytes and the length read with ffprobe; it waits as `pending`), `POST
+/v1/admin/audio/{id}/decision {action: approve|reject}` (reviewer), `POST /v1/admin/tts {lang,
+book | ids, limit}` (admin; queues a batch, 503 without workers). Every change is audited.
+
+Providers (`TTS_PROVIDER`): `gemini` (Gemini speech; `TTS_API_KEY` or `GEMINI_API_KEY`,
+`TTS_MODEL`), `espeak`, `dev` (eSpeak NG outside production, off in production) and `off`.
+
 ## Rules every content route follows
 
 - **Only licensed content is served.** A book is visible when it is `published`, its source is

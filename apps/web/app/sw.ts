@@ -2,9 +2,11 @@
 import { defaultCache } from '@serwist/next/worker';
 import {
   CacheableResponsePlugin,
+  CacheFirst,
   ExpirationPlugin,
   NetworkFirst,
   NetworkOnly,
+  RangeRequestsPlugin,
   Serwist,
   type PrecacheEntry,
   type SerwistGlobalConfig,
@@ -33,6 +35,22 @@ const serwist = new Serwist({
       matcher: ({ url, sameOrigin }) =>
         sameOrigin && /^\/api\/v1\/(me|auth|offline)(\/|$)/.test(url.pathname),
       handler: new NetworkOnly(),
+    },
+    // Audio: tracks saved for offline listening live in their own cache (the player's "Save"
+    // button); everything else streams. Range requests are answered from the saved copy, so
+    // seeking works offline too.
+    {
+      matcher: ({ url, sameOrigin }) =>
+        sameOrigin && /^\/api\/v1\/audio\/tracks\/\d+\/file$/.test(url.pathname),
+      handler: new CacheFirst({
+        cacheName: 'hl-audio-v1',
+        plugins: [
+          new CacheableResponsePlugin({ statuses: [200] }),
+          new RangeRequestsPlugin(),
+          // Only what the reader saved is kept; nothing is added on its own.
+          { cacheWillUpdate: async () => null },
+        ],
+      }),
     },
     // Pages: network first, so content stays fresh; the last copy of each page read is kept for
     // offline use. Downloaded books render from IndexedDB through the offline fallback.

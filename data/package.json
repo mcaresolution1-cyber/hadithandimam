@@ -19,6 +19,7 @@
     "import": "NODE_USE_ENV_PROXY=1 tsx --env-file-if-exists=../.env importers/cli.ts"
   },
   "dependencies": {
+    "@hl/ai": "workspace:*",
     "@hl/db": "workspace:*",
     "@hl/shared": "workspace:*",
     "@hl/storage": "workspace:*"

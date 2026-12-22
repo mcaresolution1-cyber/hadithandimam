@@ -14,8 +14,8 @@
 | 9   | Admin + translation                                                       | done        |
 | 10  | PDF + OCR                                                                 | done        |
 | 11  | Dictionary                                                                | done        |
-| 12  | Audio                                                                     | next        |
-| 13  | Ask AI                                                                    | not started |
+| 12  | Audio                                                                     | done        |
+| 13  | Ask AI                                                                    | next        |
 | 14  | Hardening                                                                 | not started |
 
 ## Milestone 0: Foundation
@@ -419,3 +419,51 @@ Not done or stubbed:
 - **Licence decision for the owner:** CAMeL's morphology data is GPL v2. Showing lemmas and
   glosses per word is fine; publishing the tables in bulk would have to be under GPL v2. Lane's
   digital edition is CC BY-SA (credit shown with every entry).
+
+## Milestone 12: Audio (done)
+
+Built:
+
+- Speech pipeline (`data/importers/audio/tts.ts`, `pnpm tts`, the `tts` worker queue): a hadith's
+  Arabic matn or approved Urdu/English translation is split into sentence and clause segments,
+  synthesised segment by segment, joined with short pauses and encoded as MP3. Each track keeps
+  every segment's time span and character range, its voice and a SHA-256 of the text, so it is
+  made once and dropped automatically when the text changes. The Quran is never synthesised.
+- Voices behind one interface (`@hl/ai` `TtsProvider`): Gemini speech when a key is set (cost
+  logged to `ai_jobs` and held to `AI_DAILY_BUDGET`), or the eSpeak NG dev voice, labelled
+  "Development voice" everywhere it plays. Production without a key has no TTS.
+- API: tracks per passage with timings and text hash, the file with Range requests, reader
+  requests for speech (instant for the dev voice, queued for real voices), narration upload with
+  format sniffing, ffprobe length and a required licence, reviewer approval, and admin batch
+  queueing. All audited; audio of an unpublished book is never served.
+- Web: one player for the whole app. "Listen" on a hadith; a mini player above the bottom
+  navigation (bottom corner on desktop) that keeps playing across pages; a full player with
+  narrator switcher, generating speech in another language, seek, 15-second skips, previous and
+  next hadith (and auto-advance), speed 0.75–2×, sleep timer (minutes or end of hadith) and
+  save-for-offline (Cache API, served by the service worker with Range support). Follow-along
+  highlights the segment being read in the passage. Media Session gives lock-screen and headset
+  controls. Admin "Audio" page: upload, listen and approve, queue a book.
+- Database: migration 0009 (voice, text hash, MIME type and size on `audio_tracks`; one synthetic
+  track per passage, language, voice and text).
+- CI and Docker images install ffmpeg and eSpeak NG.
+
+Verified: 3 segmentation tests, 4 provider tests (WAV handling, eSpeak run, Gemini request
+shape with a stubbed fetch), 8 API tests (no tracks, generate and cache with timings that point
+into the text, Range and 416, a track dropped when its text changes, 409/202/503 paths and the
+budget, hidden when the book is unpublished, upload → review → approve with audit and role
+checks, admin queueing); one Playwright spec on desktop and phone (a guest plays with
+follow-along, pause, speed and sleep timer; a signed-in reader has a hadith read aloud). CI: 239
+unit and integration tests. Full e2e: 34 passed, 10 skipped.
+
+Not done or stubbed:
+
+- **No real voice is configured.** Without `TTS_API_KEY` (or `GEMINI_API_KEY`) the only voice
+  is eSpeak NG, which is robotic and handles Arabic vocalisation poorly. Gemini speech is built
+  and its request is tested against a stub, but it has not been called for real.
+- No human narrations exist yet; the upload and review flow is ready for them.
+- Uploaded narrations have no follow-along unless timings are uploaded with them (there is no
+  forced alignment).
+- Audio is not part of the offline book packs; tracks are saved one at a time from the player.
+- Duas, ayat and PDF pages accept uploaded narration but get no synthetic speech.
+- The full reader e2e and PWA offline tests failed once under parallel load and passed when re-run
+  (a timing flake to fix in milestone 14).

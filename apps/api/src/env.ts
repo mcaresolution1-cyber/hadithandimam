@@ -53,7 +53,11 @@ const envSchema = z.object({
   GEMINI_MODEL: z.string().optional(),
   EMBEDDING_MODEL: z.string().optional(),
   EMBEDDING_DIM: z.coerce.number().int().default(768),
-  /** USD per day across reader-triggered AI calls (page translation, Ask). */
+  /** Text-to-speech: gemini (TTS_API_KEY or GEMINI_API_KEY), espeak, or dev (eSpeak outside production). */
+  TTS_PROVIDER: z.enum(['gemini', 'espeak', 'dev', 'off']).default('dev'),
+  TTS_API_KEY: z.string().optional(),
+  TTS_MODEL: z.string().optional(),
+  /** USD per day across reader-triggered AI calls (page translation, speech, Ask). */
   AI_DAILY_BUDGET: z.coerce.number().nonnegative().default(1),
   /** Largest PDF accepted from an upload, in MB. */
   PDF_UPLOAD_MAX_MB: z.coerce.number().int().positive().default(100),

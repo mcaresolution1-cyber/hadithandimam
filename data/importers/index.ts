@@ -18,3 +18,4 @@ export * from './pdf/pipeline.js';
 export * from './pdf/fixtures.js';
 export * from './dictionary/lane.js';
 export * from './dictionary/camel.js';
+export * from './audio/tts.js';

@@ -140,12 +140,12 @@ export interface PdfRouteOptions {
   webUrl: string;
 }
 
-/** USD spent today on reader-triggered AI calls (page translation now; Ask in milestone 13). */
+/** USD spent today on reader-triggered AI calls (page translation, speech, Ask). */
 export async function aiSpentToday(db: Db) {
   const r = await one<{ usd: number }>(
     db,
     sql`select coalesce(sum(cost_usd), 0)::float as usd from ai_jobs
-        where kind in ('page-translate', 'ask') and created_at >= date_trunc('day', now())`,
+        where kind in ('page-translate', 'ask', 'tts') and created_at >= date_trunc('day', now())`,
   );
   return r?.usd ?? 0;
 }

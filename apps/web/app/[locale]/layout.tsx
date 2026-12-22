@@ -17,6 +17,8 @@ import { Nav } from '@/components/Nav';
 import { PrefsProvider } from '@/components/Prefs';
 import { DictionaryTap } from '@/components/dictionary/DictionaryTap';
 import { SessionProvider } from '@/components/Session';
+import { AudioProvider } from '@/components/audio/AudioProvider';
+import { MiniPlayer } from '@/components/audio/Player';
 import { SettingsSync } from '@/components/SettingsSync';
 import { PwaChrome } from '@/components/pwa/PwaChrome';
 import { i18n, localeFrom } from '@/lib/i18n';
@@ -81,15 +83,18 @@ export default async function LocaleLayout({
         <PrefsProvider initial={prefs}>
           <ToastProvider>
             <SessionProvider locale={locale}>
-              <SettingsSync />
-              <PwaChrome locale={locale} />
-              <div className="hl-shell">
-                <Nav locale={locale} />
-                <main id="main" className="hl-main" data-dict>
-                  {children}
-                </main>
-                <DictionaryTap locale={locale} />
-              </div>
+              <AudioProvider>
+                <SettingsSync />
+                <PwaChrome locale={locale} />
+                <div className="hl-shell">
+                  <Nav locale={locale} />
+                  <main id="main" className="hl-main" data-dict>
+                    {children}
+                  </main>
+                  <DictionaryTap locale={locale} />
+                  <MiniPlayer locale={locale} />
+                </div>
+              </AudioProvider>
             </SessionProvider>
           </ToastProvider>
         </PrefsProvider>

@@ -1,0 +1,543 @@
+import { spawn } from 'node:child_process';
+import type { FastifyPluginAsync } from 'fastify';
+import type { ZodTypeProvider } from 'fastify-type-provider-zod';
+import { z } from 'zod';
+import { sql, visibleBook, visibleSource, type Db } from '@hl/db';
+import type { TtsLang, TtsProvider } from '@hl/ai';
+import { passageText, speakPassage, textSha256 } from '@hl/data';
+import type { Storage } from '@hl/storage';
+import { requireRole, requireUser } from '../auth/plugin.js';
+import { one, rows } from '../lib/db.js';
+import { ApiError, badRequest, notFound } from '../lib/errors.js';
+import type { JobQueue } from '../lib/jobs.js';
+import { readUpload } from '../lib/upload.js';
+import { ErrorBody } from '../schemas/common.js';
+import { audit } from './admin.js';
+import { aiSpentToday } from './pdf.js';
+
+const errors = {
+  400: ErrorBody,
+  401: ErrorBody,
+  403: ErrorBody,
+  404: ErrorBody,
+  409: ErrorBody,
+  413: ErrorBody,
+  503: ErrorBody,
+};
+const security: { [k: string]: string[] }[] = [{ bearerAuth: [] }, { cookieAuth: [] }];
+
+/** What audio can be attached to. TTS reads hadith only; recitation and narration are human. */
+export const AUDIO_ENTITIES = ['hadith', 'dua', 'ayah', 'book_page'] as const;
+type AudioEntity = (typeof AUDIO_ENTITIES)[number];
+const LANGS = ['ar', 'ur', 'en'] as const;
+
+const Timing = z.object({
+  seg: z.number().int().min(0),
+  startMs: z.number().int().min(0),
+  endMs: z.number().int().min(0),
+  from: z.number().int().min(0).optional(),
+  to: z.number().int().min(0).optional(),
+});
+
+const Track = z
+  .object({
+    id: z.number(),
+    lang: z.string(),
+    kind: z.enum(['human', 'tts']),
+    narrator: z.string().nullable(),
+    voice: z.string().nullable(),
+    dev: z.boolean().describe('A development voice (eSpeak NG); label it as such'),
+    durationS: z.number().nullable(),
+    mime: z.string(),
+    sizeBytes: z.number().nullable(),
+    url: z.string().describe('API path of the audio file (supports Range requests)'),
+    timings: z
+      .array(Timing)
+      .describe('Segments: milliseconds, and character offsets in the passage'),
+    textHash: z
+      .string()
+      .nullable()
+      .describe('SHA-256 of the passage read; the client finds the paragraph with this text'),
+    license: z.string().nullable(),
+  })
+  .meta({ id: 'AudioTrack' });
+
+type TrackRow = {
+  id: number;
+  lang: string;
+  kind: 'human' | 'tts';
+  narrator_name: string | null;
+  voice: string | null;
+  duration_s: number | null;
+  mime: string;
+  size_bytes: number | null;
+  timings: z.infer<typeof Timing>[];
+  text_hash: string | null;
+  license: string | null;
+  r2_key: string;
+  entity_type: AudioEntity;
+  entity_id: number;
+  review_status: string;
+};
+
+const toTrack = (r: TrackRow) => ({
+  id: Number(r.id),
+  lang: r.lang,
+  kind: r.kind,
+  narrator: r.narrator_name,
+  voice: r.voice,
+  dev: !!r.voice?.startsWith('espeak'),
+  durationS: r.duration_s,
+  mime: r.mime,
+  sizeBytes: r.size_bytes,
+  url: `/v1/audio/tracks/${r.id}/file`,
+  timings: r.timings ?? [],
+  textHash: r.text_hash,
+  license: r.license,
+});
+
+/** Audio formats by their first bytes. */
+export function sniffAudio(b: Buffer): string | null {
+  if (b.length < 12) return null;
+  if (b.toString('latin1', 0, 3) === 'ID3' || (b[0] === 0xff && (b[1]! & 0xe0) === 0xe0))
+    return 'audio/mpeg';
+  if (b.toString('latin1', 0, 4) === 'OggS') return 'audio/ogg';
+  if (b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WAVE')
+    return 'audio/wav';
+  if (b.toString('latin1', 4, 8) === 'ftyp') return 'audio/mp4';
+  if (b.toString('latin1', 0, 4) === 'fLaC') return 'audio/flac';
+  return null;
+}
+
+/** Duration in seconds with ffprobe, or null when it is not installed or cannot tell. */
+function probeSeconds(buf: Buffer): Promise<number | null> {
+  return new Promise((resolve) => {
+    const c = spawn('ffprobe', [
+      '-v',
+      'error',
+      '-show_entries',
+      'format=duration',
+      '-of',
+      'csv=p=0',
+      '-i',
+      'pipe:0',
+    ]);
+    let out = '';
+    c.stdout.on('data', (d: Buffer) => (out += d.toString()));
+    c.on('error', () => resolve(null));
+    c.stdin.on('error', () => {});
+    c.on('close', () => {
+      const n = Number.parseFloat(out);
+      resolve(Number.isFinite(n) ? Math.ceil(n) : null);
+    });
+    c.stdin.end(buf);
+  });
+}
+
+export interface AudioRouteOptions {
+  db: Db;
+  storage: Storage;
+  tts: TtsProvider | null;
+  jobs: JobQueue | null;
+  env: Record<string, string | undefined>;
+  aiDailyBudget: number;
+  maxUploadBytes: number;
+}
+
+export const audioRoutes: FastifyPluginAsync<AudioRouteOptions> = async (app, o) => {
+  const { db, storage, env } = o;
+  const r = app.withTypeProvider<ZodTypeProvider>();
+  const Entity = z.object({
+    entityType: z.enum(AUDIO_ENTITIES),
+    id: z.coerce.number().int().positive(),
+  });
+
+  /** Whether the passage is public (the same rule as its text). */
+  const visible = async (type: AudioEntity, id: number) => {
+    const q =
+      type === 'hadith'
+        ? sql`select 1 from hadith h join chapters c on c.id = h.chapter_id join sections se on se.id = c.section_id
+              join volumes v on v.id = se.volume_id join books b on b.id = v.book_id join sources s on s.id = b.source_id
+              where h.id = ${id} and ${visibleBook(env)}`
+        : type === 'book_page'
+          ? sql`select 1 from book_pages p join books b on b.id = p.book_id join sources s on s.id = b.source_id
+                where p.id = ${id} and ${visibleBook(env)}`
+          : type === 'dua'
+            ? sql`select 1 from duas d join sources s on s.id = d.source_id where d.id = ${id} and ${visibleSource(env)}`
+            : sql`select 1 from ayahs where id = ${id}`;
+    return !!(await one(db, q));
+  };
+
+  const currentHashes = async (type: AudioEntity, id: number) => {
+    const out = new Map<string, string>();
+    if (type !== 'hadith') return out;
+    for (const lang of LANGS) {
+      const t = await passageText(db, 'hadith', id, lang);
+      if (t) out.set(lang, textSha256(t));
+    }
+    return out;
+  };
+
+  r.get(
+    '/audio/:entityType/:id',
+    {
+      schema: {
+        tags: ['audio'],
+        operationId: 'listAudio',
+        summary: 'Audio for a passage: human narrations and synthetic speech, with timings',
+        description:
+          'Approved tracks only. Synthetic tracks are returned only while they still match the text (a corrected passage gets new audio). `tts` says which languages can be generated on request.',
+        params: Entity,
+        querystring: z.object({ lang: z.enum(LANGS).optional() }),
+        response: {
+          200: z.object({
+            tracks: z.array(Track),
+            tts: z.object({
+              available: z.boolean(),
+              langs: z
+                .array(z.enum(LANGS))
+                .describe('Languages with text and no current synthetic track'),
+              voice: z.string().nullable(),
+            }),
+          }),
+          ...errors,
+        },
+      },
+    },
+    async (req, reply) => {
+      const { entityType, id } = req.params;
+      if (!(await visible(entityType, id))) throw notFound('Passage');
+      const all = await rows<TrackRow>(
+        db,
+        sql`select * from audio_tracks where entity_type = ${entityType} and entity_id = ${id}
+            and review_status = 'approved' ${req.query.lang ? sql`and lang = ${req.query.lang}` : sql``}
+            order by (kind = 'human') desc, created_at desc`,
+      );
+      const hashes = await currentHashes(entityType, id);
+      const voice = o.tts ? o.tts.voice('ar').label : null;
+      const tracks = all.filter(
+        (t) => t.kind === 'human' || (t.text_hash && hashes.get(t.lang) === t.text_hash),
+      );
+      const langs = [...hashes.keys()].filter(
+        (l) =>
+          (!req.query.lang || l === req.query.lang) &&
+          !tracks.some(
+            (t) => t.kind === 'tts' && t.lang === l && t.voice === o.tts?.voice(l as TtsLang).id,
+          ),
+      ) as TtsLang[];
+      reply.header('cache-control', 'no-cache');
+      return {
+        tracks: tracks.map(toTrack),
+        tts: { available: !!o.tts && entityType === 'hadith', langs: o.tts ? langs : [], voice },
+      };
+    },
+  );
+
+  r.get(
+    '/audio/tracks/:id/file',
+    {
+      schema: {
+        tags: ['audio'],
+        operationId: 'getAudioFile',
+        summary: 'The audio file. Supports Range requests for seeking.',
+        params: z.object({ id: z.coerce.number().int().positive() }),
+        response: { 404: ErrorBody, 416: ErrorBody },
+      },
+    },
+    async (req, reply) => {
+      const t = await one<TrackRow>(
+        db,
+        sql`select * from audio_tracks where id = ${req.params.id} and review_status = 'approved'`,
+      );
+      if (!t || !(await visible(t.entity_type, Number(t.entity_id)))) throw notFound('Audio');
+      const buf = await storage.get(t.r2_key);
+      if (!buf) throw notFound('Audio');
+      // The key carries a hash of the content, so the file never changes.
+      reply.header('cache-control', 'public, max-age=31536000, immutable');
+      reply.header('accept-ranges', 'bytes');
+      reply.type(t.mime);
+      const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+      if (range) {
+        let start = range[1] ? Number(range[1]) : buf.length - Number(range[2]);
+        let end = range[1] && range[2] ? Number(range[2]) : buf.length - 1;
+        start = Math.max(0, start);
+        end = Math.min(end, buf.length - 1);
+        if (start > end || start >= buf.length) {
+          reply.header('content-range', `bytes */${buf.length}`);
+          throw new ApiError(416 as never, 'bad_request', 'Range not satisfiable');
+        }
+        reply.code(206 as never).header('content-range', `bytes ${start}-${end}/${buf.length}`);
+        return reply.send(buf.subarray(start, end + 1) as never);
+      }
+      return reply.send(buf as never);
+    },
+  );
+
+  r.post(
+    '/audio/:entityType/:id/tts',
+    {
+      config: { rateLimit: { max: 30, timeWindow: '1 hour' } },
+      schema: {
+        tags: ['audio'],
+        operationId: 'requestTts',
+        summary: 'Generate synthetic speech for a hadith (signed in)',
+        description:
+          'Returns the track when it exists or can be made at once (201), or queues it for the workers (202). 503 when TTS is off or today’s AI budget is spent.',
+        security,
+        params: Entity,
+        body: z.object({ lang: z.enum(LANGS) }),
+        response: {
+          201: z.object({ status: z.literal('ready'), track: Track }),
+          202: z.object({ status: z.literal('queued') }),
+          ...errors,
+        },
+      },
+    },
+    async (req, reply) => {
+      const user = requireUser(req);
+      const { entityType, id } = req.params;
+      const { lang } = req.body;
+      if (entityType !== 'hadith') throw badRequest('Synthetic speech is offered for hadith only');
+      if (!(await visible(entityType, id))) throw notFound('Passage');
+      if (!o.tts) throw new ApiError(503, 'unavailable', 'Text-to-speech is not available');
+      if (!(await passageText(db, 'hadith', id, lang)))
+        throw new ApiError(409, 'conflict', 'There is no approved text in that language to read');
+      if (!o.tts.dev && (await aiSpentToday(db)) >= o.aiDailyBudget)
+        throw new ApiError(503, 'unavailable', 'Today’s AI budget is used up; try again tomorrow');
+      // The dev voice is instant, so it runs here; real voices go to the workers when they run.
+      if (o.jobs && !o.tts.dev) {
+        await o.jobs.add(
+          'tts',
+          'passage',
+          { lang, ids: [id] },
+          { jobId: `tts-hadith-${id}-${lang}` },
+        );
+        return reply.code(202).send({ status: 'queued' as const });
+      }
+      const res = await speakPassage(db, storage, o.tts, {
+        entity: 'hadith',
+        id,
+        lang,
+        createdBy: user.id,
+      });
+      if (!res)
+        throw new ApiError(409, 'conflict', 'There is no approved text in that language to read');
+      const t = await one<TrackRow>(db, sql`select * from audio_tracks where id = ${res.trackId}`);
+      return reply.code(201).send({ status: 'ready' as const, track: toTrack(t!) });
+    },
+  );
+
+  // ------------------------------------------------------------------ narrators and review
+
+  const AdminTrack = Track.extend({
+    entityType: z.enum(AUDIO_ENTITIES),
+    entityId: z.number(),
+    reviewStatus: z.enum(['pending', 'approved', 'rejected']),
+    uploadedBy: z.string().nullable(),
+    createdAt: z.string(),
+  }).meta({ id: 'AdminAudioTrack' });
+
+  r.get(
+    '/admin/audio',
+    {
+      schema: {
+        tags: ['admin'],
+        operationId: 'adminListAudio',
+        summary: 'Narrations to review (reviewer)',
+        security,
+        querystring: z.object({
+          status: z.enum(['pending', 'approved', 'rejected']).default('pending'),
+          kind: z.enum(['human', 'tts']).optional(),
+          limit: z.coerce.number().int().min(1).max(100).default(50),
+        }),
+        response: { 200: z.object({ items: z.array(AdminTrack) }), ...errors },
+      },
+    },
+    async (req) => {
+      requireRole(req, 'reviewer');
+      const q = req.query;
+      const items = await rows<TrackRow & { uploader: string | null; created_at: string }>(
+        db,
+        sql`select a.*, u.name as uploader from audio_tracks a left join users u on u.id = a.uploaded_by
+            where a.review_status = ${q.status} ${q.kind ? sql`and a.kind = ${q.kind}` : sql``}
+            order by a.created_at desc limit ${q.limit}`,
+      );
+      return {
+        items: items.map((t) => ({
+          ...toTrack(t),
+          url: `/v1/admin/audio/${t.id}/file`,
+          entityType: t.entity_type,
+          entityId: Number(t.entity_id),
+          reviewStatus: t.review_status as 'pending',
+          uploadedBy: t.uploader,
+          createdAt: new Date(t.created_at).toISOString(),
+        })),
+      };
+    },
+  );
+
+  r.get(
+    '/admin/audio/:id/file',
+    {
+      schema: {
+        tags: ['admin'],
+        operationId: 'adminAudioFile',
+        summary: 'Any track’s audio, for review (reviewer)',
+        security,
+        params: z.object({ id: z.coerce.number().int().positive() }),
+        response: { 401: ErrorBody, 403: ErrorBody, 404: ErrorBody },
+      },
+    },
+    async (req, reply) => {
+      requireRole(req, 'reviewer');
+      const t = await one<TrackRow>(
+        db,
+        sql`select * from audio_tracks where id = ${req.params.id}`,
+      );
+      const buf = t && (await storage.get(t.r2_key));
+      if (!t || !buf) throw notFound('Audio');
+      reply.header('cache-control', 'private, no-store');
+      return reply.type(t.mime).send(buf as never);
+    },
+  );
+
+  r.post(
+    '/admin/audio',
+    {
+      schema: {
+        tags: ['admin'],
+        operationId: 'adminUploadAudio',
+        summary: 'Upload a human narration (contributor); it waits for a reviewer',
+        description:
+          'multipart/form-data: `file` (MP3, M4A, Ogg, WAV or FLAC), `entityType`, `entityId`, `lang`, `narratorName`, `license` (required: the narrator’s permission), optional `timings` (JSON array of {seg, startMs, endMs, from?, to?}) and `durationS`.',
+        security,
+        consumes: ['multipart/form-data'],
+        response: {
+          201: z.object({ id: z.number(), durationS: z.number().nullable() }),
+          ...errors,
+        },
+      },
+    },
+    async (req, reply) => {
+      const user = requireRole(req, 'contributor');
+      const up = await readUpload(req, o.maxUploadBytes);
+      if (!up.file) throw badRequest('Attach an audio file');
+      const mime = sniffAudio(up.file.buffer);
+      if (!mime) throw badRequest('The file is not MP3, M4A, Ogg, WAV or FLAC audio');
+      const f = z
+        .object({
+          entityType: z.enum(AUDIO_ENTITIES),
+          entityId: z.coerce.number().int().positive(),
+          lang: z.enum(LANGS),
+          narratorName: z.string().trim().min(1).max(200),
+          license: z.string().trim().min(3).max(500),
+          durationS: z.coerce.number().int().positive().max(36000).optional(),
+          timings: z.string().optional(),
+        })
+        .safeParse(Object.fromEntries(Object.entries(up.fields).filter(([, v]) => v !== '')));
+      if (!f.success) throw badRequest('Invalid fields', f.error.issues);
+      const d = f.data;
+      let timings: z.infer<typeof Timing>[] = [];
+      if (d.timings) {
+        const parsed = z
+          .array(Timing)
+          .max(5000)
+          .safeParse(JSON.parse(d.timings || '[]'));
+        if (!parsed.success) throw badRequest('Invalid timings', parsed.error.issues);
+        timings = parsed.data;
+      }
+      if (!(await visible(d.entityType, d.entityId))) throw notFound('Passage');
+      const durationS = (await probeSeconds(up.file.buffer)) ?? d.durationS ?? null;
+      const ext = {
+        'audio/mpeg': 'mp3',
+        'audio/ogg': 'ogg',
+        'audio/wav': 'wav',
+        'audio/mp4': 'm4a',
+        'audio/flac': 'flac',
+      }[mime];
+      const key = `audio/human/${d.entityType}/${d.entityId}/${textSha256(up.file.buffer.toString('base64')).slice(0, 16)}.${ext}`;
+      await storage.put(key, up.file.buffer, mime);
+      const t = await one<{ id: number }>(
+        db,
+        sql`insert into audio_tracks (entity_type, entity_id, lang, narrator_name, kind, r2_key, duration_s, timings,
+              mime, size_bytes, license, review_status, uploaded_by)
+            values (${d.entityType}, ${d.entityId}, ${d.lang}, ${d.narratorName}, 'human', ${key}, ${durationS},
+              ${JSON.stringify(timings)}::jsonb, ${mime}, ${up.file.buffer.length}, ${d.license}, 'pending', ${user.id})
+            returning id`,
+      );
+      await audit(db, user.id, 'audio.uploaded', 'audio_track', t!.id, null, {
+        entity: `${d.entityType}:${d.entityId}`,
+        lang: d.lang,
+        narrator: d.narratorName,
+        bytes: up.file.buffer.length,
+      });
+      return reply.code(201).send({ id: Number(t!.id), durationS });
+    },
+  );
+
+  r.post(
+    '/admin/audio/:id/decision',
+    {
+      schema: {
+        tags: ['admin'],
+        operationId: 'adminDecideAudio',
+        summary: 'Approve or reject a narration (reviewer)',
+        security,
+        params: z.object({ id: z.coerce.number().int().positive() }),
+        body: z.object({ action: z.enum(['approve', 'reject']) }),
+        response: { 200: z.object({ id: z.number(), reviewStatus: z.string() }), ...errors },
+      },
+    },
+    async (req) => {
+      const user = requireRole(req, 'reviewer');
+      const before = await one<TrackRow>(
+        db,
+        sql`select * from audio_tracks where id = ${req.params.id}`,
+      );
+      if (!before) throw notFound('Track');
+      const status = req.body.action === 'approve' ? 'approved' : 'rejected';
+      await db.execute(
+        sql`update audio_tracks set review_status = ${status}, updated_at = now() where id = ${req.params.id}`,
+      );
+      await audit(
+        db,
+        user.id,
+        `audio.${req.body.action}d`,
+        'audio_track',
+        req.params.id,
+        { reviewStatus: before.review_status },
+        { reviewStatus: status },
+      );
+      return { id: req.params.id, reviewStatus: status };
+    },
+  );
+
+  r.post(
+    '/admin/tts',
+    {
+      schema: {
+        tags: ['admin'],
+        operationId: 'adminEnqueueTts',
+        summary: 'Queue synthetic speech for a book or a list of hadith (admin)',
+        security,
+        body: z
+          .object({
+            lang: z.enum(LANGS),
+            book: z.string().trim().min(1).max(100).optional(),
+            ids: z.array(z.number().int().positive()).max(1000).optional(),
+            limit: z.number().int().min(1).max(5000).default(100),
+          })
+          .refine((b) => b.book || b.ids?.length, 'Give a book or ids'),
+        response: { 202: z.object({ jobId: z.string().nullable() }), ...errors },
+      },
+    },
+    async (req, reply) => {
+      const user = requireRole(req, 'admin');
+      if (!o.tts) throw new ApiError(503, 'unavailable', 'Text-to-speech is not configured');
+      if (!o.jobs) throw new ApiError(503, 'unavailable', 'Background workers are not configured');
+      const jobId = await o.jobs.add('tts', 'batch', req.body);
+      await audit(db, user.id, 'tts.queued', 'tts', req.body.book ?? 'ids', null, req.body);
+      return reply.code(202).send({ jobId });
+    },
+  );
+};

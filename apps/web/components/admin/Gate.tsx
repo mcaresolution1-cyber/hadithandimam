@@ -48,6 +48,7 @@ export function AdminNav({ locale, current }: { locale: Locale; current: string 
     ['glossary', t('admin.glossary'), true],
     ['pdfs', t('admin.pdfs'), true],
     ['ocr', t('admin.ocr'), true],
+    ['audio', t('nav.adminAudio'), true],
     ['books', t('admin.books'), isAdmin],
     ['sync', t('admin.sync'), isAdmin],
     ['users', t('admin.users'), isAdmin],

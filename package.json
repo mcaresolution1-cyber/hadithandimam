@@ -23,7 +23,8 @@
     "import": "pnpm --filter @hl/data run import",
     "search:reindex": "pnpm --filter @hl/search run reindex",
     "api:openapi": "pnpm --filter @hl/api openapi && pnpm --filter @hl/api-client generate",
-    "translate": "pnpm --filter @hl/workers translate"
+    "translate": "pnpm --filter @hl/workers translate",
+    "tts": "pnpm --filter @hl/workers tts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

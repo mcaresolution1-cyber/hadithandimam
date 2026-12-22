@@ -229,6 +229,9 @@ importers:
 
   data:
     dependencies:
+      '@hl/ai':
+        specifier: workspace:*
+        version: link:../packages/ai
       '@hl/db':
         specifier: workspace:*
         version: link:../packages/db

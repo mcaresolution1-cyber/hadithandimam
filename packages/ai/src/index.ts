@@ -34,3 +34,4 @@ export function createAiProvider(
   if (env.NODE_ENV === 'production') return null;
   return devProvider(dim);
 }
+export * from './tts.js';

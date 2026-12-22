@@ -31,6 +31,7 @@ import { healthRoutes, type HealthCheck } from './routes/health.js';
 import { libraryRoutes } from './routes/library.js';
 import { quranRoutes } from './routes/quran.js';
 import { searchRoutes } from './routes/search.js';
+import { audioRoutes } from './routes/audio.js';
 import { dictionaryRoutes } from './routes/dictionary.js';
 import { pushRoutes } from './routes/push.js';
 import { contribRoutes } from './routes/contrib.js';
@@ -39,7 +40,7 @@ import { pdfRoutes } from './routes/pdf.js';
 import { pdfAdminRoutes } from './routes/pdf-admin.js';
 import multipart from '@fastify/multipart';
 import { createStorage, type Storage } from '@hl/storage';
-import { createAiProvider, type AiProvider } from '@hl/ai';
+import { createAiProvider, createTtsProvider, type AiProvider, type TtsProvider } from '@hl/ai';
 import type { JobQueue } from './lib/jobs.js';
 import { createPushSender, type PushSender } from './notify/push.js';
 import { Meilisearch } from 'meilisearch';
@@ -68,6 +69,8 @@ export interface AppDeps {
   storage?: Storage | null;
   /** Defaults to Gemini when GEMINI_API_KEY is set, else the labelled dev fallback (null in production). */
   ai?: AiProvider | null;
+  /** Defaults to TTS_PROVIDER (eSpeak NG dev voice outside production; null when off). */
+  tts?: TtsProvider | null;
 }
 
 function meiliFromEnv(env: Env): Meilisearch | null {
@@ -102,6 +105,7 @@ export async function buildApp({
   jobs = null,
   storage,
   ai,
+  tts,
 }: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
     logger: logger ? { level: env.NODE_ENV === 'production' ? 'info' : 'debug' } : false,
@@ -219,6 +223,10 @@ export async function buildApp({
         { name: 'quran', description: 'Quran text, translations and word-by-word' },
         { name: 'search', description: 'Keyword search with Arabic and Urdu normalisation' },
         {
+          name: 'audio',
+          description: 'Narrations and synthetic speech with segment timings for follow-along',
+        },
+        {
           name: 'dictionary',
           description: 'Arabic word lookup: lemmas and roots (CAMeL Tools) and classical lexicons',
         },
@@ -328,6 +336,15 @@ export async function buildApp({
             env: cfg.env,
             aiDailyBudget: env.AI_DAILY_BUDGET,
             webUrl: cfg.webUrl,
+          });
+          await v1.register(audioRoutes, {
+            db,
+            storage: files,
+            tts: tts === undefined ? createTtsProvider(env) : tts,
+            jobs: jobs ?? null,
+            env: cfg.env,
+            aiDailyBudget: env.AI_DAILY_BUDGET,
+            maxUploadBytes,
           });
           await v1.register(pdfAdminRoutes, {
             db,

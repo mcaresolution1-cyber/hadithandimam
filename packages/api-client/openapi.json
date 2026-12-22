@@ -3066,331 +3066,6 @@
           "ms"
         ]
       },
-      "WordAnalysisInput": {
-        "type": "object",
-        "properties": {
-          "lemmaId": {
-            "type": "number"
-          },
-          "lemma": {
-            "type": "string"
-          },
-          "root": {
-            "description": "CAMeL root letters; \"#\" is a weak letter or hamza",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "pos": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "pattern": {
-            "description": "CAMeL pattern of the looked-up form (digits are root letters); only for an exact form",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "glossEn": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "glossUr": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "number": {
-            "description": "s, d or p; only for an exact form",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "gender": {
-            "description": "m or f; only for an exact form",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "freq": {
-            "type": "number",
-            "description": "Uses in the indexed library"
-          }
-        },
-        "required": [
-          "lemmaId",
-          "lemma",
-          "root",
-          "pos",
-          "pattern",
-          "glossEn",
-          "glossUr",
-          "number",
-          "gender",
-          "freq"
-        ]
-      },
-      "LexiconEntryInput": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number"
-          },
-          "lexicon": {
-            "type": "string"
-          },
-          "headword": {
-            "type": "string"
-          },
-          "root": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "text": {
-            "type": "string",
-            "description": "Arabic runs sit between U+E002 and U+E003"
-          },
-          "truncated": {
-            "type": "boolean"
-          },
-          "match": {
-            "type": "boolean",
-            "description": "The headword is the analysed lemma"
-          }
-        },
-        "required": [
-          "id",
-          "lexicon",
-          "headword",
-          "root",
-          "text",
-          "truncated",
-          "match"
-        ]
-      },
-      "WordOccurrenceInput": {
-        "type": "object",
-        "properties": {
-          "hadith": {
-            "type": "number"
-          },
-          "number": {
-            "type": [
-              "number",
-              "string",
-              "null"
-            ]
-          },
-          "book": {
-            "type": "object",
-            "properties": {
-              "slug": {
-                "type": "string"
-              },
-              "title": {
-                "type": "object",
-                "properties": {
-                  "ar": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "en": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                },
-                "required": [
-                  "ar",
-                  "en"
-                ]
-              }
-            },
-            "required": [
-              "slug",
-              "title"
-            ]
-          },
-          "volume": {
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "snippet": {
-            "type": "string",
-            "description": "The word sits between U+E000 and U+E001"
-          }
-        },
-        "required": [
-          "hadith",
-          "number",
-          "book",
-          "volume",
-          "snippet"
-        ]
-      },
-      "DictionaryLookupInput": {
-        "type": "object",
-        "properties": {
-          "word": {
-            "type": "string"
-          },
-          "form": {
-            "type": "string",
-            "description": "The word as looked up (one Arabic word, tatweel removed)"
-          },
-          "via": {
-            "type": "string",
-            "enum": [
-              "form",
-              "norm",
-              "clitics",
-              "none"
-            ],
-            "description": "How the analysis was found"
-          },
-          "analyses": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WordAnalysisInput"
-            },
-            "description": "Most likely first"
-          },
-          "lexicon": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "root": {
-                  "type": "string"
-                },
-                "entries": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/LexiconEntryInput"
-                  }
-                }
-              },
-              "required": [
-                "root",
-                "entries"
-              ]
-            }
-          },
-          "related": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WordAnalysisInput"
-            }
-          },
-          "occurrences": {
-            "type": "object",
-            "properties": {
-              "total": {
-                "type": "number"
-              },
-              "items": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/WordOccurrenceInput"
-                }
-              }
-            },
-            "required": [
-              "total",
-              "items"
-            ]
-          },
-          "sources": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "key": {
-                  "type": "string"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "license": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "attribution": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "url": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                }
-              },
-              "required": [
-                "key",
-                "name",
-                "license",
-                "attribution",
-                "url"
-              ]
-            }
-          },
-          "marks": {
-            "type": "object",
-            "properties": {
-              "start": {
-                "type": "string"
-              },
-              "end": {
-                "type": "string"
-              },
-              "arStart": {
-                "type": "string"
-              },
-              "arEnd": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "start",
-              "end",
-              "arStart",
-              "arEnd"
-            ]
-          }
-        },
-        "required": [
-          "word",
-          "form",
-          "via",
-          "analyses",
-          "lexicon",
-          "related",
-          "occurrences",
-          "sources",
-          "marks"
-        ]
-      },
       "SubmissionInput": {
         "type": "object",
         "properties": {
@@ -4162,6 +3837,451 @@
           "citation"
         ]
       },
+      "AudioTrackInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "human",
+              "tts"
+            ]
+          },
+          "narrator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dev": {
+            "type": "boolean",
+            "description": "A development voice (eSpeak NG); label it as such"
+          },
+          "durationS": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mime": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "description": "API path of the audio file (supports Range requests)"
+          },
+          "timings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "seg": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "startMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "endMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "from": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "to": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "seg",
+                "startMs",
+                "endMs"
+              ]
+            },
+            "description": "Segments: milliseconds, and character offsets in the passage"
+          },
+          "textHash": {
+            "description": "SHA-256 of the passage read; the client finds the paragraph with this text",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "lang",
+          "kind",
+          "narrator",
+          "voice",
+          "dev",
+          "durationS",
+          "mime",
+          "sizeBytes",
+          "url",
+          "timings",
+          "textHash",
+          "license"
+        ]
+      },
+      "WordAnalysisInput": {
+        "type": "object",
+        "properties": {
+          "lemmaId": {
+            "type": "number"
+          },
+          "lemma": {
+            "type": "string"
+          },
+          "root": {
+            "description": "CAMeL root letters; \"#\" is a weak letter or hamza",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pos": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pattern": {
+            "description": "CAMeL pattern of the looked-up form (digits are root letters); only for an exact form",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "glossEn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "glossUr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "description": "s, d or p; only for an exact form",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gender": {
+            "description": "m or f; only for an exact form",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "freq": {
+            "type": "number",
+            "description": "Uses in the indexed library"
+          }
+        },
+        "required": [
+          "lemmaId",
+          "lemma",
+          "root",
+          "pos",
+          "pattern",
+          "glossEn",
+          "glossUr",
+          "number",
+          "gender",
+          "freq"
+        ]
+      },
+      "LexiconEntryInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "lexicon": {
+            "type": "string"
+          },
+          "headword": {
+            "type": "string"
+          },
+          "root": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "Arabic runs sit between U+E002 and U+E003"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "match": {
+            "type": "boolean",
+            "description": "The headword is the analysed lemma"
+          }
+        },
+        "required": [
+          "id",
+          "lexicon",
+          "headword",
+          "root",
+          "text",
+          "truncated",
+          "match"
+        ]
+      },
+      "WordOccurrenceInput": {
+        "type": "object",
+        "properties": {
+          "hadith": {
+            "type": "number"
+          },
+          "number": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "book": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "object",
+                "properties": {
+                  "ar": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "ar",
+                  "en"
+                ]
+              }
+            },
+            "required": [
+              "slug",
+              "title"
+            ]
+          },
+          "volume": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "snippet": {
+            "type": "string",
+            "description": "The word sits between U+E000 and U+E001"
+          }
+        },
+        "required": [
+          "hadith",
+          "number",
+          "book",
+          "volume",
+          "snippet"
+        ]
+      },
+      "DictionaryLookupInput": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string"
+          },
+          "form": {
+            "type": "string",
+            "description": "The word as looked up (one Arabic word, tatweel removed)"
+          },
+          "via": {
+            "type": "string",
+            "enum": [
+              "form",
+              "norm",
+              "clitics",
+              "none"
+            ],
+            "description": "How the analysis was found"
+          },
+          "analyses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WordAnalysisInput"
+            },
+            "description": "Most likely first"
+          },
+          "lexicon": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "root": {
+                  "type": "string"
+                },
+                "entries": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LexiconEntryInput"
+                  }
+                }
+              },
+              "required": [
+                "root",
+                "entries"
+              ]
+            }
+          },
+          "related": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WordAnalysisInput"
+            }
+          },
+          "occurrences": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "number"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WordOccurrenceInput"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "items"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "license": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "attribution": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "name",
+                "license",
+                "attribution",
+                "url"
+              ]
+            }
+          },
+          "marks": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              },
+              "arStart": {
+                "type": "string"
+              },
+              "arEnd": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "start",
+              "end",
+              "arStart",
+              "arEnd"
+            ]
+          }
+        },
+        "required": [
+          "word",
+          "form",
+          "via",
+          "analyses",
+          "lexicon",
+          "related",
+          "occurrences",
+          "sources",
+          "marks"
+        ]
+      },
       "ApiInfoInput": {
         "type": "object",
         "properties": {
@@ -4264,6 +4384,160 @@
         "required": [
           "total",
           "hits"
+        ]
+      },
+      "AdminAudioTrackInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "human",
+              "tts"
+            ]
+          },
+          "narrator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dev": {
+            "type": "boolean",
+            "description": "A development voice (eSpeak NG); label it as such"
+          },
+          "durationS": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mime": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "description": "API path of the audio file (supports Range requests)"
+          },
+          "timings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "seg": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "startMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "endMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "from": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "to": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "seg",
+                "startMs",
+                "endMs"
+              ]
+            },
+            "description": "Segments: milliseconds, and character offsets in the passage"
+          },
+          "textHash": {
+            "description": "SHA-256 of the passage read; the client finds the paragraph with this text",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "entityType": {
+            "type": "string",
+            "enum": [
+              "hadith",
+              "dua",
+              "ayah",
+              "book_page"
+            ]
+          },
+          "entityId": {
+            "type": "number"
+          },
+          "reviewStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          },
+          "uploadedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "lang",
+          "kind",
+          "narrator",
+          "voice",
+          "dev",
+          "durationS",
+          "mime",
+          "sizeBytes",
+          "url",
+          "timings",
+          "textHash",
+          "license",
+          "entityType",
+          "entityId",
+          "reviewStatus",
+          "uploadedBy",
+          "createdAt"
         ]
       },
       "BookListInput": {
@@ -7844,341 +8118,6 @@
         ],
         "additionalProperties": false
       },
-      "WordAnalysis": {
-        "type": "object",
-        "properties": {
-          "lemmaId": {
-            "type": "number"
-          },
-          "lemma": {
-            "type": "string"
-          },
-          "root": {
-            "description": "CAMeL root letters; \"#\" is a weak letter or hamza",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "pos": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "pattern": {
-            "description": "CAMeL pattern of the looked-up form (digits are root letters); only for an exact form",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "glossEn": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "glossUr": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "number": {
-            "description": "s, d or p; only for an exact form",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "gender": {
-            "description": "m or f; only for an exact form",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "freq": {
-            "type": "number",
-            "description": "Uses in the indexed library"
-          }
-        },
-        "required": [
-          "lemmaId",
-          "lemma",
-          "root",
-          "pos",
-          "pattern",
-          "glossEn",
-          "glossUr",
-          "number",
-          "gender",
-          "freq"
-        ],
-        "additionalProperties": false
-      },
-      "LexiconEntry": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number"
-          },
-          "lexicon": {
-            "type": "string"
-          },
-          "headword": {
-            "type": "string"
-          },
-          "root": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "text": {
-            "type": "string",
-            "description": "Arabic runs sit between U+E002 and U+E003"
-          },
-          "truncated": {
-            "type": "boolean"
-          },
-          "match": {
-            "type": "boolean",
-            "description": "The headword is the analysed lemma"
-          }
-        },
-        "required": [
-          "id",
-          "lexicon",
-          "headword",
-          "root",
-          "text",
-          "truncated",
-          "match"
-        ],
-        "additionalProperties": false
-      },
-      "WordOccurrence": {
-        "type": "object",
-        "properties": {
-          "hadith": {
-            "type": "number"
-          },
-          "number": {
-            "type": [
-              "number",
-              "string",
-              "null"
-            ]
-          },
-          "book": {
-            "type": "object",
-            "properties": {
-              "slug": {
-                "type": "string"
-              },
-              "title": {
-                "type": "object",
-                "properties": {
-                  "ar": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "en": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                },
-                "required": [
-                  "ar",
-                  "en"
-                ],
-                "additionalProperties": false
-              }
-            },
-            "required": [
-              "slug",
-              "title"
-            ],
-            "additionalProperties": false
-          },
-          "volume": {
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "snippet": {
-            "type": "string",
-            "description": "The word sits between U+E000 and U+E001"
-          }
-        },
-        "required": [
-          "hadith",
-          "number",
-          "book",
-          "volume",
-          "snippet"
-        ],
-        "additionalProperties": false
-      },
-      "DictionaryLookup": {
-        "type": "object",
-        "properties": {
-          "word": {
-            "type": "string"
-          },
-          "form": {
-            "type": "string",
-            "description": "The word as looked up (one Arabic word, tatweel removed)"
-          },
-          "via": {
-            "type": "string",
-            "enum": [
-              "form",
-              "norm",
-              "clitics",
-              "none"
-            ],
-            "description": "How the analysis was found"
-          },
-          "analyses": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WordAnalysis"
-            },
-            "description": "Most likely first"
-          },
-          "lexicon": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "root": {
-                  "type": "string"
-                },
-                "entries": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/LexiconEntry"
-                  }
-                }
-              },
-              "required": [
-                "root",
-                "entries"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "related": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WordAnalysis"
-            }
-          },
-          "occurrences": {
-            "type": "object",
-            "properties": {
-              "total": {
-                "type": "number"
-              },
-              "items": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/WordOccurrence"
-                }
-              }
-            },
-            "required": [
-              "total",
-              "items"
-            ],
-            "additionalProperties": false
-          },
-          "sources": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "key": {
-                  "type": "string"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "license": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "attribution": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "url": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                }
-              },
-              "required": [
-                "key",
-                "name",
-                "license",
-                "attribution",
-                "url"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "marks": {
-            "type": "object",
-            "properties": {
-              "start": {
-                "type": "string"
-              },
-              "end": {
-                "type": "string"
-              },
-              "arStart": {
-                "type": "string"
-              },
-              "arEnd": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "start",
-              "end",
-              "arStart",
-              "arEnd"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "word",
-          "form",
-          "via",
-          "analyses",
-          "lexicon",
-          "related",
-          "occurrences",
-          "sources",
-          "marks"
-        ],
-        "additionalProperties": false
-      },
       "Submission": {
         "type": "object",
         "properties": {
@@ -8968,6 +8907,463 @@
         ],
         "additionalProperties": false
       },
+      "AudioTrack": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "human",
+              "tts"
+            ]
+          },
+          "narrator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dev": {
+            "type": "boolean",
+            "description": "A development voice (eSpeak NG); label it as such"
+          },
+          "durationS": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mime": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "description": "API path of the audio file (supports Range requests)"
+          },
+          "timings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "seg": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "startMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "endMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "from": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "to": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "seg",
+                "startMs",
+                "endMs"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Segments: milliseconds, and character offsets in the passage"
+          },
+          "textHash": {
+            "description": "SHA-256 of the passage read; the client finds the paragraph with this text",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "lang",
+          "kind",
+          "narrator",
+          "voice",
+          "dev",
+          "durationS",
+          "mime",
+          "sizeBytes",
+          "url",
+          "timings",
+          "textHash",
+          "license"
+        ],
+        "additionalProperties": false
+      },
+      "WordAnalysis": {
+        "type": "object",
+        "properties": {
+          "lemmaId": {
+            "type": "number"
+          },
+          "lemma": {
+            "type": "string"
+          },
+          "root": {
+            "description": "CAMeL root letters; \"#\" is a weak letter or hamza",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pos": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pattern": {
+            "description": "CAMeL pattern of the looked-up form (digits are root letters); only for an exact form",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "glossEn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "glossUr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "description": "s, d or p; only for an exact form",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gender": {
+            "description": "m or f; only for an exact form",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "freq": {
+            "type": "number",
+            "description": "Uses in the indexed library"
+          }
+        },
+        "required": [
+          "lemmaId",
+          "lemma",
+          "root",
+          "pos",
+          "pattern",
+          "glossEn",
+          "glossUr",
+          "number",
+          "gender",
+          "freq"
+        ],
+        "additionalProperties": false
+      },
+      "LexiconEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "lexicon": {
+            "type": "string"
+          },
+          "headword": {
+            "type": "string"
+          },
+          "root": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "Arabic runs sit between U+E002 and U+E003"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "match": {
+            "type": "boolean",
+            "description": "The headword is the analysed lemma"
+          }
+        },
+        "required": [
+          "id",
+          "lexicon",
+          "headword",
+          "root",
+          "text",
+          "truncated",
+          "match"
+        ],
+        "additionalProperties": false
+      },
+      "WordOccurrence": {
+        "type": "object",
+        "properties": {
+          "hadith": {
+            "type": "number"
+          },
+          "number": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "book": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "object",
+                "properties": {
+                  "ar": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "ar",
+                  "en"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "slug",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "volume": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "snippet": {
+            "type": "string",
+            "description": "The word sits between U+E000 and U+E001"
+          }
+        },
+        "required": [
+          "hadith",
+          "number",
+          "book",
+          "volume",
+          "snippet"
+        ],
+        "additionalProperties": false
+      },
+      "DictionaryLookup": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string"
+          },
+          "form": {
+            "type": "string",
+            "description": "The word as looked up (one Arabic word, tatweel removed)"
+          },
+          "via": {
+            "type": "string",
+            "enum": [
+              "form",
+              "norm",
+              "clitics",
+              "none"
+            ],
+            "description": "How the analysis was found"
+          },
+          "analyses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WordAnalysis"
+            },
+            "description": "Most likely first"
+          },
+          "lexicon": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "root": {
+                  "type": "string"
+                },
+                "entries": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LexiconEntry"
+                  }
+                }
+              },
+              "required": [
+                "root",
+                "entries"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "related": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WordAnalysis"
+            }
+          },
+          "occurrences": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "number"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WordOccurrence"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "license": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "attribution": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "name",
+                "license",
+                "attribution",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "marks": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              },
+              "arStart": {
+                "type": "string"
+              },
+              "arEnd": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "start",
+              "end",
+              "arStart",
+              "arEnd"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "word",
+          "form",
+          "via",
+          "analyses",
+          "lexicon",
+          "related",
+          "occurrences",
+          "sources",
+          "marks"
+        ],
+        "additionalProperties": false
+      },
       "ApiInfo": {
         "type": "object",
         "properties": {
@@ -9074,6 +9470,162 @@
         "required": [
           "total",
           "hits"
+        ],
+        "additionalProperties": false
+      },
+      "AdminAudioTrack": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "human",
+              "tts"
+            ]
+          },
+          "narrator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dev": {
+            "type": "boolean",
+            "description": "A development voice (eSpeak NG); label it as such"
+          },
+          "durationS": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mime": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "description": "API path of the audio file (supports Range requests)"
+          },
+          "timings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "seg": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "startMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "endMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "from": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "to": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "seg",
+                "startMs",
+                "endMs"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Segments: milliseconds, and character offsets in the passage"
+          },
+          "textHash": {
+            "description": "SHA-256 of the passage read; the client finds the paragraph with this text",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "entityType": {
+            "type": "string",
+            "enum": [
+              "hadith",
+              "dua",
+              "ayah",
+              "book_page"
+            ]
+          },
+          "entityId": {
+            "type": "number"
+          },
+          "reviewStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          },
+          "uploadedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "lang",
+          "kind",
+          "narrator",
+          "voice",
+          "dev",
+          "durationS",
+          "mime",
+          "sizeBytes",
+          "url",
+          "timings",
+          "textHash",
+          "license",
+          "entityType",
+          "entityId",
+          "reviewStatus",
+          "uploadedBy",
+          "createdAt"
         ],
         "additionalProperties": false
       },
@@ -18494,6 +19046,1037 @@
         }
       }
     },
+    "/v1/audio/{entityType}/{id}": {
+      "get": {
+        "operationId": "listAudio",
+        "summary": "Audio for a passage: human narrations and synthetic speech, with timings",
+        "tags": [
+          "audio"
+        ],
+        "description": "Approved tracks only. Synthetic tracks are returned only while they still match the text (a corrected passage gets new audio). `tts` says which languages can be generated on request.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ar",
+                "ur",
+                "en"
+              ]
+            },
+            "in": "query",
+            "name": "lang",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "hadith",
+                "dua",
+                "ayah",
+                "book_page"
+              ]
+            },
+            "in": "path",
+            "name": "entityType",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tracks": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AudioTrack"
+                      }
+                    },
+                    "tts": {
+                      "type": "object",
+                      "properties": {
+                        "available": {
+                          "type": "boolean"
+                        },
+                        "langs": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "ar",
+                              "ur",
+                              "en"
+                            ]
+                          },
+                          "description": "Languages with text and no current synthetic track"
+                        },
+                        "voice": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "available",
+                        "langs",
+                        "voice"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "tracks",
+                    "tts"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/audio/tracks/{id}/file": {
+      "get": {
+        "operationId": "getAudioFile",
+        "summary": "The audio file. Supports Range requests for seeking.",
+        "tags": [
+          "audio"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "416": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/audio/{entityType}/{id}/tts": {
+      "post": {
+        "operationId": "requestTts",
+        "summary": "Generate synthetic speech for a hadith (signed in)",
+        "tags": [
+          "audio"
+        ],
+        "description": "Returns the track when it exists or can be made at once (201), or queues it for the workers (202). 503 when TTS is off or today’s AI budget is spent.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lang": {
+                    "type": "string",
+                    "enum": [
+                      "ar",
+                      "ur",
+                      "en"
+                    ]
+                  }
+                },
+                "required": [
+                  "lang"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "hadith",
+                "dua",
+                "ayah",
+                "book_page"
+              ]
+            },
+            "in": "path",
+            "name": "entityType",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ready"
+                      ]
+                    },
+                    "track": {
+                      "$ref": "#/components/schemas/AudioTrack"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "track"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "queued"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/audio": {
+      "get": {
+        "operationId": "adminListAudio",
+        "summary": "Narrations to review (reviewer)",
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "default": "pending",
+              "type": "string",
+              "enum": [
+                "pending",
+                "approved",
+                "rejected"
+              ]
+            },
+            "in": "query",
+            "name": "status",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "human",
+                "tts"
+              ]
+            },
+            "in": "query",
+            "name": "kind",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminAudioTrack"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "adminUploadAudio",
+        "summary": "Upload a human narration (contributor); it waits for a reviewer",
+        "tags": [
+          "admin"
+        ],
+        "description": "multipart/form-data: `file` (MP3, M4A, Ogg, WAV or FLAC), `entityType`, `entityId`, `lang`, `narratorName`, `license` (required: the narrator’s permission), optional `timings` (JSON array of {seg, startMs, endMs, from?, to?}) and `durationS`.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "durationS": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "durationS"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/audio/{id}/file": {
+      "get": {
+        "operationId": "adminAudioFile",
+        "summary": "Any track’s audio, for review (reviewer)",
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/audio/{id}/decision": {
+      "post": {
+        "operationId": "adminDecideAudio",
+        "summary": "Approve or reject a narration (reviewer)",
+        "tags": [
+          "admin"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "approve",
+                      "reject"
+                    ]
+                  }
+                },
+                "required": [
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "reviewStatus": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "reviewStatus"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/tts": {
+      "post": {
+        "operationId": "adminEnqueueTts",
+        "summary": "Queue synthetic speech for a book or a list of hadith (admin)",
+        "tags": [
+          "admin"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lang": {
+                    "type": "string",
+                    "enum": [
+                      "ar",
+                      "ur",
+                      "en"
+                    ]
+                  },
+                  "book": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "ids": {
+                    "maxItems": 1000,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "limit": {
+                    "default": 100,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5000
+                  }
+                },
+                "required": [
+                  "lang"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jobId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "jobId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/pdfs": {
       "get": {
         "operationId": "adminListPdfs",
@@ -20865,6 +22448,10 @@
     {
       "name": "search",
       "description": "Keyword search with Arabic and Urdu normalisation"
+    },
+    {
+      "name": "audio",
+      "description": "Narrations and synthetic speech with segment timings for follow-along"
     },
     {
       "name": "dictionary",

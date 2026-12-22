@@ -10,6 +10,8 @@ RUN pnpm turbo run build --filter=@hl/api... --filter=@hl/db
 RUN pnpm deploy --filter=@hl/api --prod --legacy /out
 
 FROM node:22-alpine
+# ffprobe reads the length of uploaded narrations; ffmpeg encodes speech made in the API.
+RUN apk add --no-cache ffmpeg
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /out .
