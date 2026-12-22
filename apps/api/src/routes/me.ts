@@ -26,6 +26,7 @@ const Target = z
     surah: z.number().int().optional(),
     ayah: z.number().int().optional(),
     dua: z.string().optional(),
+    pdf: z.number().int().optional(),
   })
   .meta({
     id: 'Target',

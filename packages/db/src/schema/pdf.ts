@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
   boolean,
   index,
+  timestamp,
   integer,
   jsonb,
   pgTable,
@@ -45,6 +46,9 @@ export const pdfFiles = pgTable(
     uploadedBy: uuid().references(() => users.id, { onDelete: 'set null' }),
     ingestStatus: ingestStatus().notNull().default('queued'),
     ingestError: text(),
+    /** Ingestion monitor: what each run did, newest last (capped by the pipeline). */
+    ingestLog: jsonb().$type<{ at: string; msg: string }[]>().notNull().default([]),
+    ingestedAt: timestamp({ withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -65,6 +69,7 @@ export const pdfPages = pgTable(
       .references(() => pdfFiles.id, { onDelete: 'cascade' }),
     pageNo: integer().notNull(),
     imageR2Key: text('image_r2_key'),
+    thumbR2Key: text('thumb_r2_key'),
     ocrText: text(),
     ocrTextNorm: text(),
     /** Engine name, or "text-layer" for born-digital pages. */
@@ -73,6 +78,9 @@ export const pdfPages = pgTable(
     ocrConfidence: real(),
     ocrLines: jsonb().$type<{ text: string; confidence: number }[]>(),
     reviewStatus: reviewStatus().notNull().default('pending'),
+    /** Set when a reviewer saves the page; re-ingestion never overwrites reviewed text. */
+    reviewedBy: uuid().references(() => users.id, { onDelete: 'set null' }),
+    reviewedAt: timestamp({ withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -80,6 +88,7 @@ export const pdfPages = pgTable(
     uniqueIndex('pdf_pages_pdf_page_uq').on(t.pdfId, t.pageNo),
     index('pdf_pages_text_norm_trgm_idx').using('gin', sql`${t.ocrTextNorm} gin_trgm_ops`),
     index('pdf_pages_review_idx').on(t.reviewStatus),
+    index('pdf_pages_reviewed_by_idx').on(t.reviewedBy),
   ],
 );
 

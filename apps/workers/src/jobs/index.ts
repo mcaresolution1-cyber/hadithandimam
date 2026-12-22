@@ -4,6 +4,7 @@ import { importProcessor } from './import.js';
 import { reindexProcessor } from './reindex.js';
 import { translateProcessor } from './translate.js';
 import { syncProcessor } from './sync.js';
+import { ocrProcessor } from './ocr.js';
 
 export type Processor = (job: Job) => Promise<unknown>;
 
@@ -20,7 +21,7 @@ const notImplemented =
 export const processors: Record<QueueName, Processor> = {
   import: importProcessor as Processor,
   sync: syncProcessor as Processor,
-  ocr: notImplemented('ocr'),
+  ocr: ocrProcessor as Processor,
   embed: notImplemented('embed'),
   translate: translateProcessor as Processor,
   tts: notImplemented('tts'),

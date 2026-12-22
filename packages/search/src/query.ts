@@ -30,6 +30,8 @@ export interface Target {
   section?: number;
   chapter?: number;
   page?: number;
+  /** PDF id: the page is a PDF page (open /pdf/{pdf}?page={page}). */
+  pdf?: number;
   hadith?: number;
   surah?: number;
   ayah?: number;
@@ -160,6 +162,14 @@ function toHit(scope: Scope, d: Raw): SearchHit {
         target: { surah: d.surah as number, ayah: d.ayah as number },
       };
     case 'pages':
+      if (d.pdf != null)
+        return {
+          ...base,
+          kind: 'pdf_page',
+          title: { ar: null, en: null, ur: null },
+          number: (d.page as number) ?? null,
+          target: { book: d.book as string, pdf: d.pdf as number, page: d.page as number },
+        };
       return {
         ...base,
         kind: 'page',
@@ -306,31 +316,43 @@ export async function searchPostgres(db: Db, p: SearchParams): Promise<SearchRes
         })),
       });
     } else if (scope === 'pages' && arabic) {
+      // Text-book pages first, then PDF pages, in one ordered list.
       const rows = await exec(
-        sql`select p.id, p.page_no, p.text_ar_norm, v.number as v_no, b.slug, b.title_ar, b.title_en, count(*) over() as total
-            from book_pages p join books b on b.id = p.book_id join sources s on s.id = b.source_id left join volumes v on v.id = p.volume_id
-            where p.text_ar_norm like ${like} and ${vis} ${bookF} order by p.id limit ${limit}`,
+        sql`select * , count(*) over() as total from (
+              select 'p' as k, p.id, null::bigint as pdf_id, p.page_no, p.text_ar_norm as t, v.number as v_no, b.slug, b.title_ar, b.title_en
+              from book_pages p join books b on b.id = p.book_id join sources s on s.id = b.source_id left join volumes v on v.id = p.volume_id
+              where p.text_ar_norm like ${like} and ${vis} ${bookF}
+              union all
+              select 'f', p.id, p.pdf_id, p.page_no, p.ocr_text_norm, v.number, b.slug, b.title_ar, b.title_en
+              from pdf_pages p join pdf_files f on f.id = p.pdf_id join books b on b.id = f.book_id join sources s on s.id = b.source_id
+              left join volumes v on v.id = f.volume_id
+              where p.ocr_text_norm like ${like} and ${vis} ${bookF} and f.ingest_status in ('indexed', 'review')
+                and p.review_status <> 'rejected'
+            ) x order by k desc, id limit ${limit}`,
       );
       groups.push({
         scope,
         total: Number(rows[0]?.total ?? 0),
         hits: rows.map((r) => ({
-          id: `p${r.id}`,
+          id: `${r.k}${r.id}`,
           scope,
-          kind: 'page',
+          kind: r.k === 'f' ? 'pdf_page' : 'page',
           title: { ar: null, en: null, ur: null },
-          snippets: [{ lang: 'ar' as const, text: excerpt(String(r.text_ar_norm), query) }],
+          snippets: [{ lang: 'ar' as const, text: excerpt(String(r.t), query) }],
           book: {
             slug: r.slug as string,
             title: { ar: (r.title_ar as string) ?? null, en: (r.title_en as string) ?? null },
           },
           grade: [],
           number: r.page_no as number,
-          target: {
-            book: r.slug as string,
-            volume: (r.v_no as number) ?? 1,
-            page: r.page_no as number,
-          },
+          target:
+            r.k === 'f'
+              ? { book: r.slug as string, pdf: Number(r.pdf_id), page: r.page_no as number }
+              : {
+                  book: r.slug as string,
+                  volume: (r.v_no as number) ?? 1,
+                  page: r.page_no as number,
+                },
         })),
       });
     } else if (scope === 'books') {

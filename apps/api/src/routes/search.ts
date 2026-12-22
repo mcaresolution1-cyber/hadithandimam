@@ -23,6 +23,8 @@ const SearchTarget = z
     section: z.number().int().optional(),
     chapter: z.number().int().optional(),
     page: z.number().int().optional(),
+    /** PDF id when the hit is a PDF page. */
+    pdf: z.number().int().optional(),
     hadith: z.number().int().optional(),
     surah: z.number().int().optional(),
     ayah: z.number().int().optional(),

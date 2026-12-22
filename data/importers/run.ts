@@ -4,6 +4,7 @@ import { importTanzil } from './tanzil.js';
 import { importFawazQuran } from './fawaz-quran.js';
 import { importBooksCollection } from './bookscollection.js';
 import { importGlossary } from './glossary.js';
+import { importPdfFixtures } from './pdf/fixtures.js';
 
 export const IMPORT_KINDS = [
   'thaqalayn',
@@ -12,6 +13,7 @@ export const IMPORT_KINDS = [
   'quran',
   'bookscollection',
   'glossary',
+  'pdf-fixtures',
   'dev-subset',
   'all',
 ] as const;
@@ -59,12 +61,21 @@ export async function runImport(db: Db, kind: ImportKind, args: ImportArgs = {})
     case 'glossary':
       results.glossary = await importGlossary(db);
       break;
+    case 'pdf-fixtures':
+      results['pdf-fixtures'] = await importPdfFixtures(db);
+      break;
     case 'dev-subset':
       results.thaqalayn = await importThaqalayn(db, { ...args, ...DEV_SUBSET.thaqalayn });
       await quran();
       for (const book of DEV_SUBSET.bookscollection)
         results[`bookscollection:${book}`] = await importBooksCollection(db, { ...args, book });
       results.glossary = await importGlossary(db);
+      // Needs poppler and Tesseract; the rest of the dev data does not depend on it.
+      try {
+        results['pdf-fixtures'] = await importPdfFixtures(db);
+      } catch (e) {
+        console.warn(`[pdf-fixtures] skipped: ${e instanceof Error ? e.message : String(e)}`);
+      }
       break;
     case 'all':
       results.thaqalayn = await importThaqalayn(db, args);

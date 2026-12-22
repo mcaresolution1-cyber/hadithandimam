@@ -38,6 +38,8 @@ export async function* documents(
   const vis = visibleBook(opts.env);
   const bookFilter = opts.book ? sql`and b.slug = ${opts.book}` : sql``;
   let after = 0;
+  // The pages scope holds text-book pages, then PDF pages (ids from two tables).
+  let pdfPhase = false;
   for (;;) {
     let rows: Row[] = [];
     let docs: Doc[] = [];
@@ -146,6 +148,39 @@ export async function* documents(
         }));
         break;
       case 'pages':
+        if (pdfPhase) {
+          rows = await exec(
+            db,
+            sql`select p.id, p.pdf_id, p.page_no, p.ocr_text, p.ocr_text_norm, p.ocr_engine, p.review_status,
+                       v.number as v_no, b.slug, b.category, b.author_id, b.title_ar as b_ar, b.title_en as b_en
+                from pdf_pages p join pdf_files f on f.id = p.pdf_id join books b on b.id = f.book_id
+                join sources s on s.id = b.source_id left join volumes v on v.id = f.volume_id
+                where p.id > ${after} and ${vis} ${bookFilter} and f.ingest_status in ('indexed', 'review')
+                  and p.review_status <> 'rejected' and coalesce(p.ocr_text_norm, '') <> ''
+                order by p.id limit ${size}`,
+          );
+          docs = rows.map((r) => ({
+            id: `f${r.id}`,
+            order: 1e9 + Number(r.id),
+            book: r.slug,
+            category: r.category,
+            author: n(r.author_id),
+            book_title_ar: r.b_ar,
+            book_title_en: r.b_en,
+            volume: r.v_no ?? 1,
+            page: r.page_no,
+            pdf: n(r.pdf_id),
+            ocr:
+              r.ocr_engine === 'text-layer'
+                ? 'text'
+                : r.review_status === 'approved'
+                  ? 'reviewed'
+                  : 'unreviewed',
+            ar: r.ocr_text,
+            ar_norm: r.ocr_text_norm,
+          }));
+          break;
+        }
         rows = await exec(
           db,
           sql`select p.id, p.page_no, p.text_ar, p.text_ar_norm, v.number as v_no, b.slug, b.category, b.author_id,
@@ -215,7 +250,14 @@ export async function* documents(
         break;
     }
     if (docs.length) yield docs;
-    if (rows.length < size) return;
+    if (rows.length < size) {
+      if (scope === 'pages' && !pdfPhase) {
+        pdfPhase = true;
+        after = 0;
+        continue;
+      }
+      return;
+    }
     after = Number(rows.at(-1)!.id);
   }
 }

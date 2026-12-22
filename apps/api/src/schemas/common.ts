@@ -11,6 +11,8 @@ export const ErrorBody = z
         'rate_limited',
         'unauthorized',
         'forbidden',
+        'too_large',
+        'unavailable',
         'internal',
       ]),
       message: z.string(),

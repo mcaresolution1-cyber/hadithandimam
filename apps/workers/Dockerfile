@@ -10,6 +10,8 @@ RUN pnpm turbo run build --filter=@hl/workers... --filter=@hl/db
 RUN pnpm deploy --filter=@hl/workers --prod --legacy /out
 
 FROM node:22-alpine
+# PDF ingestion: pdftotext/pdftoppm/pdfinfo and Tesseract with the Arabic-script languages.
+RUN apk add --no-cache poppler-utils tesseract-ocr tesseract-ocr-data-ara tesseract-ocr-data-urd tesseract-ocr-data-fas
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /out .

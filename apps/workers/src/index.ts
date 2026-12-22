@@ -7,7 +7,7 @@ const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379';
 const connection = redisConnection(redisUrl);
 
 const workers = QUEUES.map(
-  (name) => new Worker(name, processors[name], { connection, concurrency: 2 }),
+  (name) => new Worker(name, processors[name], { connection, concurrency: name === 'ocr' ? 1 : 2 }),
 );
 // After an import, rebuild the search indexes. A waiting rebuild absorbs later requests.
 const reindexQueue = new Queue('reindex', { connection });

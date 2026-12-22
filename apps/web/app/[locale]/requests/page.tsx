@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OfferPdf } from '@/components/contrib/OfferPdf';
 import { Requests } from '@/components/contrib/Requests';
 import { i18n, localeFrom } from '@/lib/i18n';
 
@@ -25,6 +26,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         </p>
       </header>
       <Requests locale={locale} />
+      <OfferPdf locale={locale} />
     </div>
   );
 }

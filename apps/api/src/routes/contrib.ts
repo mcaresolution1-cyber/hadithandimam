@@ -4,7 +4,9 @@ import { z } from 'zod';
 import { sql, type Db } from '@hl/db';
 import { requireRole, requireUser } from '../auth/plugin.js';
 import { one, rows } from '../lib/db.js';
-import { ApiError, notFound } from '../lib/errors.js';
+import { ApiError, badRequest, notFound } from '../lib/errors.js';
+import { readUpload, requirePdf } from '../lib/upload.js';
+import { sha256, type Storage } from '@hl/storage';
 import { ErrorBody } from '../schemas/common.js';
 
 const security: { [k: string]: string[] }[] = [{ bearerAuth: [] }, { cookieAuth: [] }];
@@ -101,8 +103,69 @@ const BookRequest = z
   })
   .meta({ id: 'BookRequest' });
 
-export const contribRoutes: FastifyPluginAsync<{ db: Db }> = async (app, { db }) => {
+export interface ContribOptions {
+  db: Db;
+  /** PDF uploads are stored here, privately, until an admin approves them. */
+  storage?: Storage | null;
+  maxUploadBytes?: number;
+}
+
+export const contribRoutes: FastifyPluginAsync<ContribOptions> = async (
+  app,
+  { db, storage, maxUploadBytes = 100 * 1024 * 1024 },
+) => {
   const r = app.withTypeProvider<ZodTypeProvider>();
+
+  r.post(
+    '/submissions/pdf',
+    {
+      schema: {
+        tags: ['contribute'],
+        operationId: 'submitPdf',
+        summary:
+          'Offer a PDF (multipart/form-data): `file`, `title`, `language` (ar, ur, fa, en), `permission` (who holds the rights and what they allow), optional `author`, `license`, `url`, `note`. It is stored privately; nothing is processed or published until an admin approves it and records the source and licence.',
+        security,
+        consumes: ['multipart/form-data'],
+        response: { 201: Submission, ...errors, 413: ErrorBody, 503: ErrorBody },
+      },
+      config: { rateLimit: { max: 5, timeWindow: '1 hour' } },
+    },
+    async (req, reply) => {
+      const user = requireUser(req);
+      if (!storage) throw new ApiError(503, 'unavailable', 'File storage is not configured');
+      const pending = await one<{ n: number }>(
+        db,
+        sql`select count(*)::int as n from submissions where user_id = ${user.id} and kind = 'pdf' and status = 'pending'`,
+      );
+      if (pending!.n >= 5)
+        throw new ApiError(429, 'rate_limited', 'You have 5 PDFs waiting for review');
+      const up = await readUpload(req, maxUploadBytes);
+      const file = requirePdf(up.file);
+      const f = z
+        .object({
+          title: z.string().trim().min(1).max(300),
+          language: z.enum(['ar', 'ur', 'fa', 'en']),
+          permission: z.string().trim().min(3).max(2000),
+          author: z.string().trim().max(300).optional(),
+          license: z.string().trim().max(300).optional(),
+          url: z.string().url().max(1000).optional(),
+          note: z.string().trim().max(4000).optional(),
+        })
+        .safeParse(Object.fromEntries(Object.entries(up.fields).filter(([, v]) => v !== '')));
+      if (!f.success) throw badRequest('Invalid fields', f.error.issues);
+      const checksum = sha256(file);
+      const r2Key = `uploads/${checksum}.pdf`;
+      if (!(await storage.get(r2Key))) await storage.put(r2Key, file, 'application/pdf');
+      const [row] = await rows<SubmissionRow>(
+        db,
+        sql`insert into submissions (user_id, kind, payload)
+          values (${user.id}, 'pdf', ${JSON.stringify({ ...f.data, r2Key, checksum, bytes: file.length, filename: up.file!.filename })}::jsonb)
+          returning id, kind, entity_type, entity_id, payload, status, reviewer_note, created_at, decided_at`,
+      );
+      reply.code(201).header('cache-control', 'private, no-store');
+      return toSubmission(row!);
+    },
+  );
 
   r.post(
     '/submissions',

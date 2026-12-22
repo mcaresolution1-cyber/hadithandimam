@@ -4,7 +4,15 @@ import { one, rows } from '../lib/db.js';
 import { badRequest, notFound } from '../lib/errors.js';
 
 /** Things a reader can bookmark, highlight, annotate or have open. */
-export const PERSONAL_TYPES = ['book', 'chapter', 'hadith', 'book_page', 'ayah', 'dua'] as const;
+export const PERSONAL_TYPES = [
+  'book',
+  'chapter',
+  'hadith',
+  'book_page',
+  'pdf_page',
+  'ayah',
+  'dua',
+] as const;
 export type PersonalType = (typeof PERSONAL_TYPES)[number];
 export interface EntityRef {
   type: PersonalType;
@@ -18,6 +26,7 @@ export interface Target {
   section?: number;
   chapter?: number;
   page?: number;
+  pdf?: number;
   hadith?: number;
   surah?: number;
   ayah?: number;
@@ -102,6 +111,18 @@ export async function describe(
         },
       });
 
+  const pdfPages = by('pdf_page');
+  if (pdfPages.length)
+    for (const r of await rows<Record<string, unknown>>(
+      db,
+      sql`select p.id, p.page_no, p.pdf_id, b.slug, b.title_ar as b_title_ar, b.title_en as b_title_en, b.title_ur as b_title_ur
+          from pdf_pages p join pdf_files f on f.id = p.pdf_id join books b on b.id = f.book_id where p.id in (${list(pdfPages)})`,
+    ))
+      put('pdf_page', r.id, {
+        label: `${pickT(r, 'b_title', locale)} (PDF) p. ${r.page_no}`,
+        target: { book: r.slug as string, pdf: Number(r.pdf_id), page: r.page_no as number },
+      });
+
   const ayahs = by('ayah');
   if (ayahs.length)
     for (const r of await rows<Record<string, unknown>>(
@@ -134,6 +155,7 @@ export async function assertExists(db: Db, e: EntityRef) {
     chapter: sql`chapters`,
     hadith: sql`hadith`,
     book_page: sql`book_pages`,
+    pdf_page: sql`pdf_pages`,
     ayah: sql`ayahs`,
     dua: sql`duas`,
   };
@@ -416,6 +438,7 @@ export async function putProgress(
     chapter: sql`select v.book_id as id from chapters c join sections s on s.id = c.section_id join volumes v on v.id = s.volume_id where c.id = ${p.entity.id}`,
     hadith: sql`select v.book_id as id from hadith h join chapters c on c.id = h.chapter_id join sections s on s.id = c.section_id join volumes v on v.id = s.volume_id where h.id = ${p.entity.id}`,
     book_page: sql`select book_id as id from book_pages where id = ${p.entity.id}`,
+    pdf_page: sql`select f.book_id as id from pdf_pages p join pdf_files f on f.id = p.pdf_id where p.id = ${p.entity.id}`,
     ayah: sql`select null::bigint as id`,
     dua: sql`select null::bigint as id`,
   };

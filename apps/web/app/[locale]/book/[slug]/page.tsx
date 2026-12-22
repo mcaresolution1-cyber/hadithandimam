@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import { BookCover, ButtonLink, Card, Divider, ListRow } from '@hl/ui';
+import { BookCover, ButtonLink, Card, Divider, ListRow, TranslationBadge } from '@hl/ui';
 import { api, load } from '@/lib/api';
 import { i18n, localeFrom, pickTitle } from '@/lib/i18n';
 import { links } from '@/lib/links';
 import { DownloadButton } from '@/components/DownloadButton';
+import { BADGE_KIND } from '@/components/pdf/PdfReader';
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -58,6 +59,10 @@ export default async function BookPage({ params }: { params: Params }) {
               <ButtonLink variant="primary" href={start}>
                 {t('book.start')}
               </ButtonLink>
+            ) : b.pdfs[0] ? (
+              <ButtonLink variant="primary" href={L.pdf(b.pdfs[0].id)}>
+                {t('pdf.read')}
+              </ButtonLink>
             ) : null}
             <DownloadButton
               locale={locale}
@@ -111,30 +116,57 @@ export default async function BookPage({ params }: { params: Params }) {
         </p>
       ) : null}
 
-      <section className="section">
-        <h2>{b.volumes.length > 1 ? t('book.volumes') : t('book.contents')}</h2>
-        <Card>
-          <ul className="hl-list">
-            {b.volumes.map((v) => (
-              <ListRow
-                key={v.id}
-                href={L.volume(b.slug, v.number)}
-                title={`${t('book.volume')} ${v.number}`}
-                subtitle={v.sections
-                  .map((s) => pickTitle(s.title, locale).text)
-                  .filter(Boolean)
-                  .slice(0, 3)
-                  .join(' · ')}
-                meta={
-                  b.kind === 'text'
-                    ? `${v.pageCount} ${t('book.pages')}`
-                    : `${v.sections.reduce((n, s) => n + s.hadithCount, 0)} ${t('book.hadith')}`
-                }
-              />
-            ))}
-          </ul>
-        </Card>
-      </section>
+      {b.pdfs.length ? (
+        <section className="section pdf-list">
+          <h2>{t('pdf.section')}</h2>
+          <Card>
+            <ul className="hl-list">
+              {b.pdfs.map((p) => (
+                <ListRow
+                  key={p.id}
+                  href={L.pdf(p.id)}
+                  title={
+                    [p.volume ? `${t('book.volume')} ${p.volume}` : null, p.edition]
+                      .filter(Boolean)
+                      .join(' · ') || t('pdf.read')
+                  }
+                  subtitle={
+                    <TranslationBadge kind={BADGE_KIND[p.text]} label={t(`pdf.badge.${p.text}`)} />
+                  }
+                  meta={`${p.pages} ${t('book.pages')}`}
+                />
+              ))}
+            </ul>
+          </Card>
+        </section>
+      ) : null}
+
+      {b.volumes.length ? (
+        <section className="section">
+          <h2>{b.volumes.length > 1 ? t('book.volumes') : t('book.contents')}</h2>
+          <Card>
+            <ul className="hl-list">
+              {b.volumes.map((v) => (
+                <ListRow
+                  key={v.id}
+                  href={L.volume(b.slug, v.number)}
+                  title={`${t('book.volume')} ${v.number}`}
+                  subtitle={v.sections
+                    .map((s) => pickTitle(s.title, locale).text)
+                    .filter(Boolean)
+                    .slice(0, 3)
+                    .join(' · ')}
+                  meta={
+                    b.kind === 'text'
+                      ? `${v.pageCount} ${t('book.pages')}`
+                      : `${v.sections.reduce((n, s) => n + s.hadithCount, 0)} ${t('book.hadith')}`
+                  }
+                />
+              ))}
+            </ul>
+          </Card>
+        </section>
+      ) : null}
     </div>
   );
 }

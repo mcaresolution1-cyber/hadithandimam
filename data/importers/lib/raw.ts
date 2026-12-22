@@ -7,6 +7,12 @@ import { fileURLToPath } from 'node:url';
 export const RAW_DIR =
   process.env.RAW_DIR ?? resolve(dirname(fileURLToPath(import.meta.url)), '../../raw');
 
+/** Committed test fixtures (data/importers/__fixtures__), same path from source and from dist. */
+export const FIXTURES_DIR = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  '../../importers/__fixtures__',
+);
+
 export const sha256 = (buf: Buffer | string) => createHash('sha256').update(buf).digest('hex');
 
 interface ManifestEntry {

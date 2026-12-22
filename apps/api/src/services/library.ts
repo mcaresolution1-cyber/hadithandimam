@@ -178,7 +178,7 @@ async function visibleBookBy(db: Db, cond: SQL, cfg: ServiceConfig) {
 export async function getBook(db: Db, slug: string, cfg: ServiceConfig) {
   const b = await visibleBookBy(db, sql`b.slug = ${slug}`, cfg);
   if (!b) return null;
-  const [structure, pages, translators] = await Promise.all([
+  const [structure, pages, translators, pdfs] = await Promise.all([
     rows<Record<string, unknown>>(
       db,
       sql`select v.id, v.number, v.title_ar, v.title_en,
@@ -198,6 +198,23 @@ export async function getBook(db: Db, slug: string, cfg: ServiceConfig) {
           from translations t join hadith h on t.entity_type = 'hadith' and t.entity_id = h.id
           join chapters c on c.id = h.chapter_id join sections se on se.id = c.section_id join volumes v on v.id = se.volume_id
           where v.book_id = ${b.id} and t.review_status <> 'rejected' group by 1, 2, 3 order by 1, 4 desc`,
+    ),
+    rows<{
+      id: number;
+      volume: number | null;
+      pages: number | null;
+      language: string | null;
+      edition: string | null;
+      ocr: number;
+      unreviewed: number;
+    }>(
+      db,
+      sql`select f.id, v.number as volume, f.pages, f.language, f.edition,
+                 count(p.id) filter (where p.ocr_engine <> 'text-layer')::int as ocr,
+                 count(p.id) filter (where p.ocr_engine <> 'text-layer' and p.review_status <> 'approved')::int as unreviewed
+          from pdf_files f left join volumes v on v.id = f.volume_id left join pdf_pages p on p.pdf_id = f.id
+          where f.book_id = ${b.id} and f.ingest_status in ('indexed', 'review')
+          group by f.id, v.number order by v.number nulls first, f.id`,
     ),
   ]);
   const pageCount = new Map(pages.map((p) => [Number(p.volume_id), p.n]));
@@ -241,6 +258,18 @@ export async function getBook(db: Db, slug: string, cfg: ServiceConfig) {
       count: t.n,
     })),
     volumes: [...volumes.values()],
+    pdfs: pdfs.map((f) => ({
+      id: Number(f.id),
+      volume: f.volume,
+      pages: f.pages ?? 0,
+      language: f.language,
+      edition: f.edition,
+      text: (f.ocr === 0
+        ? 'text-layer'
+        : f.unreviewed === 0
+          ? 'ocr-reviewed'
+          : 'ocr-unreviewed') as 'text-layer' | 'ocr-reviewed' | 'ocr-unreviewed',
+    })),
   };
 }
 

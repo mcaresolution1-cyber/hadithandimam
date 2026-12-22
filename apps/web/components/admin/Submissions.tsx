@@ -60,6 +60,15 @@ function SubmissionCard({ locale, s, onDone }: { locale: Locale; s: Item; onDone
   const proposal = p.text ?? p.suggested ?? '';
   const [text, setText] = useState(proposal);
   const [note, setNote] = useState('');
+  const [sourceId, setSourceId] = useState('');
+  const isPdf = s.kind === 'pdf';
+  const sources = useLoad(
+    () =>
+      isPdf && s.status === 'pending'
+        ? browserApi().GET('/v1/admin/sources')
+        : Promise.resolve({ data: undefined }),
+    [isPdf],
+  );
   const decide = async (action: 'approve' | 'reject') => {
     const r = await act(
       browserApi().POST('/v1/admin/submissions/{id}/decision', {
@@ -67,7 +76,8 @@ function SubmissionCard({ locale, s, onDone }: { locale: Locale; s: Item; onDone
         body: {
           action,
           note: note || undefined,
-          text: action === 'approve' && text !== proposal ? text : undefined,
+          text: action === 'approve' && text !== proposal && !isPdf ? text : undefined,
+          sourceId: action === 'approve' && isPdf && sourceId ? Number(sourceId) : undefined,
         },
       }),
       t('admin.saved'),
@@ -89,7 +99,49 @@ function SubmissionCard({ locale, s, onDone }: { locale: Locale; s: Item; onDone
           </>
         ) : null}
       </div>
-      {s.kind === 'book' ? (
+      {isPdf ? (
+        <div className="admin-pdf-sub">
+          <p>
+            <strong>
+              <bdi dir="auto">{p.title}</bdi>
+            </strong>
+            {p.author ? <bdi dir="auto"> · {p.author}</bdi> : null}
+            {p.language ? ` · ${t(`lang.${p.language as 'ar'}`)}` : ''}
+            {p.license ? ` · ${t('admin.licence')}: ${p.license}` : ''}
+            {p.bookSlug ? (
+              <>
+                {' · '}
+                <a href={links(locale).book(p.bookSlug)}>{p.bookSlug}</a>
+              </>
+            ) : null}
+          </p>
+          <p className="admin-pdf-sub__perm">
+            <strong>{t('pdf.permission')}:</strong> <bdi dir="auto">{p.permission}</bdi>
+          </p>
+          {pending ? (
+            <>
+              <label className="admin-check" htmlFor={`src-${s.id}`}>
+                {t('admin.sub.chooseSource')}
+              </label>
+              <select
+                id={`src-${s.id}`}
+                className="hl-input"
+                value={sourceId}
+                onChange={(e) => setSourceId(e.target.value)}
+              >
+                <option value="" />
+                {sources.data?.items.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name} · {x.permissionStatus}
+                    {x.license ? ` · ${x.license}` : ''}
+                  </option>
+                ))}
+              </select>
+              <p className="hl-muted">{t('admin.sub.pdfNeedsSource')}</p>
+            </>
+          ) : null}
+        </div>
+      ) : s.kind === 'book' ? (
         <p>
           <strong>
             <bdi dir="auto">{p.title}</bdi>
@@ -141,7 +193,11 @@ function SubmissionCard({ locale, s, onDone }: { locale: Locale; s: Item; onDone
             onChange={(e) => setNote(e.target.value)}
             dir="auto"
           />
-          <Button variant="primary" onClick={() => void decide('approve')}>
+          <Button
+            variant="primary"
+            disabled={isPdf && !sourceId}
+            onClick={() => void decide('approve')}
+          >
             {t('admin.approve')}
           </Button>
           <Button variant="secondary" onClick={() => void decide('reject')}>

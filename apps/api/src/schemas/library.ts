@@ -65,6 +65,18 @@ export const BookDetail = BookSummary.extend({
   license: z.string().nullable(),
   translators: z.array(TranslatorCredit),
   volumes: z.array(VolumeInfo),
+  /** PDF copies of the book (readable ones only), each with how its text was obtained. */
+  pdfs: z.array(
+    z.object({
+      id: z.number().int(),
+      volume: z.number().int().nullable(),
+      pages: z.number().int(),
+      language: z.string().nullable(),
+      edition: z.string().nullable(),
+      /** "text-layer", "ocr-reviewed" (every OCR page reviewed) or "ocr-unreviewed". */
+      text: z.enum(['text-layer', 'ocr-reviewed', 'ocr-unreviewed']),
+    }),
+  ),
 }).meta({ id: 'BookDetail' });
 
 export const BookContext = z

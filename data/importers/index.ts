@@ -12,3 +12,7 @@ export {
   StaleDiffError,
   type SyncChange,
 } from './sync-thaqalayn.js';
+export * from './pdf/text.js';
+export * from './pdf/tools.js';
+export * from './pdf/pipeline.js';
+export * from './pdf/fixtures.js';

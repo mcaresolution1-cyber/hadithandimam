@@ -8,6 +8,7 @@ export const links = (locale: Locale) => ({
   chapter: (slug: string, p: { volume: number; section: number; chapter: number }) =>
     `/${locale}/book/${slug}/${p.volume}/${p.section}/${p.chapter}`,
   page: (slug: string, vol: number, page: number) => `/${locale}/book/${slug}/${vol}/page/${page}`,
+  pdf: (id: number, page?: number) => `/${locale}/pdf/${id}${page ? `?page=${page}` : ''}`,
   hadith: (id: number) => `/${locale}/hadith/${id}`,
   narrator: (id: number) => `/${locale}/narrator/${id}`,
   quran: (surah?: number, ayah?: number) =>
@@ -23,6 +24,8 @@ export interface Target {
   section?: number;
   chapter?: number;
   page?: number;
+  /** A PDF page: open the PDF reader. */
+  pdf?: number;
   hadith?: number;
   surah?: number;
   ayah?: number;
@@ -34,6 +37,7 @@ export function hrefOf(locale: Locale, t: Target): string {
   if (t.hadith) return L.hadith(t.hadith);
   if (t.surah) return L.quran(t.surah, t.ayah);
   if (t.dua) return L.duas(t.dua);
+  if (t.pdf) return L.pdf(t.pdf, t.page);
   if (t.book && t.page != null) return L.page(t.book, t.volume ?? 1, t.page);
   if (t.book && t.chapter != null && t.section != null)
     return L.chapter(t.book, { volume: t.volume ?? 1, section: t.section, chapter: t.chapter });

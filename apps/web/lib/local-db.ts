@@ -8,7 +8,7 @@ import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
  */
 /** Same shape as the API's EntityRef, so local items sync without translation. */
 export interface EntityRef {
-  type: 'book' | 'chapter' | 'hadith' | 'book_page' | 'ayah' | 'dua';
+  type: 'book' | 'chapter' | 'hadith' | 'book_page' | 'pdf_page' | 'ayah' | 'dua';
   id: number;
 }
 

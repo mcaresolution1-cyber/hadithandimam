@@ -63,6 +63,40 @@ Qarai and Muhammad Sarwar. Use `--editions` to choose others.
 pages. One section per volume. `bookscollection-meta.ts` gives every book a Latin slug, English
 title and category; second editions of Thaqalayn books get a `-text` suffix (e.g. `al-kafi-text`).
 
+## PDF ingestion (milestone 10)
+
+`data/importers/pdf/` turns a PDF into page images, page text, search documents and Ask chunks.
+It needs poppler (`pdfinfo`, `pdftotext`, `pdftoppm`) and Tesseract 5 with `ara`, `urd` and `fas`
+data (`apt-get install poppler-utils tesseract-ocr tesseract-ocr-ara tesseract-ocr-urd
+tesseract-ocr-fas`; the workers image installs them).
+
+1. **Register**: the file is checked (`%PDF-`), stored at `pdf-src/<sha256>.pdf` and deduplicated
+   per book.
+2. **Text layer**: `pdftotext` per page. A layer counts when half the pages have 30+ letters, and
+   it is trusted only if OCR of the two fullest pages agrees with it (token overlap at least
+   0.75). Arabic text layers are often garbled (presentation forms, broken word order), and such a
+   layer is replaced by OCR.
+3. **OCR**: pages are rendered at 300 dpi and read with `tesseract --psm 6` (`ar` → `ara`, `ur` →
+   `urd+ara`, `fa` → `fas+ara`). Lines of stray diacritics are dropped by height. Each line keeps
+   its confidence.
+4. **Store**: a 150 dpi display JPEG and a thumbnail per page. Text-layer pages are approved;
+   OCR pages wait for review.
+5. **Index**: running heads and page numbers are stripped, the text is normalised for search,
+   one Ask chunk is written per page with its citation, and the `pages` index is updated. The
+   PDF ends in `review` while any page is below `OCR_REVIEW_THRESHOLD` (default 0.85), else
+   `indexed`.
+
+Re-running never overwrites a page a reviewer corrected. Progress and errors are written to the
+PDF's log (shown in the admin).
+
+```bash
+pnpm run import pdf-fixtures   # two 2-page test PDFs of Al-Kafi vol. 1 (also part of seed:dev)
+node data/scripts/make-pdf-fixtures.cjs   # regenerate them (Chromium + Amiri)
+```
+
+The fixtures are typeset from the Thaqalayn fixture rows (CC BY 4.0): one scan (image only) and
+one with a text layer. The book is marked as a test fixture.
+
 ## Known limitations
 
 - **Page numbers in text books are file-sequence numbers** (page 1 = the first block of the file).
@@ -72,3 +106,6 @@ title and category; second editions of Thaqalayn books get a `-text` suffix (e.g
   can appear more than once. Merging and translating authors is an admin task (milestone 9).
 - **Urdu surah names** are not in any cleared source and are left empty.
 - **Duas and ziyarat** have no cleared source yet, so nothing is imported for them.
+- **OCR quality**: Tesseract reads clean modern Naskh well (about 0.6–0.9 confidence on the
+  fixtures) but struggles with dense vowel marks, Nastaliq and old lithographs. Every OCR page is
+  marked unreviewed until a reviewer approves it.

@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@hl/db": "workspace:*",
-    "@hl/shared": "workspace:*"
+    "@hl/shared": "workspace:*",
+    "@hl/storage": "workspace:*"
   }
 }

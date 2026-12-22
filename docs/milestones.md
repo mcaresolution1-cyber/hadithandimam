@@ -12,8 +12,8 @@
 | 7   | Search                                                                    | done        |
 | 8   | PWA                                                                       | done        |
 | 9   | Admin + translation                                                       | done        |
-| 10  | PDF + OCR                                                                 | next        |
-| 11  | Dictionary                                                                | not started |
+| 10  | PDF + OCR                                                                 | done        |
+| 11  | Dictionary                                                                | next        |
 | 12  | Audio                                                                     | not started |
 | 13  | Ask AI                                                                    | not started |
 | 14  | Hardening                                                                 | not started |
@@ -304,3 +304,59 @@ Not done or stubbed:
 - A new chapter upstream needs a full import; the sync proposes only hadith in known chapters.
 - Known intermittent: one Playwright run in about 80 saw a page error on the phone layout during
   the reader flow (it did not recur in 78 repeated runs); recorded for milestone 14.
+
+## Milestone 10: PDF library and OCR
+
+Built:
+
+- `@hl/storage`: one interface for object storage, with S3/R2 (`S3_ENDPOINT`, `S3_BUCKET`, path
+  style; SeaweedFS locally) and a local-folder fallback (`STORAGE_DIR`) that is refused in
+  production. The API serves PDF files and page images from it; nothing is public in the bucket.
+- Ingestion pipeline (`data/importers/pdf/`, run by the workers' `ocr` queue): stores the file
+  by SHA-256, reads the text layer with poppler, and trusts it only if Tesseract OCR of the two
+  fullest pages agrees with it. Arabic text layers written by many tools are garbled; the
+  fixture's measured 0.59 against 0.89 for clean text. Otherwise every page is OCR'd at 300 dpi
+  (`ara`, `urd+ara`, `fas+ara`) with per-line confidence, and lines of stray vowel marks are
+  dropped. Display and thumbnail JPEGs per page; running heads and page numbers stripped from the
+  search text; one Ask chunk per page with its citation; status `review` while any page is under
+  `OCR_REVIEW_THRESHOLD`. A re-run never overwrites a page a reviewer corrected.
+- Search: PDF pages join the `pages` index (`pdf_page` hits, filterable by `ocr` trust) and the
+  Postgres fallback.
+- PDF reader (`/{locale}/pdf/{id}?page=n`): page image with zoom, paper/sepia/night, page jump,
+  arrow keys (mirrored for right-to-left books), thumbnails, search inside the book, the page
+  text with its trust badge (digital text, OCR reviewed, OCR not yet reviewed), confidence and
+  the lines the OCR was unsure of, citation copy, PDF download, bookmarks and reading progress
+  (entity type `pdf_page`). Signed-in readers can machine-translate a page into Urdu or English:
+  cached per page, shown side by side with the amber "Machine · pending review" badge, rate
+  limited, and stopped by `AI_DAILY_BUDGET`. Book pages list their PDF copies.
+- Admin: PDFs (upload against an existing book, or a new draft book under a licence-register
+  source; an ingestion monitor with status, log and "run again") and OCR review (page image
+  beside editable text, least confident first, approve or reject). Readers can offer a PDF from
+  the requests page with a required rights statement; an admin approves it against a source,
+  which creates a draft book and starts OCR. Publishing stays behind the licence gate.
+- Test fixtures: two 2-page PDFs typeset from the Thaqalayn fixture rows (CC BY 4.0), one scanned
+  and one with a text layer, imported as a published book clearly titled "test fixture"
+  (`pnpm run import pdf-fixtures`, also run by `seed:dev`).
+- Database: migrations 0006 (ingest log, thumbnails, reviewer on pages) and 0007 (index).
+- CI and the workers image install poppler and Tesseract with Arabic, Urdu and Persian.
+
+Verified: 4 storage tests (one live S3 round trip against SeaweedFS when `S3_TEST_ENDPOINT` is
+set); 11 pipeline tests (text utilities, registration and dedupe, a trusted text layer, a
+garbled layer caught by the OCR check, real Tesseract OCR of the scan, reviewer corrections kept
+on re-ingest); 11 API tests (visibility, pages, images, search, translate with cache, budget and
+no-provider 503s, uploads with 413, admin roles, OCR approval, PDF submissions approved into a
+draft book); one Playwright spec (a guest reads, pages and searches; a reader translates a page;
+a reviewer approves an OCR page; the fixture rows are put back afterwards). Full suite:
+24 passed. CI: 206 unit and integration tests.
+
+Not done or stubbed:
+
+- OCR is Tesseract only. On the clean fixtures it reaches 0.55–0.65 mean confidence and misreads
+  some vowelled words; Nastaliq Urdu and old lithographs will be worse. Every OCR page is marked
+  unreviewed until a reviewer approves it, and the reader always shows the page image.
+- `OCR_ENGINE` is read for documentation only; there is no second engine behind it yet.
+- Page translation uses the dev fallback here (no Gemini key), so the stored text is the
+  labelled placeholder.
+- Large PDFs are processed in one job (a page pool of 2). There is no resume from the middle of a
+  failed run; "run again" starts over, and the pages already corrected are kept.
+- The PDF reader is not available offline (milestone 8 offline packs cover text books only).

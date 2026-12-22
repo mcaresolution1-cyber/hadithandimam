@@ -35,6 +35,8 @@
                   "rate_limited",
                   "unauthorized",
                   "forbidden",
+                  "too_large",
+                  "unavailable",
                   "internal"
                 ]
               },
@@ -501,6 +503,7 @@
               "chapter",
               "hadith",
               "book_page",
+              "pdf_page",
               "ayah",
               "dua"
             ]
@@ -559,6 +562,11 @@
           },
           "dua": {
             "type": "string"
+          },
+          "pdf": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
           }
         },
         "description": "Where the entity sits; clients build their own links from it"
@@ -1507,6 +1515,64 @@
             "items": {
               "$ref": "#/components/schemas/VolumeInfoInput"
             }
+          },
+          "pdfs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "volume": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "pages": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "language": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "edition": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "enum": [
+                    "text-layer",
+                    "ocr-reviewed",
+                    "ocr-unreviewed"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "volume",
+                "pages",
+                "language",
+                "edition",
+                "text"
+              ]
+            }
           }
         },
         "required": [
@@ -1524,7 +1590,8 @@
           "description",
           "license",
           "translators",
-          "volumes"
+          "volumes",
+          "pdfs"
         ]
       },
       "BookContextInput": {
@@ -2745,6 +2812,11 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "pdf": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "hadith": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -3099,6 +3171,230 @@
           "createdAt"
         ]
       },
+      "AdminPdfInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "book": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "slug",
+              "title",
+              "status"
+            ]
+          },
+          "volume": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "pages": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "edition": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hasTextLayer": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "extracting",
+              "ocr",
+              "review",
+              "indexed",
+              "failed"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "toReview": {
+            "type": "number"
+          },
+          "reviewed": {
+            "type": "number"
+          },
+          "meanConfidence": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "uploadedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "ingestedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "log": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "string"
+                },
+                "msg": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "at",
+                "msg"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "book",
+          "volume",
+          "pages",
+          "language",
+          "edition",
+          "license",
+          "hasTextLayer",
+          "status",
+          "error",
+          "toReview",
+          "reviewed",
+          "meanConfidence",
+          "uploadedBy",
+          "createdAt",
+          "ingestedAt",
+          "log"
+        ]
+      },
+      "OcrReviewPageInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "pdfId": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "book": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "title"
+            ]
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "engine": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confidence": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "text",
+                "confidence"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "pdfId",
+          "page",
+          "book",
+          "imageUrl",
+          "text",
+          "engine",
+          "confidence",
+          "lines"
+        ]
+      },
       "AdminTranslationInput": {
         "type": "object",
         "properties": {
@@ -3227,6 +3523,315 @@
           "devFallback"
         ]
       },
+      "PdfInfoInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "book": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "object",
+                "properties": {
+                  "ar": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "ur": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "ar",
+                  "en",
+                  "ur"
+                ]
+              }
+            },
+            "required": [
+              "slug",
+              "title"
+            ]
+          },
+          "volume": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "pages": {
+            "type": "number"
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "edition": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "publisher": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "translator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attribution": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "url"
+            ]
+          },
+          "hasTextLayer": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "ocr": {
+            "type": "object",
+            "properties": {
+              "textLayerPages": {
+                "type": "number"
+              },
+              "reviewedPages": {
+                "type": "number"
+              },
+              "unreviewedPages": {
+                "type": "number"
+              },
+              "engine": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "textLayerPages",
+              "reviewedPages",
+              "unreviewedPages",
+              "engine"
+            ]
+          },
+          "fileUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "book",
+          "volume",
+          "pages",
+          "language",
+          "edition",
+          "publisher",
+          "translator",
+          "license",
+          "attribution",
+          "source",
+          "hasTextLayer",
+          "ocr",
+          "fileUrl"
+        ]
+      },
+      "PageTranslationInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "published",
+              "machine",
+              "community"
+            ]
+          },
+          "translator": {
+            "type": "string"
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "lang",
+          "text",
+          "origin",
+          "translator",
+          "model",
+          "reviewStatus"
+        ]
+      },
+      "PdfPageInput": {
+        "type": "object",
+        "properties": {
+          "pdfId": {
+            "type": "number"
+          },
+          "pageId": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pages": {
+            "type": "number"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "thumbUrl": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "badge": {
+            "type": "string",
+            "enum": [
+              "text-layer",
+              "ocr-reviewed",
+              "ocr-unreviewed"
+            ]
+          },
+          "engine": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confidence": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "doubtfulLines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageTranslationInput"
+            }
+          },
+          "citation": {
+            "type": "object",
+            "properties": {
+              "book": {
+                "type": "string"
+              },
+              "volume": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "page": {
+                "type": "number"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "book",
+              "volume",
+              "page",
+              "url"
+            ]
+          }
+        },
+        "required": [
+          "pdfId",
+          "pageId",
+          "page",
+          "pages",
+          "imageUrl",
+          "thumbUrl",
+          "text",
+          "badge",
+          "engine",
+          "confidence",
+          "doubtfulLines",
+          "translations",
+          "citation"
+        ]
+      },
       "ApiInfoInput": {
         "type": "object",
         "properties": {
@@ -3295,6 +3900,40 @@
           "preferredEn",
           "notes",
           "updatedAt"
+        ]
+      },
+      "PdfSearchResultInput": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "hits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "number"
+                },
+                "count": {
+                  "type": "number"
+                },
+                "snippet": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "page",
+                "count",
+                "snippet"
+              ]
+            }
+          }
+        },
+        "required": [
+          "total",
+          "hits"
         ]
       },
       "BookListInput": {
@@ -3636,6 +4275,8 @@
                   "rate_limited",
                   "unauthorized",
                   "forbidden",
+                  "too_large",
+                  "unavailable",
                   "internal"
                 ]
               },
@@ -4117,6 +4758,7 @@
               "chapter",
               "hadith",
               "book_page",
+              "pdf_page",
               "ayah",
               "dua"
             ]
@@ -4176,6 +4818,11 @@
           },
           "dua": {
             "type": "string"
+          },
+          "pdf": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
           }
         },
         "additionalProperties": false,
@@ -5176,6 +5823,65 @@
             "items": {
               "$ref": "#/components/schemas/VolumeInfo"
             }
+          },
+          "pdfs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "volume": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "pages": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "language": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "edition": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "enum": [
+                    "text-layer",
+                    "ocr-reviewed",
+                    "ocr-unreviewed"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "volume",
+                "pages",
+                "language",
+                "edition",
+                "text"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -5193,7 +5899,8 @@
           "description",
           "license",
           "translators",
-          "volumes"
+          "volumes",
+          "pdfs"
         ],
         "additionalProperties": false
       },
@@ -6446,6 +7153,11 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "pdf": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "hadith": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -6811,6 +7523,236 @@
         ],
         "additionalProperties": false
       },
+      "AdminPdf": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "book": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "slug",
+              "title",
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          "volume": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "pages": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "edition": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hasTextLayer": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "extracting",
+              "ocr",
+              "review",
+              "indexed",
+              "failed"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "toReview": {
+            "type": "number"
+          },
+          "reviewed": {
+            "type": "number"
+          },
+          "meanConfidence": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "uploadedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "ingestedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "log": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "string"
+                },
+                "msg": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "at",
+                "msg"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "book",
+          "volume",
+          "pages",
+          "language",
+          "edition",
+          "license",
+          "hasTextLayer",
+          "status",
+          "error",
+          "toReview",
+          "reviewed",
+          "meanConfidence",
+          "uploadedBy",
+          "createdAt",
+          "ingestedAt",
+          "log"
+        ],
+        "additionalProperties": false
+      },
+      "OcrReviewPage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "pdfId": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "book": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "engine": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confidence": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "text",
+                "confidence"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "pdfId",
+          "page",
+          "book",
+          "imageUrl",
+          "text",
+          "engine",
+          "confidence",
+          "lines"
+        ],
+        "additionalProperties": false
+      },
       "AdminTranslation": {
         "type": "object",
         "properties": {
@@ -6941,6 +7883,323 @@
         ],
         "additionalProperties": false
       },
+      "PdfInfo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "book": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "object",
+                "properties": {
+                  "ar": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "ur": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "ar",
+                  "en",
+                  "ur"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "slug",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "volume": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "pages": {
+            "type": "number"
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "edition": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "publisher": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "translator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attribution": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          "hasTextLayer": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "ocr": {
+            "type": "object",
+            "properties": {
+              "textLayerPages": {
+                "type": "number"
+              },
+              "reviewedPages": {
+                "type": "number"
+              },
+              "unreviewedPages": {
+                "type": "number"
+              },
+              "engine": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "textLayerPages",
+              "reviewedPages",
+              "unreviewedPages",
+              "engine"
+            ],
+            "additionalProperties": false
+          },
+          "fileUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "book",
+          "volume",
+          "pages",
+          "language",
+          "edition",
+          "publisher",
+          "translator",
+          "license",
+          "attribution",
+          "source",
+          "hasTextLayer",
+          "ocr",
+          "fileUrl"
+        ],
+        "additionalProperties": false
+      },
+      "PageTranslation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "published",
+              "machine",
+              "community"
+            ]
+          },
+          "translator": {
+            "type": "string"
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "lang",
+          "text",
+          "origin",
+          "translator",
+          "model",
+          "reviewStatus"
+        ],
+        "additionalProperties": false
+      },
+      "PdfPage": {
+        "type": "object",
+        "properties": {
+          "pdfId": {
+            "type": "number"
+          },
+          "pageId": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pages": {
+            "type": "number"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "thumbUrl": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "badge": {
+            "type": "string",
+            "enum": [
+              "text-layer",
+              "ocr-reviewed",
+              "ocr-unreviewed"
+            ]
+          },
+          "engine": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confidence": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "doubtfulLines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageTranslation"
+            }
+          },
+          "citation": {
+            "type": "object",
+            "properties": {
+              "book": {
+                "type": "string"
+              },
+              "volume": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "page": {
+                "type": "number"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "book",
+              "volume",
+              "page",
+              "url"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "pdfId",
+          "pageId",
+          "page",
+          "pages",
+          "imageUrl",
+          "thumbUrl",
+          "text",
+          "badge",
+          "engine",
+          "confidence",
+          "doubtfulLines",
+          "translations",
+          "citation"
+        ],
+        "additionalProperties": false
+      },
       "ApiInfo": {
         "type": "object",
         "properties": {
@@ -7011,6 +8270,42 @@
           "preferredEn",
           "notes",
           "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "PdfSearchResult": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "hits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "number"
+                },
+                "count": {
+                  "type": "number"
+                },
+                "snippet": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "page",
+                "count",
+                "snippet"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "total",
+          "hits"
         ],
         "additionalProperties": false
       },
@@ -9128,6 +10423,7 @@
                 "chapter",
                 "hadith",
                 "book_page",
+                "pdf_page",
                 "ayah",
                 "dua"
               ]
@@ -9465,6 +10761,7 @@
                 "chapter",
                 "hadith",
                 "book_page",
+                "pdf_page",
                 "ayah",
                 "dua"
               ]
@@ -11428,6 +12725,105 @@
         }
       }
     },
+    "/v1/submissions/pdf": {
+      "post": {
+        "operationId": "submitPdf",
+        "summary": "Offer a PDF (multipart/form-data): `file`, `title`, `language` (ar, ur, fa, en), `permission` (who holds the rights and what they allow), optional `author`, `license`, `url`, `note`. It is stored privately; nothing is processed or published until an admin approves it and records the source and licence.",
+        "tags": [
+          "contribute"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Submission"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/submissions": {
       "post": {
         "operationId": "createSubmission",
@@ -12980,6 +14376,11 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 20000
+                  },
+                  "sourceId": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
                   }
                 },
                 "required": [
@@ -14388,6 +15789,167 @@
             }
           }
         }
+      },
+      "post": {
+        "operationId": "adminCreateSource",
+        "summary": "Add a source to the licence register (e.g. a library or family that gave written permission). A blank licence means none is stated: such a source cannot be cleared for publishing (admin).",
+        "tags": [
+          "admin"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]{1,60}$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "url": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "format": "uri"
+                  },
+                  "license": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "attributionText": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "permissionStatus": {
+                    "default": "pending",
+                    "type": "string",
+                    "enum": [
+                      "cleared",
+                      "pending",
+                      "denied"
+                    ]
+                  },
+                  "commercialOk": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 4000
+                  }
+                },
+                "required": [
+                  "key",
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/admin/sources/{id}": {
@@ -15544,6 +17106,1240 @@
             }
           },
           "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pdfs/{id}": {
+      "get": {
+        "operationId": "getPdf",
+        "summary": "A PDF: book, edition, licence and how its text was obtained",
+        "tags": [
+          "pdf"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PdfInfo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pdfs/{id}/pages/{n}": {
+      "get": {
+        "operationId": "getPdfPage",
+        "summary": "One page: image URLs, its text with a trust badge (text layer, OCR reviewed or unreviewed) and cached translations. Machine translations carry their review status; rejected ones are never shown.",
+        "tags": [
+          "pdf"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "n",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PdfPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pdfs/{id}/pages/{n}/image": {
+      "get": {
+        "operationId": "getPdfPageImage",
+        "summary": "Page image (JPEG, 150 dpi)",
+        "tags": [
+          "pdf"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "n",
+            "required": true
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pdfs/{id}/pages/{n}/thumb": {
+      "get": {
+        "operationId": "getPdfPageThumb",
+        "summary": "Page thumbnail (JPEG)",
+        "tags": [
+          "pdf"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "n",
+            "required": true
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pdfs/{id}/file": {
+      "get": {
+        "operationId": "getPdfFile",
+        "summary": "The original PDF file",
+        "tags": [
+          "pdf"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pdfs/{id}/search": {
+      "get": {
+        "operationId": "searchPdf",
+        "summary": "Search inside one PDF. Arabic and Urdu are normalised (diacritics, letter forms) on both sides. Matches are marked with U+E000 … U+E001.",
+        "tags": [
+          "pdf"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 200
+            },
+            "in": "query",
+            "name": "q",
+            "required": true
+          },
+          {
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PdfSearchResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pdfs/{id}/pages/{n}/translate": {
+      "post": {
+        "operationId": "translatePdfPage",
+        "summary": "Machine-translate one page to Urdu or English (signed-in readers). Cached per page and language: later readers get the stored text. Shown as \"Machine translated · pending review\" until a reviewer approves it. 503 when AI is off or today’s AI budget is spent.",
+        "tags": [
+          "pdf"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lang": {
+                    "type": "string",
+                    "enum": [
+                      "ur",
+                      "en"
+                    ]
+                  }
+                },
+                "required": [
+                  "lang"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "n",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "translation": {
+                      "$ref": "#/components/schemas/PageTranslation"
+                    }
+                  },
+                  "required": [
+                    "cached",
+                    "translation"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "translation": {
+                      "$ref": "#/components/schemas/PageTranslation"
+                    }
+                  },
+                  "required": [
+                    "cached",
+                    "translation"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/pdfs": {
+      "get": {
+        "operationId": "adminListPdfs",
+        "summary": "Ingestion monitor: every PDF with its status, log and review counts (reviewer)",
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "queued",
+                "extracting",
+                "ocr",
+                "review",
+                "indexed",
+                "failed"
+              ]
+            },
+            "in": "query",
+            "name": "status",
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminPdf"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "adminUploadPdf",
+        "summary": "Upload a PDF (multipart/form-data): `file`, `language` (ar, ur, fa, en), optional `license`, `edition`, `publisher`, `translator`, `volume`, and either `bookId` or a new draft book (`titleAr`, `titleEn`, `sourceId`). The original is stored, then text extraction or OCR runs in the workers (admin).",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "bookSlug": {
+                      "type": "string"
+                    },
+                    "existing": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "bookSlug",
+                    "existing"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/pdfs/{id}/reingest": {
+      "post": {
+        "operationId": "adminReingestPdf",
+        "summary": "Run extraction and OCR again. Pages a reviewer saved keep their text (admin).",
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "queued": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "queued"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/pdfs/{id}/pages/{n}/image": {
+      "get": {
+        "operationId": "adminPdfPageImage",
+        "summary": "Page image of any PDF, published or not (reviewer)",
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "n",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/ocr-review": {
+      "get": {
+        "operationId": "adminOcrQueue",
+        "summary": "OCR review queue: unreviewed OCR pages, least confident first, with the page image beside the text (reviewer)",
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "pdf",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "in": "query",
+            "name": "below",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 10,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "number"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OcrReviewPage"
+                      }
+                    }
+                  },
+                  "required": [
+                    "total",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/ocr-review/{id}": {
+      "post": {
+        "operationId": "adminReviewOcrPage",
+        "summary": "Approve a page (optionally with corrected text; the engine output stays in ocr_lines) or reject it (its text is left out of search and Ask). Re-ingestion never overwrites a reviewed page (reviewer).",
+        "tags": [
+          "admin"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "approve",
+                      "reject"
+                    ]
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50000
+                  }
+                },
+                "required": [
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "pdfStatus": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "pdfStatus"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
             "description": "Default Response",
             "content": {
               "application/json": {
@@ -16886,6 +19682,10 @@
     {
       "name": "me",
       "description": "The signed-in reader: profile, bookmarks, notes, progress, sync"
+    },
+    {
+      "name": "pdf",
+      "description": "PDF library: pages as images with their text (text layer or OCR, with a trust badge), in-book search, cached page translation"
     },
     {
       "name": "contribute",

@@ -19,6 +19,7 @@
     "@hl/db": "workspace:*",
     "@hl/search": "workspace:*",
     "@hl/shared": "workspace:*",
+    "@hl/storage": "workspace:*",
     "bullmq": "^5.60.0",
     "ioredis": "^5.8.0"
   }

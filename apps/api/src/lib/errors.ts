@@ -5,6 +5,8 @@ export type ErrorCode =
   | 'rate_limited'
   | 'unauthorized'
   | 'forbidden'
+  | 'too_large'
+  | 'unavailable'
   | 'internal';
 
 export class ApiError extends Error {

@@ -137,6 +137,42 @@ job queue (`REDIS_URL`), routes that need workers answer 503.
 Translations now carry `reviewedBy: { name, at }` for approved machine and community
 translations (reviewer credit, spec §7.5).
 
+## PDFs and OCR (milestone 10)
+
+PDF routes are registered only when object storage is configured (S3/R2, or `STORAGE_DIR` in
+development). A PDF is visible when its book is visible and its ingestion reached `review` or
+`indexed`.
+
+- `GET /v1/pdfs/{id}`: book, volume, page count, language, edition, publisher, translator,
+  licence and attribution, source, `hasTextLayer`, and OCR counts (`reviewedPages`,
+  `unreviewedPages`, `engine`).
+- `GET /v1/pdfs/{id}/pages/{n}`: `pageId` (bookmarks and progress use entity type `pdf_page`),
+  image and thumbnail URLs, the page text with its trust badge (`text-layer`, `ocr-reviewed`,
+  `ocr-unreviewed`), engine, confidence, `doubtfulLines` (OCR lines under 60%), translations and
+  a citation. `…/image` and `…/thumb` are JPEGs; `GET /v1/pdfs/{id}/file` is the original.
+- `GET /v1/pdfs/{id}/search?q`: pages matching the normalised query, with snippets (`\uE000` and
+  `\uE001` mark matches).
+- `POST /v1/pdfs/{id}/pages/{n}/translate {lang: ur|en}` (signed in, 30 an hour): returns the
+  cached translation (200) or makes one (201). Machine translations are stored `pending` and shown
+  with the amber badge until a reviewer approves them. 503 when no AI provider is configured or
+  `AI_DAILY_BUDGET` (USD per day, shared with Ask) is spent.
+- `POST /v1/submissions/pdf` (multipart; signed in, 5 an hour, 5 pending): `file`, `title`,
+  `language`, `permission` (required: who holds the rights and what they allow), `author`,
+  `license`, `url`, `note`. The file is stored privately; nothing is published.
+- Search: page hits from PDFs come back with `kind: "pdf_page"` and `target.pdf`.
+
+| Route                                                       | Role     | What                                                                                                                      |
+| ----------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/admin/pdfs?status`                                 | reviewer | Ingestion monitor: status, log, pages to review, mean confidence                                                          |
+| `POST /v1/admin/pdfs` (multipart)                           | admin    | Upload for `bookId`, or create a draft book from `titleAr` + `sourceId`; queues extraction and OCR                        |
+| `POST /v1/admin/pdfs/{id}/reingest`                         | admin    | Run again; pages a reviewer has corrected keep their text                                                                 |
+| `GET /v1/admin/ocr-review?pdf&below&limit`                  | reviewer | Unreviewed OCR pages, least confident first, with line confidences                                                        |
+| `POST /v1/admin/ocr-review/{id} {action, text?}`            | reviewer | Approve (optionally corrected) or reject; rejected pages leave search and Ask. The PDF becomes `indexed` when none remain |
+| `POST /v1/admin/sources`                                    | admin    | Add a licence-register entry; `cleared` needs a licence                                                                   |
+| `POST /v1/admin/submissions/{id}/decision {sourceId}` (PDF) | admin    | Approving a PDF submission creates a draft book under that source and starts OCR                                          |
+
+Uploads over `PDF_UPLOAD_MAX_MB` answer 413 (`too_large`).
+
 ## Rules every content route follows
 
 - **Only licensed content is served.** A book is visible when it is `published`, its source is

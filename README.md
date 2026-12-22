@@ -24,7 +24,10 @@ docs/           ADRs, licence register, runbook
 
 ## Quick start
 
-Needs Node 22, pnpm 10 and Docker.
+Needs Node 22, pnpm 10 and Docker. PDF ingestion also needs poppler and Tesseract with Arabic,
+Urdu and Persian data (`apt-get install poppler-utils tesseract-ocr tesseract-ocr-ara
+tesseract-ocr-urd tesseract-ocr-fas`, or `brew install poppler tesseract tesseract-lang`); without
+them the PDF fixtures are skipped and their tests are skipped.
 
 ```bash
 cp .env.example .env
@@ -33,7 +36,7 @@ pnpm infra:up          # postgres+pgvector, redis, meilisearch, local S3
 pnpm build
 pnpm db:migrate
 pnpm db:seed           # licence register
-pnpm seed:dev          # fixture book + a small real subset (downloads once into data/raw)
+pnpm seed:dev          # fixture book, sample PDFs + a small real subset (downloads once into data/raw)
 pnpm run import all    # optional: the full library, ~2 minutes
 pnpm search:reindex    # build the Meilisearch indexes
 pnpm dev               # api :4000, web :3000, workers
@@ -47,6 +50,10 @@ pnpm translate --lang ur --book al-kafi --limit 50
 pnpm translate --lang ur --batch       # Gemini Batch API, about half the price
 pnpm translate --collect               # store finished batch results
 ```
+
+PDFs: admins upload them at `/admin/pdfs` (text extraction and OCR run in the workers' `ocr`
+queue) and review OCR at `/admin/ocr`; readers can offer one from `/requests`. See
+[docs/data-import.md](docs/data-import.md#pdf-ingestion-milestone-10).
 
 Full stack in containers: `docker compose -f infra/docker-compose.yml --profile app up -d --build`.
 

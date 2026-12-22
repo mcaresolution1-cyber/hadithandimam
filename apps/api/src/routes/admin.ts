@@ -12,6 +12,9 @@ import { ErrorBody } from '../schemas/common.js';
 import { notify } from '../notify/notify.js';
 import type { PushSender } from '../notify/push.js';
 import { Submission, toSubmission, type SubmissionRow } from './contrib.js';
+import { createPdfBook } from './pdf-admin.js';
+import { registerPdf } from '@hl/data';
+import type { Storage } from '@hl/storage';
 
 const security: { [k: string]: string[] }[] = [{ bearerAuth: [] }, { cookieAuth: [] }];
 const errors = {
@@ -86,7 +89,8 @@ export const adminRoutes: FastifyPluginAsync<{
   db: Db;
   jobs: JobQueue | null;
   push: PushSender | null;
-}> = async (app, { db, jobs, push }) => {
+  storage?: Storage | null;
+}> = async (app, { db, jobs, push, storage }) => {
   const r = app.withTypeProvider<ZodTypeProvider>();
   // Everything here is per-user and changes often.
   app.addHook('onSend', async (_req, reply) => {
@@ -114,7 +118,7 @@ export const adminRoutes: FastifyPluginAsync<{
   };
   const needJobs = () => {
     if (!jobs)
-      throw new ApiError(503, 'internal', 'Background jobs are not configured (REDIS_URL)');
+      throw new ApiError(503, 'unavailable', 'Background jobs are not configured (REDIS_URL)');
   };
 
   // ---- Dashboard ----
@@ -439,12 +443,15 @@ export const adminRoutes: FastifyPluginAsync<{
           note: z.string().trim().max(2000).optional(),
           /** Reviewer's final wording, replacing the suggestion when applied. */
           text: z.string().trim().min(1).max(20000).optional(),
+          /** PDF submissions: the licence-register source to file the new draft book under (admin). */
+          sourceId: z.number().int().positive().optional(),
         }),
         response: { 200: z.object({ status: z.string(), applied: z.boolean() }), ...errors },
       },
     },
     async (req) => {
       const user = requireRole(req, 'reviewer');
+      let pdfId: number | null = null;
       const out = await db.transaction(async (tx) => {
         const [s] = (await tx.execute(sql`select s.*, u.name as user_name from submissions s
           join users u on u.id = s.user_id where s.id = ${req.params.id} for update of s`)) as unknown as (SubmissionRow & {
@@ -457,7 +464,35 @@ export const adminRoutes: FastifyPluginAsync<{
         const p = s.payload as Record<string, unknown>;
         let applied = false;
         let touched: [string, number] | null = null;
-        if (status === 'approved' && s.kind === 'translation') {
+        if (status === 'approved' && s.kind === 'pdf') {
+          // A PDF becomes a draft book under a source an admin chose; publishing is a separate step.
+          if (user.role !== 'admin')
+            throw new ApiError(403, 'forbidden', 'Only admins approve PDFs');
+          if (!req.body.sourceId)
+            throw badRequest('Choose the source (licence register) for this PDF');
+          if (!storage) throw new ApiError(503, 'unavailable', 'File storage is not configured');
+          const file = await storage.get(String(p.r2Key));
+          if (!file)
+            throw new ApiError(409, 'conflict', 'The uploaded file is missing from storage');
+          const t = tx as unknown as Db;
+          const book = await createPdfBook(t, {
+            titleAr: String(p.title),
+            titleEn: null,
+            sourceId: req.body.sourceId,
+            license: (p.license as string) ?? null,
+          });
+          const reg = await registerPdf(t, storage, {
+            bookId: book.id,
+            file,
+            language: String(p.language),
+            license: (p.license as string) ?? null,
+            uploadedBy: s.user_id,
+          });
+          pdfId = Number(reg.id);
+          await tx.execute(sql`update submissions set payload = payload || ${JSON.stringify({ bookSlug: book.slug, pdfId })}::jsonb
+            where id = ${s.id}`);
+          applied = true;
+        } else if (status === 'approved' && s.kind === 'translation') {
           const text = req.body.text ?? String(p.text);
           await tx.execute(sql`insert into translations (entity_type, entity_id, lang, text, translator, origin,
               review_status, reviewed_by, reviewed_at)
@@ -509,6 +544,7 @@ export const adminRoutes: FastifyPluginAsync<{
         return { status, applied, touched, userId: s.user_id, kind: s.kind };
       });
       if (out.touched) await reindex(out.touched[0], out.touched[1]);
+      if (pdfId) await enqueue('ocr', 'ingest', { pdfId }, `ocr-${pdfId}-${Date.now()}`);
       await notify(db, push, out.userId, {
         type: 'submission',
         title:

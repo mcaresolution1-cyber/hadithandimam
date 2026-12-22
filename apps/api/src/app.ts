@@ -34,6 +34,11 @@ import { searchRoutes } from './routes/search.js';
 import { pushRoutes } from './routes/push.js';
 import { contribRoutes } from './routes/contrib.js';
 import { adminRoutes } from './routes/admin.js';
+import { pdfRoutes } from './routes/pdf.js';
+import { pdfAdminRoutes } from './routes/pdf-admin.js';
+import multipart from '@fastify/multipart';
+import { createStorage, type Storage } from '@hl/storage';
+import { createAiProvider, type AiProvider } from '@hl/ai';
 import type { JobQueue } from './lib/jobs.js';
 import { createPushSender, type PushSender } from './notify/push.js';
 import { Meilisearch } from 'meilisearch';
@@ -58,6 +63,10 @@ export interface AppDeps {
   push?: PushSender | null;
   /** Background job queue (BullMQ); admin actions that need workers answer 503 without it. */
   jobs?: JobQueue | null;
+  /** File storage (R2/S3; a local directory in development). Defaults to the env configuration. */
+  storage?: Storage | null;
+  /** Defaults to Gemini when GEMINI_API_KEY is set, else the labelled dev fallback (null in production). */
+  ai?: AiProvider | null;
 }
 
 function meiliFromEnv(env: Env): Meilisearch | null {
@@ -74,7 +83,9 @@ const STATUS_CODE: Record<number, z.infer<typeof ErrorBody>['error']['code']> = 
   403: 'forbidden',
   404: 'not_found',
   409: 'conflict',
+  413: 'too_large',
   429: 'rate_limited',
+  503: 'unavailable',
 };
 
 export async function buildApp({
@@ -88,6 +99,8 @@ export async function buildApp({
   meili,
   push,
   jobs = null,
+  storage,
+  ai,
 }: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
     logger: logger ? { level: env.NODE_ENV === 'production' ? 'info' : 'debug' } : false,
@@ -132,7 +145,7 @@ export async function buildApp({
       return send(500, 'internal', 'Internal error');
     }
     const status = (err as { statusCode?: number }).statusCode ?? 500;
-    if (status >= 500) {
+    if (status >= 500 && status !== 503) {
       req.log.error({ err }, 'unhandled error');
       return send(500, 'internal', 'Internal error');
     }
@@ -212,6 +225,11 @@ export async function buildApp({
           description: 'The signed-in reader: profile, bookmarks, notes, progress, sync',
         },
         {
+          name: 'pdf',
+          description:
+            'PDF library: pages as images with their text (text layer or OCR, with a trust badge), in-book search, cached page translation',
+        },
+        {
           name: 'contribute',
           description: 'Corrections, translations and book requests from readers (reviewed first)',
         },
@@ -284,8 +302,36 @@ export async function buildApp({
         await v1.register(meRoutes, { db, env });
         const pushSender = push === undefined ? createPushSender(env, app.log) : push;
         await v1.register(pushRoutes, { db, push: pushSender });
-        await v1.register(contribRoutes, { db });
-        await v1.register(adminRoutes, { db, jobs, push: pushSender });
+        let files = storage ?? null;
+        if (storage === undefined)
+          try {
+            files = createStorage(env);
+          } catch (e) {
+            // Production without R2 settings: PDF features are off rather than the API down.
+            app.log.warn({ err: e }, 'file storage not configured: PDF features are off');
+          }
+        const maxUploadBytes = env.PDF_UPLOAD_MAX_MB * 1024 * 1024;
+        await v1.register(multipart, { limits: { fileSize: maxUploadBytes, files: 1 } });
+        await v1.register(contribRoutes, { db, storage: files, maxUploadBytes });
+        await v1.register(adminRoutes, { db, jobs, push: pushSender, storage: files });
+        if (files) {
+          const reviewThreshold = Number(process.env.OCR_REVIEW_THRESHOLD ?? 0.85);
+          await v1.register(pdfRoutes, {
+            db,
+            storage: files,
+            ai: ai === undefined ? createAiProvider(env) : ai,
+            env: cfg.env,
+            aiDailyBudget: env.AI_DAILY_BUDGET,
+            webUrl: cfg.webUrl,
+          });
+          await v1.register(pdfAdminRoutes, {
+            db,
+            storage: files,
+            jobs: jobs ?? null,
+            maxUploadBytes,
+            reviewThreshold,
+          });
+        }
         await v1.register(libraryRoutes, { db, cfg });
         await v1.register(quranRoutes, { db, cfg });
         await v1.register(searchRoutes, {

@@ -1,0 +1,1 @@
+CREATE INDEX "pdf_pages_reviewed_by_idx" ON "pdf_pages" USING btree ("reviewed_by");

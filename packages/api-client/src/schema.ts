@@ -566,6 +566,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/submissions/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Offer a PDF (multipart/form-data): `file`, `title`, `language` (ar, ur, fa, en), `permission` (who holds the rights and what they allow), optional `author`, `license`, `url`, `note`. It is stored privately; nothing is processed or published until an admin approves it and records the source and licence. */
+        post: operations["submitPdf"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/submissions": {
         parameters: {
             query?: never;
@@ -868,7 +885,8 @@ export interface paths {
         /** Licence register: every source with its licence and permission status (admin) */
         get: operations["adminListSources"];
         put?: never;
-        post?: never;
+        /** Add a source to the licence register (e.g. a library or family that gave written permission). A blank licence means none is stated: such a source cannot be cleared for publishing (admin). */
+        post: operations["adminCreateSource"];
         delete?: never;
         options?: never;
         head?: never;
@@ -971,6 +989,211 @@ export interface paths {
         get: operations["adminAuditLog"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/pdfs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A PDF: book, edition, licence and how its text was obtained */
+        get: operations["getPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/pdfs/{id}/pages/{n}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One page: image URLs, its text with a trust badge (text layer, OCR reviewed or unreviewed) and cached translations. Machine translations carry their review status; rejected ones are never shown. */
+        get: operations["getPdfPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/pdfs/{id}/pages/{n}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Page image (JPEG, 150 dpi) */
+        get: operations["getPdfPageImage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/pdfs/{id}/pages/{n}/thumb": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Page thumbnail (JPEG) */
+        get: operations["getPdfPageThumb"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/pdfs/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The original PDF file */
+        get: operations["getPdfFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/pdfs/{id}/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search inside one PDF. Arabic and Urdu are normalised (diacritics, letter forms) on both sides. Matches are marked with U+E000 … U+E001. */
+        get: operations["searchPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/pdfs/{id}/pages/{n}/translate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Machine-translate one page to Urdu or English (signed-in readers). Cached per page and language: later readers get the stored text. Shown as "Machine translated · pending review" until a reviewer approves it. 503 when AI is off or today’s AI budget is spent. */
+        post: operations["translatePdfPage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/pdfs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ingestion monitor: every PDF with its status, log and review counts (reviewer) */
+        get: operations["adminListPdfs"];
+        put?: never;
+        /** Upload a PDF (multipart/form-data): `file`, `language` (ar, ur, fa, en), optional `license`, `edition`, `publisher`, `translator`, `volume`, and either `bookId` or a new draft book (`titleAr`, `titleEn`, `sourceId`). The original is stored, then text extraction or OCR runs in the workers (admin). */
+        post: operations["adminUploadPdf"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/pdfs/{id}/reingest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run extraction and OCR again. Pages a reviewer saved keep their text (admin). */
+        post: operations["adminReingestPdf"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/pdfs/{id}/pages/{n}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Page image of any PDF, published or not (reviewer) */
+        get: operations["adminPdfPageImage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ocr-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** OCR review queue: unreviewed OCR pages, least confident first, with the page image beside the text (reviewer) */
+        get: operations["adminOcrQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ocr-review/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a page (optionally with corrected text; the engine output stays in ocr_lines) or reject it (its text is left out of search and Ask). Re-ingestion never overwrites a reviewed page (reviewer). */
+        post: operations["adminReviewOcrPage"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1310,7 +1533,7 @@ export interface components {
         ErrorInput: {
             error: {
                 /** @enum {string} */
-                code: "bad_request" | "conflict" | "not_found" | "rate_limited" | "unauthorized" | "forbidden" | "internal";
+                code: "bad_request" | "conflict" | "not_found" | "rate_limited" | "unauthorized" | "forbidden" | "too_large" | "unavailable" | "internal";
                 message: string;
                 details?: unknown;
                 requestId?: string;
@@ -1412,7 +1635,7 @@ export interface components {
         };
         EntityRefInput: {
             /** @enum {string} */
-            type: "book" | "chapter" | "hadith" | "book_page" | "ayah" | "dua";
+            type: "book" | "chapter" | "hadith" | "book_page" | "pdf_page" | "ayah" | "dua";
             id: number;
         };
         /** @description Where the entity sits; clients build their own links from it */
@@ -1426,6 +1649,7 @@ export interface components {
             surah?: number;
             ayah?: number;
             dua?: string;
+            pdf?: number;
         };
         BookmarkInput: {
             /** Format: uuid */
@@ -1638,6 +1862,15 @@ export interface components {
             license: string | null;
             translators: components["schemas"]["TranslatorCreditInput"][];
             volumes: components["schemas"]["VolumeInfoInput"][];
+            pdfs: {
+                id: number;
+                volume: number | null;
+                pages: number;
+                language: string | null;
+                edition: string | null;
+                /** @enum {string} */
+                text: "text-layer" | "ocr-reviewed" | "ocr-unreviewed";
+            }[];
         };
         BookContextInput: {
             id: number;
@@ -1868,6 +2101,7 @@ export interface components {
             section?: number;
             chapter?: number;
             page?: number;
+            pdf?: number;
             hadith?: number;
             surah?: number;
             ayah?: number;
@@ -1945,6 +2179,51 @@ export interface components {
             voted: boolean;
             createdAt: string;
         };
+        AdminPdfInput: {
+            id: number;
+            book: {
+                id: number;
+                slug: string;
+                title: string;
+                status: string;
+            };
+            volume: number | null;
+            pages: number | null;
+            language: string | null;
+            edition: string | null;
+            license: string | null;
+            hasTextLayer: boolean | null;
+            /** @enum {string} */
+            status: "queued" | "extracting" | "ocr" | "review" | "indexed" | "failed";
+            error: string | null;
+            toReview: number;
+            reviewed: number;
+            meanConfidence: number | null;
+            uploadedBy: string | null;
+            createdAt: string;
+            ingestedAt: string | null;
+            log: {
+                at: string;
+                msg: string;
+            }[];
+        };
+        OcrReviewPageInput: {
+            id: number;
+            pdfId: number;
+            page: number;
+            book: {
+                slug: string;
+                title: string;
+            };
+            imageUrl: string;
+            text: string;
+            engine: string | null;
+            confidence: number | null;
+            lines: {
+                text: string;
+                confidence: number;
+            }[];
+        };
         AdminTranslationInput: {
             id: number;
             entityType: string;
@@ -1971,6 +2250,69 @@ export interface components {
             /** @description Placeholder from the dev AI fallback, not a translation */
             devFallback: boolean;
         };
+        PdfInfoInput: {
+            id: number;
+            book: {
+                slug: string;
+                title: {
+                    ar: string | null;
+                    en: string | null;
+                    ur: string | null;
+                };
+            };
+            volume: number | null;
+            pages: number;
+            language: string | null;
+            edition: string | null;
+            publisher: string | null;
+            translator: string | null;
+            license: string | null;
+            attribution: string | null;
+            source: {
+                name: string;
+                url: string | null;
+            };
+            hasTextLayer: boolean | null;
+            ocr: {
+                textLayerPages: number;
+                reviewedPages: number;
+                unreviewedPages: number;
+                engine: string | null;
+            };
+            fileUrl: string;
+        };
+        PageTranslationInput: {
+            id: number;
+            lang: string;
+            text: string;
+            /** @enum {string} */
+            origin: "published" | "machine" | "community";
+            translator: string;
+            model: string | null;
+            /** @enum {string} */
+            reviewStatus: "pending" | "approved" | "rejected";
+        };
+        PdfPageInput: {
+            pdfId: number;
+            pageId: number;
+            page: number;
+            pages: number;
+            imageUrl: string;
+            thumbUrl: string;
+            text: string;
+            /** @enum {string} */
+            badge: "text-layer" | "ocr-reviewed" | "ocr-unreviewed";
+            engine: string | null;
+            confidence: number | null;
+            doubtfulLines: string[];
+            translations: components["schemas"]["PageTranslationInput"][];
+            citation: {
+                book: string;
+                volume: number | null;
+                page: number;
+                url: string;
+            };
+        };
         ApiInfoInput: {
             name: string;
             version: string;
@@ -1987,6 +2329,14 @@ export interface components {
             preferredEn: string | null;
             notes: string | null;
             updatedAt: string;
+        };
+        PdfSearchResultInput: {
+            total: number;
+            hits: {
+                page: number;
+                count: number;
+                snippet: string;
+            }[];
         };
         BookListInput: {
             items: components["schemas"]["BookSummaryInput"][];
@@ -2053,7 +2403,7 @@ export interface components {
         Error: {
             error: {
                 /** @enum {string} */
-                code: "bad_request" | "conflict" | "not_found" | "rate_limited" | "unauthorized" | "forbidden" | "internal";
+                code: "bad_request" | "conflict" | "not_found" | "rate_limited" | "unauthorized" | "forbidden" | "too_large" | "unavailable" | "internal";
                 message: string;
                 details?: unknown;
                 requestId?: string;
@@ -2155,7 +2505,7 @@ export interface components {
         };
         EntityRef: {
             /** @enum {string} */
-            type: "book" | "chapter" | "hadith" | "book_page" | "ayah" | "dua";
+            type: "book" | "chapter" | "hadith" | "book_page" | "pdf_page" | "ayah" | "dua";
             id: number;
         };
         /** @description Where the entity sits; clients build their own links from it */
@@ -2169,6 +2519,7 @@ export interface components {
             surah?: number;
             ayah?: number;
             dua?: string;
+            pdf?: number;
         };
         Bookmark: {
             /** Format: uuid */
@@ -2389,6 +2740,15 @@ export interface components {
             license: string | null;
             translators: components["schemas"]["TranslatorCredit"][];
             volumes: components["schemas"]["VolumeInfo"][];
+            pdfs: {
+                id: number;
+                volume: number | null;
+                pages: number;
+                language: string | null;
+                edition: string | null;
+                /** @enum {string} */
+                text: "text-layer" | "ocr-reviewed" | "ocr-unreviewed";
+            }[];
         };
         BookContext: {
             id: number;
@@ -2619,6 +2979,7 @@ export interface components {
             section?: number;
             chapter?: number;
             page?: number;
+            pdf?: number;
             hadith?: number;
             surah?: number;
             ayah?: number;
@@ -2696,6 +3057,51 @@ export interface components {
             voted: boolean;
             createdAt: string;
         };
+        AdminPdf: {
+            id: number;
+            book: {
+                id: number;
+                slug: string;
+                title: string;
+                status: string;
+            };
+            volume: number | null;
+            pages: number | null;
+            language: string | null;
+            edition: string | null;
+            license: string | null;
+            hasTextLayer: boolean | null;
+            /** @enum {string} */
+            status: "queued" | "extracting" | "ocr" | "review" | "indexed" | "failed";
+            error: string | null;
+            toReview: number;
+            reviewed: number;
+            meanConfidence: number | null;
+            uploadedBy: string | null;
+            createdAt: string;
+            ingestedAt: string | null;
+            log: {
+                at: string;
+                msg: string;
+            }[];
+        };
+        OcrReviewPage: {
+            id: number;
+            pdfId: number;
+            page: number;
+            book: {
+                slug: string;
+                title: string;
+            };
+            imageUrl: string;
+            text: string;
+            engine: string | null;
+            confidence: number | null;
+            lines: {
+                text: string;
+                confidence: number;
+            }[];
+        };
         AdminTranslation: {
             id: number;
             entityType: string;
@@ -2722,6 +3128,69 @@ export interface components {
             /** @description Placeholder from the dev AI fallback, not a translation */
             devFallback: boolean;
         };
+        PdfInfo: {
+            id: number;
+            book: {
+                slug: string;
+                title: {
+                    ar: string | null;
+                    en: string | null;
+                    ur: string | null;
+                };
+            };
+            volume: number | null;
+            pages: number;
+            language: string | null;
+            edition: string | null;
+            publisher: string | null;
+            translator: string | null;
+            license: string | null;
+            attribution: string | null;
+            source: {
+                name: string;
+                url: string | null;
+            };
+            hasTextLayer: boolean | null;
+            ocr: {
+                textLayerPages: number;
+                reviewedPages: number;
+                unreviewedPages: number;
+                engine: string | null;
+            };
+            fileUrl: string;
+        };
+        PageTranslation: {
+            id: number;
+            lang: string;
+            text: string;
+            /** @enum {string} */
+            origin: "published" | "machine" | "community";
+            translator: string;
+            model: string | null;
+            /** @enum {string} */
+            reviewStatus: "pending" | "approved" | "rejected";
+        };
+        PdfPage: {
+            pdfId: number;
+            pageId: number;
+            page: number;
+            pages: number;
+            imageUrl: string;
+            thumbUrl: string;
+            text: string;
+            /** @enum {string} */
+            badge: "text-layer" | "ocr-reviewed" | "ocr-unreviewed";
+            engine: string | null;
+            confidence: number | null;
+            doubtfulLines: string[];
+            translations: components["schemas"]["PageTranslation"][];
+            citation: {
+                book: string;
+                volume: number | null;
+                page: number;
+                url: string;
+            };
+        };
         ApiInfo: {
             name: string;
             version: string;
@@ -2738,6 +3207,14 @@ export interface components {
             preferredEn: string | null;
             notes: string | null;
             updatedAt: string;
+        };
+        PdfSearchResult: {
+            total: number;
+            hits: {
+                page: number;
+                count: number;
+                snippet: string;
+            }[];
         };
         BookList: {
             items: components["schemas"]["BookSummary"][];
@@ -4034,7 +4511,7 @@ export interface operations {
     listHighlights: {
         parameters: {
             query?: {
-                type?: "book" | "chapter" | "hadith" | "book_page" | "ayah" | "dua";
+                type?: "book" | "chapter" | "hadith" | "book_page" | "pdf_page" | "ayah" | "dua";
                 id?: number;
             };
             header?: never;
@@ -4227,7 +4704,7 @@ export interface operations {
         parameters: {
             query?: {
                 locale?: "en" | "ur" | "ar";
-                type?: "book" | "chapter" | "hadith" | "book_page" | "ayah" | "dua";
+                type?: "book" | "chapter" | "hadith" | "book_page" | "pdf_page" | "ayah" | "dua";
                 id?: number;
             };
             header?: never;
@@ -5483,6 +5960,89 @@ export interface operations {
             };
         };
     };
+    submitPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Submission"];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     createSubmission: {
         parameters: {
             query?: never;
@@ -6342,6 +6902,7 @@ export interface operations {
                     action: "approve" | "reject";
                     note?: string;
                     text?: string;
+                    sourceId?: number;
                 };
             };
         };
@@ -7188,6 +7749,110 @@ export interface operations {
             };
         };
     };
+    adminCreateSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    key: string;
+                    name: string;
+                    /** Format: uri */
+                    url?: string;
+                    license?: string;
+                    attributionText?: string;
+                    /**
+                     * @default pending
+                     * @enum {string}
+                     */
+                    permissionStatus?: "cleared" | "pending" | "denied";
+                    /** @default false */
+                    commercialOk?: boolean;
+                    notes?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     adminUpdateSource: {
         parameters: {
             query?: never;
@@ -7739,6 +8404,804 @@ export interface operations {
             };
             /** @description Default Response */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PdfInfo"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getPdfPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                n: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PdfPage"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getPdfPageImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                n: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getPdfPageThumb: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                n: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getPdfFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    searchPdf: {
+        parameters: {
+            query: {
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PdfSearchResult"];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    translatePdfPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                n: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    lang: "ur" | "en";
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        cached: boolean;
+                        translation: components["schemas"]["PageTranslation"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        cached: boolean;
+                        translation: components["schemas"]["PageTranslation"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    adminListPdfs: {
+        parameters: {
+            query?: {
+                status?: "queued" | "extracting" | "ocr" | "review" | "indexed" | "failed";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["AdminPdf"][];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    adminUploadPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        bookSlug: string;
+                        existing: boolean;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    adminReingestPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        queued: true;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    adminPdfPageImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                n: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    adminOcrQueue: {
+        parameters: {
+            query?: {
+                pdf?: number;
+                below?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        total: number;
+                        items: components["schemas"]["OcrReviewPage"][];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    adminReviewOcrPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "approve" | "reject";
+                    text?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        status: string;
+                        pdfStatus: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };

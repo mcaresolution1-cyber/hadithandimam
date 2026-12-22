@@ -60,7 +60,7 @@ const SPECIFIC: Record<Scope, Settings> = {
   },
   pages: {
     searchableAttributes: ['ar', 'ar_norm', 'chapter_ar'],
-    filterableAttributes: ['book', 'category', 'author', 'volume'],
+    filterableAttributes: ['book', 'category', 'author', 'volume', 'pdf', 'ocr'],
     sortableAttributes: ['order'],
     displayedAttributes: ['*'],
     localizedAttributes: [{ attributePatterns: ['ar', 'ar_norm', 'chapter_ar'], locales: ['ara'] }],

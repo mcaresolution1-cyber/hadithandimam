@@ -41,6 +41,22 @@ const envSchema = z.object({
   VAPID_PUBLIC_KEY: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),
   VAPID_SUBJECT: z.string().default('mailto:admin@localhost'),
+  /** File storage: Cloudflare R2 (any S3 endpoint). Empty = local STORAGE_DIR outside production. */
+  S3_ENDPOINT: z.string().optional(),
+  S3_REGION: z.string().default('auto'),
+  S3_BUCKET: z.string().optional(),
+  S3_ACCESS_KEY_ID: z.string().optional(),
+  S3_SECRET_ACCESS_KEY: z.string().optional(),
+  STORAGE_DIR: z.string().optional(),
+  /** AI (empty key = labelled dev fallback outside production; off in production). */
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z.string().optional(),
+  EMBEDDING_MODEL: z.string().optional(),
+  EMBEDDING_DIM: z.coerce.number().int().default(768),
+  /** USD per day across reader-triggered AI calls (page translation, Ask). */
+  AI_DAILY_BUDGET: z.coerce.number().nonnegative().default(1),
+  /** Largest PDF accepted from an upload, in MB. */
+  PDF_UPLOAD_MAX_MB: z.coerce.number().int().positive().default(100),
 });
 
 export type Env = z.infer<typeof envSchema>;
