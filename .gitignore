@@ -17,6 +17,6 @@ playwright-report/
 test-results/
 test-results/
 playwright-report/
-public/sw.js
-public/sw.js.map
-public/swe-worker-*.js
+**/public/sw.js
+**/public/sw.js.map
+**/public/swe-worker-*.js
