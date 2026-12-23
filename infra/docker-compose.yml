@@ -3,7 +3,10 @@
 name: hadith-library
 
 x-app-env: &app-env
-  NODE_ENV: production
+  # The local stack runs in development mode: dev secrets are accepted, keyed services use their
+  # labelled dev fallbacks and cookies work over plain http://localhost. The production override
+  # (docker-compose.prod.yml) sets NODE_ENV=production and requires real secrets.
+  NODE_ENV: development
   APP_NAME: ${APP_NAME:-Hadith Library}
   DATABASE_URL: postgres://hl:hl@postgres:5432/hl
   REDIS_URL: redis://redis:6379

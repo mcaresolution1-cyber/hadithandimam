@@ -86,3 +86,40 @@ jobs:
             S3_ACCESS_KEY_ID=x S3_SECRET_ACCESS_KEY=x AUTH_SECRET=x SMTP_HOST=smtp.example.org \
             MAIL_FROM=noreply@example.org API_DOMAIN=api.example.org ACME_EMAIL=ops@example.org > /tmp/env.ci
           docker compose -f infra/docker-compose.yml -f infra/docker-compose.prod.yml --env-file /tmp/env.ci --profile app config --quiet
+
+  # Spec §13: `docker compose up` brings up the whole stack and the dev seed runs cleanly.
+  stack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the full stack
+        run: docker compose -f infra/docker-compose.yml --profile app up -d --build
+      - name: Seed roles, sources and the fixture book
+        run: docker compose -f infra/docker-compose.yml --profile app run --rm migrate pnpm seed:dev
+      - name: API, web and the Caddy proxy answer
+        run: |
+          wait_for() { for i in $(seq 1 60); do curl -sf -o /dev/null "$1" && return 0; sleep 3; done; echo "no answer from $1"; return 1; }
+          wait_for http://localhost:4000/health
+          curl -sf http://localhost:4000/health
+          wait_for http://localhost:3000/en
+          for path in /en /ur /en/library /en/sources /en/search?q=test /en/signin /en/welcome; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$path"); echo "$code $path"
+            [ "$code" = 200 ] || exit 1
+          done
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/en/hadith/999999999)" = 404 ]
+          curl -sf http://localhost/health > /dev/null
+          curl -sf http://localhost/en > /dev/null
+          curl -sf http://localhost:3000/api/v1/session | grep -q '"user":null'
+      - name: Workers are healthy
+        run: |
+          for i in $(seq 1 40); do
+            s=$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose -f infra/docker-compose.yml --profile app ps -q workers)")
+            echo "workers: $s"; [ "$s" = healthy ] && exit 0; sleep 3
+          done
+          exit 1
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -f infra/docker-compose.yml --profile app logs --tail 80
+      - name: Stop
+        if: always()
+        run: docker compose -f infra/docker-compose.yml --profile app down -v
