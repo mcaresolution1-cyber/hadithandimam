@@ -42,8 +42,12 @@ async function proxy(req: Request, { params }: { params: Promise<{ path: string[
     req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
     req.headers.get('x-real-ip');
   if (client) headers.set('x-forwarded-for', client);
-  headers.set('x-forwarded-host', url.host);
-  headers.set('x-forwarded-proto', url.protocol.replace(':', ''));
+  // Keep what the edge proxy (Caddy, Cloudflare) saw; this server itself is reached over HTTP.
+  headers.set('x-forwarded-host', req.headers.get('x-forwarded-host') ?? url.host);
+  headers.set(
+    'x-forwarded-proto',
+    req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() ?? url.protocol.replace(':', ''),
+  );
   // Ask for an unencoded body: fetch would decode it but keep Content-Encoding.
   headers.set('accept-encoding', 'identity');
 

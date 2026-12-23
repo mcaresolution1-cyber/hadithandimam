@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { Button, EmptyState, Field, Input, Skeleton } from '@hl/ui';
 import { useToast } from '@hl/ui/client';
@@ -48,9 +49,9 @@ export function AudioAdmin({ locale }: { locale: Locale }) {
               <li key={x.id} className="hl-card admin-audio">
                 <div className="hl-cluster" style={{ justifyContent: 'space-between' }}>
                   <strong>
-                    <a href={`/${locale}/hadith/${x.entityId}`}>
+                    <Link href={`/${locale}/hadith/${x.entityId}`}>
                       {x.entityType} {x.entityId}
-                    </a>{' '}
+                    </Link>{' '}
                     · {x.lang} · {x.narrator}
                   </strong>
                   <span className="hl-muted">{x.uploadedBy}</span>

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { HeaderBand } from '@hl/ui';
 import { api, load } from '@/lib/api';
 import { i18n, localeFrom } from '@/lib/i18n';
@@ -40,7 +41,7 @@ export default async function WordPage({ params }: { params: Params }) {
     <div className="hl-column">
       <HeaderBand />
       <nav className="hl-muted dict-crumbs" aria-label="Breadcrumb">
-        <a href={links(locale).dictionary()}>{t('dict.title')}</a>
+        <Link href={links(locale).dictionary()}>{t('dict.title')}</Link>
       </nav>
       <h1 className="hl-visually-hidden">
         <bdi lang="ar">{top?.lemma ?? data.form}</bdi>

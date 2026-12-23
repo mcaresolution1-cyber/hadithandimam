@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { Contributions } from '@/components/contrib/Contributions';
 import { i18n, localeFrom } from '@/lib/i18n';
@@ -16,9 +17,9 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   return (
     <div className="hl-column">
       <header className="page-head">
-        <a className="page-head__eyebrow" href={`/${locale}/me`}>
+        <Link className="page-head__eyebrow" href={`/${locale}/me`}>
           {t('me.title')}
-        </a>
+        </Link>
         <h1>{t('contrib.mine')}</h1>
         <p className="hl-muted" style={{ margin: 0 }}>
           {t('contrib.reviewFirst')}

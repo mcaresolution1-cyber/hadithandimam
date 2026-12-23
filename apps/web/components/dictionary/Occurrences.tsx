@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { unwrap } from '@hl/api-client';
 import { Button } from '@hl/ui';
@@ -65,7 +66,7 @@ export function Occurrences({
           const book = locale === 'en' ? o.book.title.en : (o.book.title.ar ?? o.book.title.en);
           return (
             <li key={o.hadith}>
-              <a href={L.hadith(o.hadith)}>
+              <Link href={L.hadith(o.hadith)}>
                 <span className="dict-occ__text" lang="ar" dir="rtl">
                   <Highlight text={o.snippet} start={marks.start} end={marks.end} />
                 </span>
@@ -73,7 +74,7 @@ export function Occurrences({
                   <bdi>{book}</bdi>
                   {o.number != null ? ` · #${o.number}` : ''}
                 </span>
-              </a>
+              </Link>
             </li>
           );
         })}

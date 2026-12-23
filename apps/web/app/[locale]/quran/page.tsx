@@ -13,7 +13,7 @@ export default async function QuranPage({ params }: { params: Promise<{ locale: 
   const L = links(locale);
   const { items } = await load(api.GET('/v1/quran/surahs'));
   return (
-    <div className="hl-column">
+    <div className="hl-column hl-column--wide">
       <HeaderBand />
       <header className="page-head">
         <h1>{t('quran.surahs')}</h1>

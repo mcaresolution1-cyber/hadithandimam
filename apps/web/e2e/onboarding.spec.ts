@@ -12,7 +12,7 @@ test.describe('first run', () => {
     await expect(page.getByRole('heading', { name: 'Choose your language' })).toBeFocused();
 
     // Choosing Urdu switches the interface (right-to-left) and goes on to preferences.
-    await page.getByRole('link', { name: 'اردو' }).click();
+    await page.locator('#main').getByRole('link', { name: 'اردو' }).click();
     await expect(page).toHaveURL(/\/ur\/welcome\?step=4$/);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.getByRole('heading', { name: 'مطالعے کی ترجیحات' })).toBeVisible();

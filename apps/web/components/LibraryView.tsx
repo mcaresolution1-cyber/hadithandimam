@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { BookCard, ChipLink, EmptyState, ListRow } from '@hl/ui';
 import { translator, type Locale } from '@hl/shared';
 import { api, load } from '@/lib/api';
@@ -136,7 +137,7 @@ export async function LibraryView({
         </div>
       )}
       <p className="library-request">
-        <a href={`/${locale}/requests`}>{t('req.title')}</a> · {t('req.intro')}
+        <Link href={`/${locale}/requests`}>{t('req.title')}</Link> · {t('req.intro')}
       </p>
     </div>
   );

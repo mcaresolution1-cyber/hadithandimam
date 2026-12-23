@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { ApiResponse } from '@hl/api-client';
 import { translator, type Locale } from '@hl/shared';
 import { Highlight } from '@/components/search/Highlight';
@@ -143,7 +144,7 @@ export function WordView({
             <dt>{t('dict.lemma')}</dt>
             <dd className="dict-lemma">
               <bdi lang="ar">
-                {compact ? <a href={L.dictionary(top.lemma)}>{top.lemma}</a> : top.lemma}
+                {compact ? <Link href={L.dictionary(top.lemma)}>{top.lemma}</Link> : top.lemma}
               </bdi>
             </dd>
           </div>
@@ -192,9 +193,9 @@ export function WordView({
           <ul className="dict-alts">
             {others.map((a) => (
               <li key={a.lemmaId}>
-                <a href={L.dictionary(a.lemma)} lang="ar" dir="rtl">
+                <Link href={L.dictionary(a.lemma)} lang="ar" dir="rtl">
                   {a.lemma}
-                </a>{' '}
+                </Link>{' '}
                 <Morph a={a} t={t} />
                 {a.glossEn ? <span className="dict-alt-gloss"> {a.glossEn}</span> : null}
               </li>
@@ -226,9 +227,9 @@ export function WordView({
                 />
               )}
               {compact ? (
-                <a href={`${L.dictionary(top.lemma)}#lex-${e.id}`} className="dict-more">
+                <Link href={`${L.dictionary(top.lemma)}#lex-${e.id}`} className="dict-more">
                   {t('dict.readFull')}
-                </a>
+                </Link>
               ) : null}
             </article>
           ))}
@@ -241,9 +242,9 @@ export function WordView({
           <ul className="dict-chips" lang="ar" dir="rtl">
             {data.related.slice(0, compact ? 8 : 24).map((r) => (
               <li key={r.lemmaId}>
-                <a href={L.dictionary(r.lemma)} title={r.glossEn ?? undefined}>
+                <Link href={L.dictionary(r.lemma)} title={r.glossEn ?? undefined}>
                   {r.lemma}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -260,15 +261,15 @@ export function WordView({
             <ul className="dict-occ">
               {data.occurrences.items.map((o) => (
                 <li key={o.hadith}>
-                  <a href={L.hadith(o.hadith)} lang="ar" dir="rtl">
+                  <Link href={L.hadith(o.hadith)} lang="ar" dir="rtl">
                     <Highlight text={o.snippet} start={data.marks.start} end={data.marks.end} />
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
-            <a href={`${L.dictionary(top.lemma)}#occurrences`} className="dict-more">
+            <Link href={`${L.dictionary(top.lemma)}#occurrences`} className="dict-more">
               {t('dict.allOccurrences')}
-            </a>
+            </Link>
           </section>
         ) : null)}
 

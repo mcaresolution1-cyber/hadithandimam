@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ButtonLink, Divider } from '@hl/ui';
 import { formatCitation } from '@hl/shared';
@@ -71,10 +72,10 @@ export default async function ChapterPage({ params }: { params: Params }) {
       />
       <header className="page-head">
         <nav className="page-head__eyebrow" aria-label={t('book.contents')}>
-          <a href={L.book(c.book.slug)}>{bookTitle}</a> ›{' '}
-          <a
+          <Link href={L.book(c.book.slug)}>{bookTitle}</Link> ›{' '}
+          <Link
             href={L.volume(c.book.slug, c.volume.number)}
-          >{`${t('book.volume')} ${c.volume.number}`}</a>{' '}
+          >{`${t('book.volume')} ${c.volume.number}`}</Link>{' '}
           › <span lang={sectionTitle.lang}>{sectionTitle.text}</span>
         </nav>
         <div className="toolbar" style={{ justifyContent: 'space-between' }}>

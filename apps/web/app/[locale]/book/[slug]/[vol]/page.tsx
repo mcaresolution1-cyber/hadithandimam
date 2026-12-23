@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Card, ListRow } from '@hl/ui';
 import { api, load } from '@/lib/api';
@@ -36,9 +37,9 @@ export default async function VolumePage({ params }: { params: Params }) {
   return (
     <div className="hl-column">
       <header className="page-head">
-        <a className="page-head__eyebrow" href={L.book(book.slug)}>
+        <Link className="page-head__eyebrow" href={L.book(book.slug)}>
           {pickTitle(book.title, locale).text}
-        </a>
+        </Link>
         <h1>
           {t('book.volume')} {volume.number}
         </h1>

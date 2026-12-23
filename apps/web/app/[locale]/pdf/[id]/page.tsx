@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { TranslationBadge } from '@hl/ui';
+import { TranslationBadge, UiLink } from '@hl/ui';
 import { api, load } from '@/lib/api';
 import { i18n, localeFrom, pickTitle } from '@/lib/i18n';
 import { links } from '@/lib/links';
@@ -71,9 +71,7 @@ export default async function PdfPage({
         <p className="hl-muted pdf-source">
           {t('book.source')}:{' '}
           {info.source.url ? (
-            <a href={info.source.url} rel="noopener">
-              {info.source.name}
-            </a>
+            <UiLink href={info.source.url}>{info.source.name}</UiLink>
           ) : (
             info.source.name
           )}

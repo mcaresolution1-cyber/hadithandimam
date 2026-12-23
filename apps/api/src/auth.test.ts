@@ -217,6 +217,11 @@ describe('register, verify, sign in', () => {
     const guest = await call('GET', '/session', {});
     expect(guest.statusCode).toBe(200);
     expect(guest.json()).toEqual({ user: null });
+    // Outside production without keys, Google is the labelled local stand-in.
+    expect((await call('GET', '/auth/providers', {})).json()).toEqual({
+      password: true,
+      google: 'dev',
+    });
     const { cookie } = await register('session@example.org');
     const me = await call('GET', '/session', { cookie });
     expect(me.json().user.email).toBe('session@example.org');
@@ -444,6 +449,20 @@ describe('Google sign-in (dev stand-in)', () => {
     });
     expect((await prod.inject({ url: '/v1/auth/google' })).statusCode).toBe(404);
     expect((await prod.inject({ url: '/v1/auth/google/dev?state=x' })).statusCode).toBe(404);
+    expect((await prod.inject({ url: '/v1/auth/providers' })).json()).toEqual({
+      password: true,
+      google: 'off',
+    });
+    // Over HTTPS (via the proxy) the API adds HSTS and COOP; over plain HTTP it does not.
+    const plain = await prod.inject({ url: '/v1/auth/providers' });
+    expect(plain.headers['strict-transport-security']).toBeUndefined();
+    expect(plain.headers['cross-origin-opener-policy']).toBeUndefined();
+    const tls = await prod.inject({
+      url: '/v1/auth/providers',
+      headers: { 'x-forwarded-proto': 'https' },
+    });
+    expect(tls.headers['strict-transport-security']).toContain('max-age=');
+    expect(tls.headers['cross-origin-opener-policy']).toBe('same-origin');
     await prod.close();
   });
 });

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ButtonLink, EmptyState, Skeleton } from '@hl/ui';
 import { translator, type Locale } from '@hl/shared';
@@ -59,13 +60,13 @@ export function AdminNav({ locale, current }: { locale: Locale; current: string 
       {items
         .filter(([, , show]) => show)
         .map(([path, label]) => (
-          <a
+          <Link
             key={path}
             href={`/${locale}/admin${path ? `/${path}` : ''}`}
             aria-current={current === path ? 'page' : undefined}
           >
             {label}
-          </a>
+          </Link>
         ))}
     </nav>
   );

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, Input, Skeleton } from '@hl/ui';
+import { Button, Input, Skeleton, UiLink } from '@hl/ui';
 import type { ApiResponse } from '@hl/api-client';
 import { translator, type Locale } from '@hl/shared';
 import { browserApi } from '@/lib/browser-api';
@@ -136,9 +136,7 @@ function SourceRow({ locale, s, onSaved }: { locale: Locale; s: Source; onSaved:
           {s.url ? (
             <>
               {' · '}
-              <a href={s.url} rel="noreferrer" target="_blank">
-                {new URL(s.url).host}
-              </a>
+              <UiLink href={s.url}>{new URL(s.url).host}</UiLink>
             </>
           ) : null}
         </div>

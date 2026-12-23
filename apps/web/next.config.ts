@@ -39,7 +39,6 @@ const csp = [
 ].join('; ');
 const securityHeaders = [
   { key: 'Content-Security-Policy', value: csp },
-  { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
@@ -47,6 +46,14 @@ const securityHeaders = [
     key: 'Permissions-Policy',
     value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
   },
+];
+/*
+ * HSTS and COOP mean nothing over plain HTTP (browsers ignore them and log a warning), so they
+ * are sent only when the request reached the proxy over HTTPS. Caddy and Cloudflare set
+ * X-Forwarded-Proto.
+ */
+const secureOnlyHeaders = [
+  { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
 ];
 
@@ -59,7 +66,14 @@ const nextConfig: NextConfig = {
   // The browser reaches the API through /api/v1 on the web origin: app/api/v1/[...path]/route.ts
   // proxies it at request time, so API_URL is read at runtime (a rewrite fixes it at build).
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      {
+        source: '/:path*',
+        has: [{ type: 'header', key: 'x-forwarded-proto', value: 'https' }],
+        headers: secureOnlyHeaders,
+      },
+    ];
   },
   // Workspace packages use ESM-style `./x.js` imports for `./x.ts(x)` sources.
   webpack(config) {

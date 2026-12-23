@@ -1,3 +1,5 @@
+import Form from 'next/form';
+import Link from 'next/link';
 import { BookCard, ButtonLink, HeaderBand, SearchBar } from '@hl/ui';
 import { MessageCircleQuestion } from 'lucide-react';
 import { api, load, READER_LANGS } from '@/lib/api';
@@ -16,12 +18,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   );
   const h = home.hadithOfTheDay;
   return (
-    <div className="hl-column">
+    <div className="hl-column hl-column--wide">
       <HeaderBand />
       <WelcomeHint locale={locale} />
-      <form action={L.search()} className="section" style={{ marginTop: 24 }}>
+      <Form action={L.search()} className="section" style={{ marginTop: 24 }}>
         <SearchBar name="q" label={t('search.placeholder')} placeholder={t('search.placeholder')} />
-      </form>
+      </Form>
 
       <ContinueReading locale={locale} />
 
@@ -29,9 +31,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <section className="section" aria-labelledby="hotd">
           <div className="section__head">
             <h2 id="hotd">{t('home.hotd')}</h2>
-            <a href={L.hadith(h.id)} className="hl-muted" style={{ fontSize: 13 }}>
+            <Link href={L.hadith(h.id)} className="hl-muted" style={{ fontSize: 13 }}>
               <bdi>{h.citation.text}</bdi>
-            </a>
+            </Link>
           </div>
           <HadithBlock h={h} locale={locale} citation={h.citation} compactActions={false} />
         </section>
@@ -40,7 +42,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <section className="section" aria-labelledby="books">
         <div className="section__head">
           <h2 id="books">{t('home.featured')}</h2>
-          <a href={L.library()}>{t('common.all')}</a>
+          <Link href={L.library()}>{t('common.all')}</Link>
         </div>
         <div className="hl-grid">
           {home.featured.map((b) => {

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { Button, EmptyState, Field, Input, Skeleton, Textarea } from '@hl/ui';
 import { Segmented } from '@hl/ui/client';
@@ -107,10 +108,12 @@ function ReviewCard({ locale, it, onDone }: { locale: Locale; it: Item; onDone: 
   return (
     <li className="admin-review" data-testid={`review-${it.id}`}>
       <div className="admin-review__meta hl-muted">
-        {it.context ? (
-          <a href={it.entityType === 'hadith' ? links(locale).hadith(it.entityId) : undefined}>
+        {it.context && it.entityType === 'hadith' ? (
+          <Link href={links(locale).hadith(it.entityId)}>
             {it.context.bookTitle ?? it.context.book} {it.context.ref}
-          </a>
+          </Link>
+        ) : it.context ? (
+          `${it.context.bookTitle ?? it.context.book} ${it.context.ref}`
         ) : (
           `${it.entityType} ${it.entityId}`
         )}

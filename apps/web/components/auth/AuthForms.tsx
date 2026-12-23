@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, type FormEvent, type ReactNode } from 'react';
+import Link from 'next/link';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { unwrap } from '@hl/api-client';
 import { Button, ButtonLink, Card, Divider, Field, Input } from '@hl/ui';
@@ -53,8 +54,25 @@ function nextPath(locale: Locale, raw: string | null) {
 
 function GoogleButton({ locale, next }: { locale: Locale; next: string }) {
   const t = translator(locale);
+  const [google, setGoogle] = useState<'configured' | 'dev' | 'off' | null>(null);
+  useEffect(() => {
+    void browserApi()
+      .GET('/v1/auth/providers')
+      .then((r) => setGoogle(r.data?.google ?? 'off'))
+      .catch(() => setGoogle('off'));
+  }, []);
+  if (google === 'off')
+    return (
+      <Button block disabled aria-disabled title={t('auth.googleOff')}>
+        {t('auth.googleOff')}
+      </Button>
+    );
   return (
-    <ButtonLink block href={`/api/v1/auth/google?redirect=${encodeURIComponent(next)}`}>
+    <ButtonLink
+      block
+      href={`/api/v1/auth/google?redirect=${encodeURIComponent(next)}`}
+      title={google === 'dev' ? t('auth.googleDev') : undefined}
+    >
       <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
         <path
           fill="#FFC107"
@@ -74,6 +92,7 @@ function GoogleButton({ locale, next }: { locale: Locale; next: string }) {
         />
       </svg>
       {t('auth.google')}
+      {google === 'dev' ? <span className="hl-muted"> · {t('auth.googleDev')}</span> : null}
     </ButtonLink>
   );
 }
@@ -126,7 +145,9 @@ export function SignInForm({ locale }: { locale: Locale }) {
       foot={
         <>
           {t('auth.noAccount')}{' '}
-          <a href={`/${locale}/register?next=${encodeURIComponent(next)}`}>{t('auth.register')}</a>
+          <Link href={`/${locale}/register?next=${encodeURIComponent(next)}`}>
+            {t('auth.register')}
+          </Link>
         </>
       }
     >
@@ -148,9 +169,9 @@ export function SignInForm({ locale }: { locale: Locale }) {
         <Button type="submit" variant="primary" block loading={busy}>
           {t('auth.signIn')}
         </Button>
-        <a href={`/${locale}/forgot`} style={{ fontSize: 14 }}>
+        <Link href={`/${locale}/forgot`} style={{ fontSize: 14 }}>
           {t('auth.forgot')}
-        </a>
+        </Link>
       </form>
       <Divider />
       <div className="hl-stack" style={{ gap: 8 }}>
@@ -277,7 +298,7 @@ export function RegisterForm({ locale }: { locale: Locale }) {
           }}
         />
         <p style={{ marginTop: 16 }}>
-          <a href={next}>{t('common.continue')}</a>
+          <Link href={next}>{t('common.continue')}</Link>
         </p>
       </Shell>
     );
@@ -288,7 +309,9 @@ export function RegisterForm({ locale }: { locale: Locale }) {
       foot={
         <>
           {t('auth.haveAccount')}{' '}
-          <a href={`/${locale}/signin?next=${encodeURIComponent(next)}`}>{t('auth.signIn')}</a>
+          <Link href={`/${locale}/signin?next=${encodeURIComponent(next)}`}>
+            {t('auth.signIn')}
+          </Link>
         </>
       }
     >
@@ -390,7 +413,10 @@ export function ForgotForm({ locale }: { locale: Locale }) {
   }
 
   return (
-    <Shell title={t('auth.reset')} foot={<a href={`/${locale}/signin`}>{t('auth.signIn')}</a>}>
+    <Shell
+      title={t('auth.reset')}
+      foot={<Link href={`/${locale}/signin`}>{t('auth.signIn')}</Link>}
+    >
       {resetToken ? (
         <NewPasswordForm locale={locale} token={resetToken} />
       ) : email ? (

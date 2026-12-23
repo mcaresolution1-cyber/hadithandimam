@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { OfferPdf } from '@/components/contrib/OfferPdf';
 import { Requests } from '@/components/contrib/Requests';
@@ -17,9 +18,9 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   return (
     <div className="hl-column">
       <header className="page-head">
-        <a className="page-head__eyebrow" href={`/${locale}/library`}>
+        <Link className="page-head__eyebrow" href={`/${locale}/library`}>
           {t('nav.library')}
-        </a>
+        </Link>
         <h1>{t('req.title')}</h1>
         <p className="hl-muted" style={{ margin: 0 }}>
           {t('req.intro')}

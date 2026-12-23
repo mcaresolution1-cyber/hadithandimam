@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { Button, ChipLink, EmptyState, ListRow, Skeleton } from '@hl/ui';
@@ -89,9 +90,9 @@ export function BookmarksList({ locale }: { locale: Locale }) {
                 key={b.key}
                 title={
                   href ? (
-                    <a href={href}>
+                    <Link href={href}>
                       <bdi>{b.label}</bdi>
-                    </a>
+                    </Link>
                   ) : (
                     <bdi>{b.label}</bdi>
                   )
@@ -134,9 +135,9 @@ export function NotesList({ locale }: { locale: Locale }) {
           title={(() => {
             const href = hrefForEntity(locale, n.entity);
             return href ? (
-              <a href={href}>
+              <Link href={href}>
                 <bdi>{n.label}</bdi>
-              </a>
+              </Link>
             ) : (
               <bdi>{n.label}</bdi>
             );

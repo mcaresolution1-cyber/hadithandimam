@@ -11472,6 +11472,48 @@
         }
       }
     },
+    "/v1/auth/providers": {
+      "get": {
+        "operationId": "authProviders",
+        "summary": "Which sign-in methods work here. google: \"configured\" (real), \"dev\" (local stand-in, development only) or \"off\"",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "password": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "google": {
+                      "type": "string",
+                      "enum": [
+                        "configured",
+                        "dev",
+                        "off"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "password",
+                    "google"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/auth/google": {
       "get": {
         "operationId": "googleStart",

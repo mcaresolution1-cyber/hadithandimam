@@ -1,4 +1,6 @@
 'use client';
+/* eslint-disable no-restricted-syntax -- the offline reader runs without the network: its links
+   must be full loads that the service worker answers from the downloaded pack. */
 
 import { useEffect, useState } from 'react';
 import { EmptyState, HeaderBand, ListRow } from '@hl/ui';

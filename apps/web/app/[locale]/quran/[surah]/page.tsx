@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ButtonLink, Divider, HeaderBand } from '@hl/ui';
 import { api, load } from '@/lib/api';
@@ -63,14 +64,14 @@ export default async function SurahPage({
         </h1>
         {s.name.en ? <p style={{ margin: 0 }}>{s.name.en}</p> : null}
         <div className="toolbar">
-          <a
+          <Link
             className="hl-chip"
             aria-current={words ? 'true' : undefined}
             data-selected={words ? '' : undefined}
             href={words ? L.quran(n) : `${L.quran(n)}?words=1`}
           >
             {t('quran.words')}
-          </a>
+          </Link>
           <ReaderControls locale={locale} quran />
         </div>
       </header>

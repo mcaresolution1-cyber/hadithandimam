@@ -636,6 +636,23 @@ export const en = {
   'onboarding.skip': 'Skip',
   'onboarding.start': 'Start reading',
   'onboarding.cta': 'New here? Set up your reading',
+  'nav.explore': 'Explore',
+  'nav.admin': 'Admin',
+  'nav.language': 'Language',
+  'nav.pdfs': 'PDFs',
+  'nav.narrators': 'Narrators',
+  'nav.sources': 'Sources',
+  'explore.title': 'Explore',
+  'explore.quran': 'Read the Quran with translations',
+  'explore.duas': "Supplications, ziyarat and a'mal",
+  'explore.pdfs': 'Scanned books with page search',
+  'explore.dictionary': 'Arabic words, roots and meanings',
+  'explore.narrators': 'The people in the chains',
+  'explore.sources': 'Where the texts come from',
+  'explore.settings': 'Language, reading and theme',
+  'explore.admin': 'Manage the library',
+  'auth.googleOff': 'Google sign-in is not set up on this server',
+  'auth.googleDev': 'Development stand-in, not Google',
 } as const;
 
 export type MessageKey = keyof typeof en;

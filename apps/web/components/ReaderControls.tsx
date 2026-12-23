@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Settings2 } from 'lucide-react';
 import { Button } from '@hl/ui';
 import { BottomSheet, Segmented } from '@hl/ui/client';
@@ -27,6 +28,7 @@ export function ReaderControls({ locale, quran = false }: { locale: Locale; qura
 /** Languages, view, text size, Urdu font and theme. Used in the reader sheet and on Settings. */
 export function ReadingSettings({ locale, quran = false }: { locale: Locale; quran?: boolean }) {
   const t = translator(locale);
+  const router = useRouter();
   const { prefs, set } = usePrefs();
   return (
     <div className="hl-stack">
@@ -50,7 +52,8 @@ export function ReadingSettings({ locale, quran = false }: { locale: Locale; qur
             value={[prefs.script]}
             onChange={([script]) => {
               set({ script: script! });
-              location.reload();
+              // The script is chosen on the server: re-render in place, without a reload.
+              router.refresh();
             }}
             options={[
               { value: 'uthmani', label: t('quran.uthmani') },

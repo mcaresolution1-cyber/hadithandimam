@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button, EmptyState, Field, Input, Skeleton } from '@hl/ui';
 import { Segmented, useToast } from '@hl/ui/client';
@@ -114,8 +115,10 @@ function PdfRow({ locale, p, onChange }: { locale: Locale; p: Pdf; onChange: () 
         </ol>
       </details>
       <div className="admin-review__actions">
-        {p.pages ? <a href={`/${locale}/pdf/${p.id}`}>{t('pdf.read')}</a> : null}
-        {p.toReview ? <a href={`/${locale}/admin/ocr?pdf=${p.id}`}>{t('admin.ocr')}</a> : null}
+        {p.pages ? <Link href={`/${locale}/pdf/${p.id}`}>{t('pdf.read')}</Link> : null}
+        {p.toReview ? (
+          <Link href={`/${locale}/admin/ocr?pdf=${p.id}`}>{t('admin.ocr')}</Link>
+        ) : null}
         {user?.role === 'admin' && !BUSY.includes(p.status) ? (
           <Button
             size="sm"

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { UiLink } from './link.js';
 import { Rosette } from '../ornaments.js';
 
 export interface NavItem {
@@ -10,10 +11,14 @@ export interface NavItem {
 
 function Item({ item }: { item: NavItem }) {
   return (
-    <a className="hl-navitem" href={item.href} aria-current={item.current ? 'page' : undefined}>
+    <UiLink
+      className="hl-navitem"
+      href={item.href}
+      aria-current={item.current ? 'page' : undefined}
+    >
       {item.icon}
       <span>{item.label}</span>
-    </a>
+    </UiLink>
   );
 }
 
@@ -22,19 +27,23 @@ export function Sidebar({
   items,
   label,
   brandHref,
+  footer,
 }: {
   items: NavItem[];
   label: string;
   brandHref: string;
+  /** Pinned to the bottom: language switcher, settings, admin. */
+  footer?: ReactNode;
 }) {
   return (
     <nav className="hl-sidebar" aria-label={label}>
-      <a href={brandHref} className="hl-sidebar__brand" aria-label={label}>
+      <UiLink href={brandHref} className="hl-sidebar__brand" aria-label={label}>
         <Rosette width={36} height={36} style={{ opacity: 1 }} />
-      </a>
+      </UiLink>
       {items.map((i) => (
         <Item key={i.href} item={i} />
       ))}
+      {footer ? <div className="hl-sidebar__foot">{footer}</div> : null}
     </nav>
   );
 }

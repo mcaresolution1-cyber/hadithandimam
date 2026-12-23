@@ -511,6 +511,13 @@ a.hl-row:hover {
   padding: var(--hl-space-4) 0;
   border-inline-end: 1px solid var(--hl-hairline);
 }
+.hl-sidebar__foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--hl-space-1);
+}
 .hl-sidebar__brand {
   margin-bottom: var(--hl-space-4);
   color: var(--hl-accent);
@@ -698,6 +705,15 @@ a.hl-row:hover {
   max-width: 720px;
   margin: 0 auto;
   padding: var(--hl-space-5) var(--hl-space-4);
+}
+/* Browsing pages (home, library, search, explore) use the desktop width. */
+.hl-column--wide {
+  max-width: 1240px;
+}
+@media (min-width: 1100px) {
+  .hl-column--wide {
+    padding-inline: var(--hl-space-6, 40px);
+  }
 }
 .hl-wide {
   max-width: 1120px;

@@ -1,7 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
-import { Button, EmptyState, Input, Skeleton, Textarea } from '@hl/ui';
+import { Button, EmptyState, Input, Skeleton, Textarea, UiLink } from '@hl/ui';
 import { Segmented } from '@hl/ui/client';
 import type { ApiResponse } from '@hl/api-client';
 import { translator, type Locale } from '@hl/shared';
@@ -95,7 +96,7 @@ function SubmissionCard({ locale, s, onDone }: { locale: Locale; s: Item; onDone
         {s.entityType === 'hadith' && s.entityId ? (
           <>
             {' · '}
-            <a href={links(locale).hadith(s.entityId)}>#{s.entityId}</a>
+            <Link href={links(locale).hadith(s.entityId)}>#{s.entityId}</Link>
           </>
         ) : null}
       </div>
@@ -111,7 +112,7 @@ function SubmissionCard({ locale, s, onDone }: { locale: Locale; s: Item; onDone
             {p.bookSlug ? (
               <>
                 {' · '}
-                <a href={links(locale).book(p.bookSlug)}>{p.bookSlug}</a>
+                <Link href={links(locale).book(p.bookSlug)}>{p.bookSlug}</Link>
               </>
             ) : null}
           </p>
@@ -150,9 +151,7 @@ function SubmissionCard({ locale, s, onDone }: { locale: Locale; s: Item; onDone
           {p.url ? (
             <>
               {' · '}
-              <a href={p.url} rel="noreferrer nofollow" target="_blank">
-                {p.url}
-              </a>
+              <UiLink href={p.url}>{p.url}</UiLink>
             </>
           ) : null}
           {p.license ? ` · ${t('admin.licence')}: ${p.license}` : ''}

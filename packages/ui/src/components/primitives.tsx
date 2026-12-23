@@ -5,6 +5,7 @@ import type {
   ReactNode,
   TextareaHTMLAttributes,
 } from 'react';
+import { UiLink } from './link.js';
 import { Divider, Rosette } from '../ornaments.js';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
@@ -66,9 +67,13 @@ export function ButtonLink({
   ...rest
 }: BtnBase & AnchorHTMLAttributes<HTMLAnchorElement>) {
   return (
-    <a className={btnClass({ variant, size, icon, block }, className)} {...rest}>
+    <UiLink
+      className={btnClass({ variant, size, icon, block }, className)}
+      {...rest}
+      href={rest.href ?? '#'}
+    >
       {children}
-    </a>
+    </UiLink>
   );
 }
 
@@ -159,11 +164,12 @@ export function ChipLink({
 }: AnchorHTMLAttributes<HTMLAnchorElement> & { pressed?: boolean }) {
   // Links cannot be "pressed"; the selected filter is the current one (WCAG 4.1.2).
   return (
-    <a
+    <UiLink
       className={cx('hl-chip', className)}
       aria-current={pressed ? 'true' : undefined}
       data-selected={pressed ? '' : undefined}
       {...rest}
+      href={rest.href ?? '#'}
     />
   );
 }
@@ -181,9 +187,9 @@ export function Card({
 }) {
   if (href)
     return (
-      <a href={href} className={cx('hl-card', className)}>
+      <UiLink href={href} className={cx('hl-card', className)}>
         {children}
-      </a>
+      </UiLink>
     );
   const Tag = as;
   return <Tag className={cx('hl-card', className)}>{children}</Tag>;
@@ -221,9 +227,9 @@ export function ListRow({
   return (
     <li>
       {href ? (
-        <a className="hl-row" href={href}>
+        <UiLink className="hl-row" href={href}>
           {body}
-        </a>
+        </UiLink>
       ) : (
         <div className="hl-row">{body}</div>
       )}

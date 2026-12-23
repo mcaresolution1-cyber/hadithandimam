@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { Button, EmptyState, Skeleton, Textarea } from '@hl/ui';
 import type { ApiResponse } from '@hl/api-client';
@@ -77,9 +78,9 @@ function OcrCard({ locale, p, onDone }: { locale: Locale; p: Item; onDone: () =>
   return (
     <li className="admin-review" data-testid={`ocr-${p.id}`}>
       <div className="admin-review__meta hl-muted">
-        <a href={`/${locale}/pdf/${p.pdfId}?page=${p.page}`}>
+        <Link href={`/${locale}/pdf/${p.pdfId}?page=${p.page}`}>
           <bdi dir="auto">{p.book.title}</bdi> · {t('search.page', { n: p.page })}
-        </a>
+        </Link>
         {p.confidence != null
           ? ` · ${t('pdf.confidence', { n: Math.round(p.confidence * 100) })}`
           : ''}

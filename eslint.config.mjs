@@ -23,4 +23,20 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // A raw <a> reloads the whole document. Internal links use next/link (<Link>) or the UI
+    // kit's <UiLink>, which also opens external links in a new tab. File downloads (`download`)
+    // and in-page "#" links may stay anchors.
+    files: ['apps/web/**/*.tsx', 'packages/ui/src/**/*.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "JSXOpeningElement[name.name='a']:not(:has(JSXAttribute[name.name='download'])):not(:has(JSXAttribute[name.name='href'] > Literal[value=/^#/]))",
+          message: 'Use <Link> from next/link (or <UiLink> from @hl/ui) instead of a raw <a>.',
+        },
+      ],
+    },
+  },
 );

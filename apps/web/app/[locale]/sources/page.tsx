@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Card, HeaderBand } from '@hl/ui';
+import { Card, HeaderBand, UiLink } from '@hl/ui';
 import { api, load } from '@/lib/api';
 import { i18n, localeFrom } from '@/lib/i18n';
 
@@ -31,13 +31,7 @@ export default async function SourcesPage({ params }: { params: Promise<{ locale
           .map((s) => (
             <Card key={s.key}>
               <h2 style={{ marginTop: 0, fontSize: 18 }}>
-                {s.url ? (
-                  <a href={s.url} rel="noopener">
-                    {s.name}
-                  </a>
-                ) : (
-                  s.name
-                )}
+                {s.url ? <UiLink href={s.url}>{s.name}</UiLink> : s.name}
               </h2>
               <dl className="meta-grid">
                 <dt>{t('book.licence')}</dt>

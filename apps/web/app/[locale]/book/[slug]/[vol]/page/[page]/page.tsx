@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ButtonLink, CitationChip } from '@hl/ui';
 import { api, load } from '@/lib/api';
@@ -55,10 +56,10 @@ export default async function TextPage({ params }: { params: Params }) {
       />
       <header className="page-head">
         <nav className="page-head__eyebrow">
-          <a href={L.book(pg.book.slug)}>{bookTitle}</a> ›{' '}
-          <a
+          <Link href={L.book(pg.book.slug)}>{bookTitle}</Link> ›{' '}
+          <Link
             href={L.volume(pg.book.slug, pg.volume.number)}
-          >{`${t('book.volume')} ${pg.volume.number}`}</a>
+          >{`${t('book.volume')} ${pg.volume.number}`}</Link>
         </nav>
         <div className="toolbar" style={{ justifyContent: 'space-between' }}>
           <span className="hl-muted">

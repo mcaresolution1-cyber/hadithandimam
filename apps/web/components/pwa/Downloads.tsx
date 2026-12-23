@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { RefreshCw, Trash2 } from 'lucide-react';
 import { Button, EmptyState, ListRow } from '@hl/ui';
@@ -44,7 +45,9 @@ export function Downloads({ locale }: { locale: Locale }) {
           <ListRow
             key={p.key}
             title={
-              <a href={`/${locale}/book/${p.slug}${p.volume ? `/${p.volume}` : ''}`}>{p.title}</a>
+              <Link href={`/${locale}/book/${p.slug}${p.volume ? `/${p.volume}` : ''}`}>
+                {p.title}
+              </Link>
             }
             subtitle={
               <>

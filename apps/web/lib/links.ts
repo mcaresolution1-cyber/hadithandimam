@@ -11,6 +11,10 @@ export const links = (locale: Locale) => ({
   pdf: (id: number, page?: number) => `/${locale}/pdf/${id}${page ? `?page=${page}` : ''}`,
   hadith: (id: number) => `/${locale}/hadith/${id}`,
   narrator: (id: number) => `/${locale}/narrator/${id}`,
+  narrators: () => `/${locale}/narrators`,
+  pdfs: () => `/${locale}/pdfs`,
+  explore: () => `/${locale}/explore`,
+  settings: () => `/${locale}/settings`,
   quran: (surah?: number, ayah?: number) =>
     `/${locale}/quran${surah ? `/${surah}${ayah ? `#ayah-${ayah}` : ''}` : ''}`,
   duas: (slug?: string) => `/${locale}/duas${slug ? `/${slug}` : ''}`,

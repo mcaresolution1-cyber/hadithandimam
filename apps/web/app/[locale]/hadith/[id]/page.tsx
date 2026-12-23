@@ -1,6 +1,7 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ButtonLink, Card, CitationChip, Divider, ListRow, TranslationBadge } from '@hl/ui';
+import { ButtonLink, Card, CitationChip, Divider, ListRow, TranslationBadge, UiLink } from '@hl/ui';
 import { LOCALES } from '@hl/shared';
 import { api, load, READER_LANGS } from '@/lib/api';
 import { i18n, localeFrom, pickTitle } from '@/lib/i18n';
@@ -94,10 +95,10 @@ export default async function HadithPage({ params }: { params: Params }) {
       />
       <header className="page-head">
         <nav className="page-head__eyebrow">
-          <a href={L.book(h.book.slug)}>{bookTitle}</a> ›{' '}
-          <a href={chapterHref} lang={chapterTitle.lang}>
+          <Link href={L.book(h.book.slug)}>{bookTitle}</Link> ›{' '}
+          <Link href={chapterHref} lang={chapterTitle.lang}>
             {chapterTitle.text}
-          </a>
+          </Link>
         </nav>
         <div className="toolbar" style={{ justifyContent: 'space-between' }}>
           <h1 style={{ margin: 0 }}>#{h.number}</h1>
@@ -193,9 +194,9 @@ export default async function HadithPage({ params }: { params: Params }) {
             {h.chain.map((c, i) => (
               <li key={c.position} className="hl-cluster">
                 {c.narrator ? (
-                  <a className="hl-chip" href={L.narrator(c.narrator.id)}>
+                  <Link className="hl-chip" href={L.narrator(c.narrator.id)}>
                     {c.narrator.nameAr}
-                  </a>
+                  </Link>
                 ) : (
                   <span className="hl-chip" style={{ cursor: 'default' }}>
                     {c.rawNameAr}
@@ -224,9 +225,9 @@ export default async function HadithPage({ params }: { params: Params }) {
             {h.quranRefs.map((r) => {
               const [s, a] = r.split(':').map(Number);
               return (
-                <a key={r} className="hl-citation" href={L.quran(s, a)}>
+                <Link key={r} className="hl-citation" href={L.quran(s, a)}>
                   {r}
-                </a>
+                </Link>
               );
             })}
           </div>
@@ -244,9 +245,7 @@ export default async function HadithPage({ params }: { params: Params }) {
             {h.sourceUrl ? (
               <>
                 {' · '}
-                <a href={h.sourceUrl} rel="noopener">
-                  {new URL(h.sourceUrl).hostname}
-                </a>
+                <UiLink href={h.sourceUrl}>{new URL(h.sourceUrl).hostname}</UiLink>
               </>
             ) : null}
           </p>

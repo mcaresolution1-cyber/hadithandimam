@@ -21,7 +21,7 @@ export default async function DuasPage({
   const category = c === 'dua' || c === 'ziyarat' ? c : undefined;
   const { items } = await load(api.GET('/v1/duas', { params: { query: { category } } }));
   return (
-    <div className="hl-column">
+    <div className="hl-column hl-column--wide">
       <HeaderBand />
       <header className="page-head">
         <h1>{t('duas.title')}</h1>

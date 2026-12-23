@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   ChevronLeft,
@@ -456,11 +457,11 @@ export function PdfReader({
                     ))
                 ) : (
                   <p className="hl-muted">
-                    <a
+                    <Link
                       href={`/${locale}/signin?next=${encodeURIComponent(`/${locale}/pdf/${info.id}?page=${page.page}`)}`}
                     >
                       {t('pdf.signInToTranslate')}
-                    </a>
+                    </Link>
                   </p>
                 )}
               </div>

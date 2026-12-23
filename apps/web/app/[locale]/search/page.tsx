@@ -1,3 +1,5 @@
+import Form from 'next/form';
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { Button, ChipLink, EmptyState, GradingBadge, HeaderBand, SearchBar } from '@hl/ui';
 import type { GradeCode } from '@hl/ui';
@@ -93,13 +95,13 @@ export default async function SearchPage({
   const scopeLabel = (s: Scope) => t(`search.scope.${s}` as 'search.scope.hadith');
 
   return (
-    <div className="hl-column">
+    <div className="hl-column hl-column--wide">
       <HeaderBand />
       <header className="page-head">
         <h1>{t('search.title')}</h1>
       </header>
 
-      <form action={L.search()} method="get" className="search-form">
+      <Form action={L.search()} className="search-form">
         <SearchBar
           name="q"
           defaultValue={q}
@@ -149,7 +151,7 @@ export default async function SearchPage({
           </div>
           <Button type="submit">{t('search.apply')}</Button>
         </details>
-      </form>
+      </Form>
 
       <nav className="hl-cluster search-scopes" aria-label={t('search.filters')}>
         <ChipLink href={qs({ scope: undefined, offset: undefined })} pressed={!scope}>
@@ -194,21 +196,21 @@ export default async function SearchPage({
               ))}
             </ol>
             {!scope && g.total > g.hits.length && (
-              <a className="search-more" href={qs({ scope: g.scope, offset: undefined })}>
+              <Link className="search-more" href={qs({ scope: g.scope, offset: undefined })}>
                 {t('search.seeAll', { n: count(g.total) })}
-              </a>
+              </Link>
             )}
             {scope && (offset > 0 || g.total > offset + g.hits.length) && (
               <nav className="pager">
                 {offset > 0 ? (
-                  <a href={qs({ offset: String(Math.max(0, offset - PER_PAGE)) })}>
+                  <Link href={qs({ offset: String(Math.max(0, offset - PER_PAGE)) })}>
                     {t('common.prev')}
-                  </a>
+                  </Link>
                 ) : (
                   <span />
                 )}
                 {g.total > offset + g.hits.length && offset + PER_PAGE <= 1000 && (
-                  <a href={qs({ offset: String(offset + PER_PAGE) })}>{t('common.next')}</a>
+                  <Link href={qs({ offset: String(offset + PER_PAGE) })}>{t('common.next')}</Link>
                 )}
               </nav>
             )}
@@ -246,7 +248,7 @@ function Hit({
   const grade = hit.grade[0] as GradeCode | undefined;
   return (
     <li className="search-hit">
-      <a href={link} className="search-hit__link">
+      <Link href={link} className="search-hit__link">
         <div className="search-hit__head">
           {title.text ? (
             <span className="search-hit__title" lang={title.lang} dir="auto">
@@ -266,7 +268,7 @@ function Hit({
             <Highlight text={s.text} start={marks.start} end={marks.end} />
           </p>
         ))}
-      </a>
+      </Link>
     </li>
   );
 }

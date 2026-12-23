@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { UiLink } from './link.js';
 import { Rosette } from '../ornaments.js';
 import { cx } from './primitives.js';
 
@@ -33,7 +34,7 @@ export function TranslationBadge({ kind, label }: { kind: TranslationKind; label
 /** Book · Vol · Chapter · #n, linking to the source. */
 export function CitationChip({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a className="hl-citation" href={href}>
+    <UiLink className="hl-citation" href={href}>
       <svg
         width="12"
         height="12"
@@ -46,7 +47,7 @@ export function CitationChip({ href, children }: { href: string; children: React
         <path d="M4 5h11a4 4 0 0 1 4 4v10H8a4 4 0 0 1-4-4z" />
       </svg>
       <bdi>{children}</bdi>
-    </a>
+    </UiLink>
   );
 }
 
@@ -122,13 +123,13 @@ export function BookCard({
   lang?: string;
 }) {
   return (
-    <a className="hl-book" href={href}>
+    <UiLink className="hl-book" href={href}>
       <BookCover slug={slug} titleAr={titleAr} titleEn={title} imageUrl={imageUrl} />
       <span className="hl-book__title" lang={lang}>
         {title}
       </span>
       {author ? <span className="hl-book__author">{author}</span> : null}
-    </a>
+    </UiLink>
   );
 }
 
@@ -186,9 +187,9 @@ export function HadithCard({
     <article className={cx('hl-card', 'hl-hadith-card', `hl-hadith-card--${layout}`)} id={id}>
       <header className="hl-hadith-card__head">
         {href ? (
-          <a className="hl-hadith-card__no" href={href}>
+          <UiLink className="hl-hadith-card__no" href={href}>
             {number}
-          </a>
+          </UiLink>
         ) : (
           <span className="hl-hadith-card__no">{number}</span>
         )}

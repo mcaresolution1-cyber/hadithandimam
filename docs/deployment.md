@@ -181,12 +181,21 @@ the `hadith-library-next-cache` R2 bucket (`NEXT_INC_CACHE_R2_BUCKET`).
 `apps/web/next.config.ts` sends the following on every page:
 
 - a Content-Security-Policy
-- HSTS
 - `X-Content-Type-Options: nosniff`
 - `X-Frame-Options: DENY`
 - a strict referrer policy
 - a Permissions-Policy that turns off camera, microphone, geolocation and payment
-- `Cross-Origin-Opener-Policy: same-origin`
+
+Over HTTPS only (when `X-Forwarded-Proto: https`), the web app and the API also send HSTS and
+`Cross-Origin-Opener-Policy: same-origin`. Browsers ignore both on plain HTTP and log a warning,
+and HSTS sent over HTTP could never be honoured anyway.
+
+**Serve the app over HTTPS.** Service workers (offline reading), install prompts and
+`crypto.subtle` only work in a secure context: HTTPS, or `localhost`. A deployment reached by IP
+over plain HTTP (e.g. `http://<ip>:8080`) runs, but cannot install or work offline. Point a
+domain at the VPS and set `WEB_DOMAIN`/`API_DOMAIN`; Caddy then gets certificates automatically
+(`infra/Caddyfile.prod`). For a test on a bare IP, Caddy's `tls internal` issues a local
+certificate that each device must trust by hand.
 
 The CSP names no outside hosts, because fonts are self-hosted and the API is same-origin.
 `script-src` allows `'unsafe-inline'` because Next's inline bootstrap scripts need it unless every

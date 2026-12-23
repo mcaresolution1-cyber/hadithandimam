@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { BookCover, ButtonLink, Card, Divider, ListRow, TranslationBadge } from '@hl/ui';
+import { BookCover, ButtonLink, Card, Divider, ListRow, TranslationBadge, UiLink } from '@hl/ui';
 import { api, load } from '@/lib/api';
 import { i18n, localeFrom, pickTitle } from '@/lib/i18n';
 import { links } from '@/lib/links';
@@ -99,13 +99,7 @@ export default async function BookPage({ params }: { params: Params }) {
         ) : null}
         <dt>{t('book.source')}</dt>
         <dd>
-          {b.source.url ? (
-            <a href={b.source.url} rel="noopener">
-              {b.source.name}
-            </a>
-          ) : (
-            b.source.name
-          )}
+          {b.source.url ? <UiLink href={b.source.url}>{b.source.name}</UiLink> : b.source.name}
         </dd>
         <dt>{t('book.licence')}</dt>
         <dd>{b.license}</dd>

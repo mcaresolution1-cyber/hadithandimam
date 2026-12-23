@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { Locale } from '@hl/shared';
 import { i18n } from '@/lib/i18n';
@@ -21,9 +22,9 @@ export function AdminShell({
   return (
     <div className="hl-wide admin">
       <header className="page-head">
-        <a className="page-head__eyebrow" href={`/${locale}/admin`}>
+        <Link className="page-head__eyebrow" href={`/${locale}/admin`}>
           {t('admin.title')}
-        </a>
+        </Link>
         <h1>{title}</h1>
       </header>
       <AdminNav locale={locale} current={current} />

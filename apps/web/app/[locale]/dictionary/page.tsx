@@ -1,3 +1,5 @@
+import Form from 'next/form';
+import Link from 'next/link';
 import { EmptyState, HeaderBand, SearchBar } from '@hl/ui';
 import { api, load } from '@/lib/api';
 import { i18n, localeFrom } from '@/lib/i18n';
@@ -33,7 +35,7 @@ export default async function DictionaryPage({
       )
     : null;
   return (
-    <div className="hl-column">
+    <div className="hl-column hl-column--wide">
       <HeaderBand />
       <header className="page-head">
         <h1>{t('dict.title')}</h1>
@@ -41,7 +43,7 @@ export default async function DictionaryPage({
           {t('dict.intro')}
         </p>
       </header>
-      <form action={L.dictionary()} method="get" className="search-form">
+      <Form action={L.dictionary()} className="search-form">
         <SearchBar
           name="q"
           defaultValue={q}
@@ -50,14 +52,14 @@ export default async function DictionaryPage({
           dir="auto"
           autoFocus={!q}
         />
-      </form>
+      </Form>
       {res ? (
         res.hits.length ? (
           <>
             <ul className="dict-results" aria-label={t('dict.title')}>
               {res.hits.map((h) => (
                 <li key={h.id}>
-                  <a href={L.dictionary(h.target.word ?? '')} className="dict-result">
+                  <Link href={L.dictionary(h.target.word ?? '')} className="dict-result">
                     <span className="dict-result__word" lang="ar" dir="rtl">
                       <Highlight
                         text={h.title.ar ?? ''}
@@ -75,26 +77,26 @@ export default async function DictionaryPage({
                         <Highlight text={s.text} start={res.marks.start} end={res.marks.end} />
                       </span>
                     ))}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
             <nav className="hl-cluster" aria-label={t('dict.title')}>
               {offset > 0 ? (
-                <a
+                <Link
                   className="hl-btn hl-btn--secondary"
                   href={`${L.dictionary()}?q=${encodeURIComponent(q)}&offset=${Math.max(0, offset - PAGE)}`}
                 >
                   {t('common.prev')}
-                </a>
+                </Link>
               ) : null}
               {offset + PAGE < res.total ? (
-                <a
+                <Link
                   className="hl-btn hl-btn--secondary"
                   href={`${L.dictionary()}?q=${encodeURIComponent(q)}&offset=${offset + PAGE}`}
                 >
                   {t('common.next')}
-                </a>
+                </Link>
               ) : null}
             </nav>
           </>

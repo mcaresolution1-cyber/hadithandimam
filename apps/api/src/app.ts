@@ -171,6 +171,15 @@ export async function buildApp({
     // The API serves JSON only; the docs page needs inline scripts and styles.
     contentSecurityPolicy: false,
     crossOriginResourcePolicy: { policy: 'cross-origin' },
+    // Both are ignored over plain HTTP (with a console warning): sent below for HTTPS only.
+    strictTransportSecurity: false,
+    crossOriginOpenerPolicy: false,
+  });
+  app.addHook('onSend', async (req, reply) => {
+    // trustProxy: req.protocol follows X-Forwarded-Proto from Caddy or the web proxy.
+    if (req.protocol !== 'https') return;
+    reply.header('strict-transport-security', 'max-age=31536000; includeSubDomains');
+    reply.header('cross-origin-opener-policy', 'same-origin');
   });
   const origins = [
     env.WEB_URL,

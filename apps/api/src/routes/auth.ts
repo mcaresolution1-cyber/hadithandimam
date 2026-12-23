@@ -337,6 +337,32 @@ export const authRoutes: FastifyPluginAsync<AuthDeps> = async (
   };
 
   r.get(
+    '/auth/providers',
+    {
+      schema: {
+        tags: ['auth'],
+        operationId: 'authProviders',
+        summary:
+          'Which sign-in methods work here. google: "configured" (real), "dev" (local stand-in, development only) or "off"',
+        response: {
+          200: z.object({
+            password: z.literal(true),
+            google: z.enum(['configured', 'dev', 'off']),
+          }),
+        },
+      },
+    },
+    async () => ({
+      password: true as const,
+      google: !google
+        ? ('off' as const)
+        : env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+          ? ('configured' as const)
+          : ('dev' as const),
+    }),
+  );
+
+  r.get(
     '/auth/google',
     {
       schema: {

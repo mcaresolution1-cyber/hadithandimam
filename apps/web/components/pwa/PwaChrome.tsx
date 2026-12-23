@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { X } from 'lucide-react';
@@ -124,7 +125,7 @@ export function PwaChrome({ locale }: { locale: Locale }) {
       {offline && (
         <div className="pwa-offline" role="status">
           <strong>{t('offline.title')}</strong> · {t('offline.body')}{' '}
-          <a href={`/${locale}/me/downloads`}>{t('me.downloads')}</a>
+          <Link href={`/${locale}/me/downloads`}>{t('me.downloads')}</Link>
         </div>
       )}
       {waiting && (

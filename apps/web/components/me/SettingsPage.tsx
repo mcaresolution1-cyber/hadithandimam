@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Card, ChipLink } from '@hl/ui';
 import { LOCALES, translator, type Locale } from '@hl/shared';
@@ -50,7 +51,7 @@ export function SettingsPage({ locale }: { locale: Locale }) {
       <section className="section">
         <h2>{t('settings.about')}</h2>
         <p>
-          <a href={`/${locale}/sources`}>{t('settings.credits')}</a>
+          <Link href={`/${locale}/sources`}>{t('settings.credits')}</Link>
         </p>
       </section>
     </>
