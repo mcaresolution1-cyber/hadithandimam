@@ -119,3 +119,14 @@ test('security headers on pages', async ({ request }) => {
   expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin');
   expect(h['x-powered-by']).toBeUndefined();
 });
+
+test('the /api proxy stays under /v1 and passes the API through', async ({ request }) => {
+  const s = await request.get('/api/v1/session');
+  expect(s.status()).toBe(200);
+  expect(await s.json()).toEqual({ user: null });
+  expect((await request.get('/api/v1/%2e%2e/health')).status()).toBe(404);
+  // API errors keep their status and body.
+  const missing = await request.get('/api/v1/hadith/999999999');
+  expect(missing.status()).toBe(404);
+  expect((await missing.json()).error).toBeTruthy();
+});

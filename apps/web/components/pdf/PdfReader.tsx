@@ -361,6 +361,8 @@ export function PdfReader({
               key={page.imageUrl}
               src={api(page.imageUrl)}
               alt={t('pdf.imageAlt', { n: page.page, title })}
+              // The page is the reader's main content: fetch it ahead of scripts and thumbnails.
+              fetchPriority="high"
               style={{ width: `${zoom}%` }}
               data-testid="pdf-page-image"
             />

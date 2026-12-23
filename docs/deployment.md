@@ -17,9 +17,12 @@ Hostinger KVM 2 VPS (Docker Compose)
 Cloudflare R2  ── PDFs, page images, audio, nightly Postgres dumps
 ```
 
-The browser only ever talks to the web origin. `/api/v1/*` on the web origin is rewritten to the
-API, so the session cookie stays first-party and no CORS preflight is needed. Native clients call
-the API domain directly with Bearer and refresh tokens.
+The browser only ever talks to the web origin. `/api/v1/*` on the web origin is proxied to the
+API by a route handler (`apps/web/app/api/v1/[...path]/route.ts`), so the session cookie stays
+first-party and no CORS preflight is needed. The handler reads `API_URL` on every request, so one
+build serves any deployment; a Next rewrite would fix the target at build time. It forwards the
+visitor's address (`CF-Connecting-IP` or `X-Forwarded-For`) for the API's guest rate limits.
+Native clients call the API domain directly with Bearer and refresh tokens.
 
 ## 1. Cloudflare R2
 

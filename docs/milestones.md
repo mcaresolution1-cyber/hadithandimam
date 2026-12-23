@@ -607,10 +607,36 @@ Not done or stubbed:
   Workers build was checked locally in workerd only, and the R2 ISR cache was not exercised.
 - `script-src` keeps `'unsafe-inline'`, which Next's inline bootstrap needs without per-request
   nonces. Nonces would end ISR caching.
-- The admin screens are not in the automated accessibility audit, because they need signed-in
-  fixtures for every page.
 - A route-level loading screen was tried and removed: it made unknown IDs return 200 instead of 404. The splash is the installed PWA's launch screen.
-- The PDF reader's LCP was not measured, because the dev data has no published PDF.
 - A rare hydration warning (React #418) on the Al-Kafi volume page appeared twice under heavy
   parallel load early in this milestone and not in about 1,500 later loads. The reader test now
   records the URL with any page error.
+
+### Milestone 14 follow-up
+
+Built or fixed:
+
+- **The local stack now starts.** `infra/docker-compose.yml` ran the API with
+  `NODE_ENV=production` and the dev `AUTH_SECRET`, which the API refuses, so
+  `docker compose --profile app up` had never worked. The local file now runs in development
+  mode; the production override still sets production and requires real secrets.
+- **CI `stack` job.** It brings the full stack up from a clean checkout, seeds it, and checks the
+  API health, the web pages and a 404, the Caddy proxy, the guest session and the workers' health.
+- **The `/api/v1` proxy now works in deployed builds.** The CI stack job found that the
+  browser-facing proxy forwarded to `localhost:4000` inside the web container, because Next fixes
+  rewrite targets at build time. A route handler now proxies at request time with the runtime
+  `API_URL`. It streams both ways, passes redirects and every Set-Cookie, forwards the visitor's
+  address, and refuses `.`/`..` segments. Checked in `next start` and in workerd.
+- **Signed-in accessibility audit** (`e2e/a11y-signed-in.spec.ts`): all 12 admin screens (plus
+  one in Arabic) and 8 personal screens, in 3 themes (66 runs). It found the admin "review" pill
+  using gold text at 2.8:1; the pill now keeps the gold border with ink text.
+- **PDF reader measured:** LCP 2.34–2.43 s on the throttled phone profile, under the 2.5 s target.
+  The page image is the largest paint, and the throttled link is shared with about 600 KB of
+  scripts. The image now has `fetchPriority="high"`, which made no measurable difference under
+  Chrome's per-request throttling.
+- The e2e suite signs up about 20 accounts from one address, so run the API with
+  `AUTH_RATE_LIMIT_MAX=100` for it (noted in `playwright.config.ts`).
+
+Verified: full e2e 228 passed and 76 skipped (66 of them the desktop-only signed-in audit on the
+phone profile), including 180 axe runs with zero violations. The OpenNext build completes, and
+in workerd the proxy answers 200, 404 and 200 for the session, a missing hadith and a page.

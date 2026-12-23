@@ -791,8 +791,9 @@
   border-color: currentColor;
 }
 .admin-pill--review {
-  color: var(--hl-accent);
-  border-color: currentColor;
+  /* Gold marks the state; the text stays ink, since gold on paper is below 4.5:1. */
+  color: var(--hl-ink);
+  border-color: var(--hl-accent);
 }
 .admin-error {
   color: var(--hl-error);
