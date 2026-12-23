@@ -1,4 +1,5 @@
 export * from './thaqalayn.js';
+export * from './thaqalayn-net.js';
 export * from './tanzil.js';
 export * from './fawaz-quran.js';
 export * from './bookscollection.js';

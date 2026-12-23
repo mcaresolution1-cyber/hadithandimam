@@ -9,6 +9,7 @@ in `import_jobs` (status, stats, log), and the source's `imported_at` and `check
 pnpm db:migrate && pnpm db:seed           # licence register must exist first
 pnpm run import thaqalayn --book al-kafi --volume 1
 pnpm run import thaqalayn                 # all 27 volumes
+pnpm run import thaqalayn-net             # 5 more Thaqalayn books (13 volumes) via thaqalayn-api.net
 pnpm run import quran                     # tanzil, then fawaz-quran
 pnpm run import bookscollection           # all 54 books (git clone into data/raw)
 pnpm run import all
@@ -25,6 +26,7 @@ script and the workers' `start` script set.
 | Source          | Result                                                                                                                            | Time   |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | Thaqalayn       | 19 books, 27 volumes, 6,831 chapters, 26,154 hadith, 26,151 English translations, 16,452 gradings (4 graders), 61,182 isnad links | ~100 s |
+| thaqalayn.net   | 5 books, 13 volumes, 1,311 chapters, 14,337 hadith, 14,337 English translations, 16,787 gradings (5 graders)                      | ~25 s  |
 | Tanzil          | 114 surahs, 6,236 ayahs (Uthmani + simple)                                                                                        | ~3 s   |
 | fawazahmed0     | Indo-Pak text for all ayahs; 3 Urdu + 2 English translations (31,180 rows)                                                        | ~10 s  |
 | BooksCollection | 54 books, 96 volumes, 6,984 chapters, 36,294 pages                                                                                | ~55 s  |
@@ -44,7 +46,28 @@ original number and the thaqalayn.net path are kept in `external_ids`.
 
 - 9 rows with empty content and 12 English rows with no Arabic partner are skipped and counted.
 - French rows (Nahj al-Balagha) are not imported yet.
-- Thaqalayn's API serves 26,154 Arabic hadith today; the spec's "38k+" figure is not what the API returns.
+- Thaqalayn's API serves 26,154 Arabic hadith today. With the five thaqalayn.net books below the
+  library holds 40,491, above the spec's "38k+".
+
+**thaqalayn.net books** (`thaqalayn-net.ts`). thaqalayn.net publishes five books that
+`api.thaqalayn.com` does not serve: Man La Yahduruhu al-Faqih (5 volumes), Tahdhib al-Ahkam (5),
+Kamal al-Din, Al-Imama wa'l-Tabsira and Fadail al-Ashhur al-Thalatha. They are fetched from
+ThaqalaynAPI (`thaqalayn-api.net/api/v2/<bookId>`, one flat list per volume) and stored as
+Thaqalayn content (source `thaqalayn`), each hadith linked to its thaqalayn.net page in
+`source_ref.url` and each translation credited to its translator. Rows are grouped by section
+(`categoryId`) and chapter (`chapterInCategoryId`); hadith are numbered by their order in the
+chapter, because the hadith number in the thaqalayn.net URL repeats for different narrations in
+25 places in Kamal al-Din. Gradings come from `gradingsFull` (grader, grade, English grade,
+reference), falling back to the three single-grade fields; a qualified grade such as "صحيح ظاهراً"
+keeps the source's English ("apparently authentic"). These texts are fully vowelled and the
+isnad heuristic rarely splits them, so most keep the whole text as matn.
+
+BooksCollection also has Arabic-only editions of Faqih, Tahdhib and Kamal al-Din. As for the other
+books both sources provide, Thaqalayn's edition takes the plain slug and the text edition is
+`<slug>-text`; the importer moves an existing text edition aside the first time it runs.
+
+Rewayaat (`github.com/rewayaat/rewayaat`, code Apache-2.0) was checked as a source: its corpus
+is derived from Thaqalayn and holds nothing these two importers do not.
 
 **Isnad/matn split** is heuristic (the source does not mark it): the chain ends at the first
 honorific "(عليه السلام)", "(صلى الله عليه وآله)" etc. after at least one "عن". About 92% of

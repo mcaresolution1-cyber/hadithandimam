@@ -4,8 +4,8 @@ import { IMPORT_KINDS, runImport, type ImportKind } from './run.js';
 
 const USAGE = `Usage: pnpm run import <${IMPORT_KINDS.join('|')}> [options]
 
-  --book <slug>        e.g. al-kafi (thaqalayn) or tuhaf-al-uqul (bookscollection)
-  --volume <n>         thaqalayn: one volume of --book
+  --book <slug>        e.g. al-kafi (thaqalayn), tahdhib-al-ahkam (thaqalayn-net) or tuhaf-al-uqul (bookscollection)
+  --volume <n>         thaqalayn, thaqalayn-net: one volume of --book
   --ids <1,2>          thaqalayn: Thaqalayn ids
   --editions <a,b>     fawaz-quran: edition names (default: 3 Urdu + 2 English)
   --limit <n>          bookscollection: first n books
@@ -13,6 +13,7 @@ const USAGE = `Usage: pnpm run import <${IMPORT_KINDS.join('|')}> [options]
 
 Examples:
   pnpm run import thaqalayn --book al-kafi --volume 1
+  pnpm run import thaqalayn-net             # Faqih, Tahdhib and three shorter books
   pnpm run import quran
   pnpm run import bookscollection
   pnpm run import glossary

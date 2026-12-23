@@ -8,6 +8,10 @@ as cached files (tests set `RAW_DIR` here and never touch the network).
   (Arabic, English and French). **Two deliberate edits** reproduce real edge cases found in the
   full data: the second chapter of the first section repeats the first chapter's number, and one
   Arabic row has `content: null`.
+- `thaqalayn-api-net/` — thaqalayn.net books via ThaqalaynAPI (CC BY 4.0 on thaqalayn.net), rows
+  unchanged: 5 rows of a Kamal al-Din chapter whose thaqalayn.net URLs repeat for different
+  narrations, 5 rows of Faqih vol. 5 (two graded with the Persian spelling ضعیف), and 2 rows of
+  Tahdhib vol. 1 with two graders each.
 - `tanzil/` — Tanzil Quran Text (CC BY 3.0), surahs 1 and 114 only, copyright block kept.
 - `fawaz-quran-api/` — fawazahmed0/quran-api (Unlicense), surahs 1 and 114 of three editions.
 - `bookscollection/` — Ciyoku/BooksCollection (MIT), two complete short books.

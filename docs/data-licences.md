@@ -21,6 +21,15 @@ The source of truth is `packages/db/src/seed/sources.ts`, loaded into the `sourc
   the translator and is shown with that credit. Before any commercial use, confirm terms for each
   translator.
 - **Thaqalayn translations** likewise belong to their named translators (CC BY 4.0 on the site).
+- **Five thaqalayn.net books fetched through ThaqalaynAPI (owner's decision, 2026-12-23).**
+  Man La Yahduruhu al-Faqih, Tahdhib al-Ahkam, Kamal al-Din, Al-Imama wa'l-Tabsira and Fadail
+  al-Ashhur al-Thalatha are on thaqalayn.net but not on `api.thaqalayn.com`. The owner decided to
+  publish them as Thaqalayn content, under the same terms as the other Thaqalayn books: they are
+  stored under source `thaqalayn`, every hadith links to its thaqalayn.net page, and every
+  translation is credited to its translator (Bab Ul Qaim Publications; Haydar Ali Shaykh ibn
+  Muhammad; Sayyid Athar Husain S. H. Rizvi; Haseeb Hassan). ThaqalaynAPI itself stays `pending`:
+  it is only the route the files were fetched by, and nothing else is published from it. If
+  Thaqalayn or a translator objects, unpublish those books in the admin.
 - **Dictionary data (milestone 11), for the owner to confirm.** The CAMeL Tools code is MIT, but
   the `calima-msa-r13` morphology data it uses is GPL v2 (derived from Aramorph). The app stores
   lemmas, roots and short English glosses taken from it and shows them per word with attribution.
@@ -34,7 +43,7 @@ The source of truth is `packages/db/src/seed/sources.ts`, loaded into the `sourc
 | Key                    | Source                                 | Licence                                              | Permission | Commercial | Use                                                                  |
 | ---------------------- | -------------------------------------- | ---------------------------------------------------- | ---------- | ---------- | -------------------------------------------------------------------- |
 | thaqalayn              | Thaqalayn                              | CC BY 4.0 (site); translations belong to translators | cleared    | yes        | Main hadith source; credit Thaqalayn and the translator              |
-| thaqalayn-api-net      | ThaqalaynAPI                           | Code GPL-3.0; data from Thaqalayn                    | pending    | no         | Backup and cross-check only                                          |
+| thaqalayn-api-net      | ThaqalaynAPI                           | Code GPL-3.0; data from Thaqalayn                    | pending    | no         | Cross-check; fetch route for 5 thaqalayn.net books (see below)       |
 | fawaz-quran-api        | fawazahmed0/quran-api                  | Unlicense                                            | cleared    | yes        | Quran translations incl. Urdu                                        |
 | tanzil                 | Tanzil Quran Text                      | CC BY 3.0, verbatim only                             | cleared    | yes        | Canonical Quran Arabic                                               |
 | quran-foundation       | Quran.com API v4                       | Quran Foundation terms                               | pending    | no         | Audio, tafsir, word-by-word (needs credentials)                      |

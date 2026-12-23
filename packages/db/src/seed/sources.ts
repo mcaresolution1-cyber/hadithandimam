@@ -38,7 +38,8 @@ export const SOURCE_REGISTER: SourceSeed[] = [
     termsUrl: 'https://github.com/MohammedArab1/ThaqalaynAPI',
     commercialOk: false,
     permissionStatus: 'pending',
-    notes: 'Backup and cross-check only. Never published from directly.',
+    notes:
+      "Cross-check, and the fetch route for five thaqalayn.net books that api.thaqalayn.com does not serve (Man La Yahduruhu al-Faqih, Tahdhib al-Ahkam, Kamal al-Din, Al-Imama wal-Tabsira, Fadail al-Ashhur al-Thalatha). Those are published as Thaqalayn content (source thaqalayn), credited to their translators, by the owner's decision of 2026-12-23. Nothing else is published from here.",
   },
   {
     key: 'fawaz-quran-api',

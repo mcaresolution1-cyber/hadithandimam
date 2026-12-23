@@ -1,5 +1,6 @@
 import type { Db } from '@hl/db';
 import { importThaqalayn } from './thaqalayn.js';
+import { importThaqalaynNet } from './thaqalayn-net.js';
 import { importTanzil } from './tanzil.js';
 import { importFawazQuran } from './fawaz-quran.js';
 import { importBooksCollection } from './bookscollection.js';
@@ -11,6 +12,7 @@ import { buildHadithChunks } from './ai/chunks.js';
 
 export const IMPORT_KINDS = [
   'thaqalayn',
+  'thaqalayn-net',
   'tanzil',
   'fawaz-quran',
   'quran',
@@ -52,6 +54,9 @@ export async function runImport(db: Db, kind: ImportKind, args: ImportArgs = {})
   switch (kind) {
     case 'thaqalayn':
       results.thaqalayn = await importThaqalayn(db, args);
+      break;
+    case 'thaqalayn-net':
+      results['thaqalayn-net'] = await importThaqalaynNet(db, args);
       break;
     case 'tanzil':
       results.tanzil = await importTanzil(db, args);
@@ -113,6 +118,7 @@ export async function runImport(db: Db, kind: ImportKind, args: ImportArgs = {})
       break;
     case 'all':
       results.thaqalayn = await importThaqalayn(db, args);
+      results['thaqalayn-net'] = await importThaqalaynNet(db, args);
       await quran();
       results.bookscollection = await importBooksCollection(db, args);
       results.glossary = await importGlossary(db);

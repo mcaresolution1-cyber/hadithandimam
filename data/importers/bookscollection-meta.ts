@@ -112,7 +112,11 @@ export const BOOKSCOLLECTION_BOOKS: Record<string, BcMeta> = {
   'بداية الهداية': { slug: 'bidayat-al-hidaya', titleEn: 'Bidayat al-Hidaya', category: 'fiqh' },
   'تحف العقول': { slug: 'tuhaf-al-uqul', titleEn: 'Tuhaf al-Uqul', category: 'hadith' },
   'تفسير القمي': { slug: 'tafsir-al-qummi', titleEn: 'Tafsir al-Qummi', category: 'quran_tafsir' },
-  'تهذيب الأحكام': { slug: 'tahdhib-al-ahkam', titleEn: 'Tahdhib al-Ahkam', category: 'hadith' },
+  'تهذيب الأحكام': {
+    slug: 'tahdhib-al-ahkam-text',
+    titleEn: 'Tahdhib al-Ahkam',
+    category: 'hadith',
+  },
   'توحيد المفضل': { slug: 'tawhid-al-mufaddal', titleEn: 'Tawhid al-Mufaddal', category: 'aqaid' },
   'دلائل الإمامة': { slug: 'dalail-al-imama', titleEn: 'Dalail al-Imama', category: 'history' },
   'رسالة الاثني عشرية في الرد على الصوفية': {
@@ -142,14 +146,14 @@ export const BOOKSCOLLECTION_BOOKS: Record<string, BcMeta> = {
     category: 'hadith',
   },
   'كمال الدين و تمام النعمة': {
-    slug: 'kamal-al-din',
+    slug: 'kamal-al-din-text',
     titleEn: 'Kamal al-Din wa Tamam al-Nima',
     category: 'hadith',
   },
   'مجمع البحرين': { slug: 'majma-al-bahrayn', titleEn: 'Majma al-Bahrayn', category: 'language' },
   'معاني-الأخبار': { slug: 'maani-al-akhbar-text', titleEn: 'Maani al-Akhbar', category: 'hadith' },
   'من لا يحضره الفقيه': {
-    slug: 'man-la-yahduruhu-al-faqih',
+    slug: 'man-la-yahduruhu-al-faqih-text',
     titleEn: 'Man La Yahduruhu al-Faqih',
     category: 'hadith',
   },
