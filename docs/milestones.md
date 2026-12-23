@@ -600,9 +600,6 @@ All are under the 2.5 s target. TTFB was about 150 ms throughout.
 
 Not done or stubbed:
 
-- **The app containers have not been run together.** The four images build in the new CI job
-  (green after the fixes above), but Docker Hub answered 429 to every pull here, so a full
-  `docker compose --profile app up` has not been run.
 - **Nothing has been deployed.** There is no Cloudflare account or VPS in this environment. The
   Workers build was checked locally in workerd only, and the R2 ISR cache was not exercised.
 - `script-src` keeps `'unsafe-inline'`, which Next's inline bootstrap needs without per-request
@@ -637,6 +634,6 @@ Built or fixed:
 - The e2e suite signs up about 20 accounts from one address, so run the API with
   `AUTH_RATE_LIMIT_MAX=100` for it (noted in `playwright.config.ts`).
 
-Verified: full e2e 228 passed and 76 skipped (66 of them the desktop-only signed-in audit on the
+Verified: the CI `stack` job passes, with the whole stack up and seeded. Full e2e: 228 passed and 76 skipped (66 of them the desktop-only signed-in audit on the
 phone profile), including 180 axe runs with zero violations. The OpenNext build completes, and
 in workerd the proxy answers 200, 404 and 200 for the session, a missing hadith and a page.
