@@ -80,16 +80,48 @@ export function ReadingSettings({ locale, quran = false }: { locale: Locale; qur
       <h3>
         <label htmlFor="hl-size">{t('reader.textSize')}</label>
       </h3>
-      <input
+      <Slider
         id="hl-size"
-        type="range"
+        value={prefs.scale}
         min={0.7}
         max={1.6}
-        step={0.05}
-        value={prefs.scale}
-        onChange={(e) => set({ scale: Number(e.target.value) })}
-        style={{ width: '100%', accentColor: 'var(--hl-primary)' }}
+        onChange={(scale) => set({ scale })}
       />
+      <details className="reader-sizes">
+        <summary>{t('reader.perLanguage')}</summary>
+        <label htmlFor="hl-size-ar">{t('lang.ar')}</label>
+        <Slider
+          id="hl-size-ar"
+          value={prefs.scaleAr}
+          min={0.7}
+          max={1.6}
+          onChange={(scaleAr) => set({ scaleAr })}
+        />
+        <label htmlFor="hl-size-ur">{t('lang.ur')}</label>
+        <Slider
+          id="hl-size-ur"
+          value={prefs.scaleUr}
+          min={0.7}
+          max={1.6}
+          onChange={(scaleUr) => set({ scaleUr })}
+        />
+        <label htmlFor="hl-size-en">{t('lang.en')}</label>
+        <Slider
+          id="hl-size-en"
+          value={prefs.scaleEn}
+          min={0.7}
+          max={1.6}
+          onChange={(scaleEn) => set({ scaleEn })}
+        />
+        <label htmlFor="hl-leading">{t('reader.lineSpacing')}</label>
+        <Slider
+          id="hl-leading"
+          value={prefs.leading}
+          min={0.85}
+          max={1.4}
+          onChange={(leading) => set({ leading })}
+        />
+      </details>
       <h3>{t('settings.urduFont')}</h3>
       <Segmented
         label={t('settings.urduFont')}
@@ -103,5 +135,32 @@ export function ReadingSettings({ locale, quran = false }: { locale: Locale; qur
       <h3>{t('theme.label')}</h3>
       <ThemeSwitch locale={locale} />
     </div>
+  );
+}
+
+function Slider({
+  id,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  id: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <input
+      id={id}
+      type="range"
+      min={min}
+      max={max}
+      step={0.05}
+      value={value}
+      onChange={(e) => onChange(Number(e.target.value))}
+      style={{ width: '100%', accentColor: 'var(--hl-primary)' }}
+    />
   );
 }

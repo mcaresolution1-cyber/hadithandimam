@@ -97,32 +97,32 @@ h3 {
 /* ---- Reading text ---------------------------------------------------- */
 .hl-ar {
   font-family: var(--hl-font-arabic);
-  font-size: calc(var(--hl-reading-ar) * var(--hl-reading-scale));
-  line-height: 2;
+  font-size: calc(var(--hl-reading-ar) * var(--hl-reading-scale) * var(--hl-scale-ar, 1));
+  line-height: calc(2 * var(--hl-leading, 1));
   direction: rtl;
   text-align: start;
   font-feature-settings: 'kern', 'liga', 'calt';
 }
 .hl-quran {
   font-family: var(--hl-font-quran);
-  font-size: calc(var(--hl-reading-ar) * var(--hl-reading-scale) * 1.1);
-  line-height: 2.2;
+  font-size: calc(var(--hl-reading-ar) * var(--hl-reading-scale) * var(--hl-scale-ar, 1) * 1.1);
+  line-height: calc(2.2 * var(--hl-leading, 1));
   direction: rtl;
 }
 .hl-ur {
   font-family: var(--hl-font-urdu);
-  font-size: calc(var(--hl-reading-ur) * var(--hl-reading-scale));
-  line-height: 2.4;
+  font-size: calc(var(--hl-reading-ur) * var(--hl-reading-scale) * var(--hl-scale-ur, 1));
+  line-height: calc(2.4 * var(--hl-leading, 1));
   direction: rtl;
 }
 [data-urdu-font='naskh'] .hl-ur {
   font-family: var(--hl-font-urdu-naskh);
-  line-height: 2.1;
+  line-height: calc(2.1 * var(--hl-leading, 1));
 }
 .hl-en {
   font-family: var(--hl-font-serif);
-  font-size: calc(var(--hl-reading-en) * var(--hl-reading-scale));
-  line-height: 1.65;
+  font-size: calc(var(--hl-reading-en) * var(--hl-reading-scale) * var(--hl-scale-en, 1));
+  line-height: calc(1.65 * var(--hl-leading, 1));
 }
 .hl-translit {
   font-family: var(--hl-font-serif);

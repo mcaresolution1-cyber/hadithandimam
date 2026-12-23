@@ -689,6 +689,15 @@ export const en = {
   'narrators.inChains': 'In the chains of {n} hadith',
   'narrators.position': 'Link {n}',
   'reader.chainAuto': 'Chain split automatically; check it against the Arabic.',
+  'common.error': "Couldn't load. Try again.",
+  'reader.filterChapters': 'Filter chapters',
+  'reader.progress': 'Reading progress',
+  'reader.hadithOf': 'Hadith {n} of {total}',
+  'reader.hadithCount': '{n} hadith',
+  'reader.hadithN': 'Hadith {n}',
+  'reader.wholeChapter': 'Read the whole chapter',
+  'reader.perLanguage': 'Size per language, line spacing',
+  'reader.lineSpacing': 'Line spacing',
 } as const;
 
 export type MessageKey = keyof typeof en;

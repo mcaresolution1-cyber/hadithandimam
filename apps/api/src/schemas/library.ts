@@ -166,6 +166,10 @@ export const HadithDetail = HadithBrief.extend({
   volume: z.object({ id: z.number().int(), number: z.number().int() }),
   section: Ref,
   chapter: Ref,
+  inChapter: z
+    .object({ position: z.number().int(), count: z.number().int() })
+    .optional()
+    .describe('"Hadith 3 of 12": the place of this hadith in its chapter'),
   chain: z.array(ChainLink),
   chainSplit: z
     .enum(['heuristic', 'none', 'source'])

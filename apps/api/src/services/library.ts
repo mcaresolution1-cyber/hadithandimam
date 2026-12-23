@@ -496,7 +496,9 @@ export async function getHadith(
                v.id as volume_id, v.number as volume_number,
                b.id as book_id, b.slug, b.title_ar as b_title_ar, b.title_en as b_title_en, b.title_ur as b_title_ur, b.kind,
                s.key as source_key, s.name as source_name, s.url as source_url, s.license as source_license,
-               s.attribution_text, s.terms_url
+               s.attribution_text, s.terms_url,
+               (select count(*)::int from hadith x where x.chapter_id = c.id) as chapter_count,
+               (select count(*)::int from hadith x where x.chapter_id = c.id and x.number <= h.number) as chapter_pos
         from hadith h join chapters c on c.id = h.chapter_id join sections se on se.id = c.section_id
         join volumes v on v.id = se.volume_id join books b on b.id = v.book_id join sources s on s.id = b.source_id
         where h.id = ${id} and ${visibleBook(cfg.env)}`,
@@ -556,6 +558,7 @@ export async function getHadith(
     volume: { id: Number(h.volume_id), number: h.volume_number },
     section: { id: Number(h.sid), number: h.snum as number, title: sectionTitle },
     chapter: { id: Number(h.cid), number: h.cnum as number, title: chapterTitle },
+    inChapter: { position: Number(h.chapter_pos), count: Number(h.chapter_count) },
     chain: chain.map((l) => ({
       position: l.position as number,
       rawNameAr: l.raw_name_ar as string,

@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ButtonLink, Divider } from '@hl/ui';
 import { formatCitation } from '@hl/shared';
@@ -6,7 +5,7 @@ import { api, load, READER_LANGS } from '@/lib/api';
 import { i18n, localeFrom, pickTitle } from '@/lib/i18n';
 import { links } from '@/lib/links';
 import { HadithBlock } from '@/components/reader/HadithBlock';
-import { ReaderControls } from '@/components/ReaderControls';
+import { ReaderBar } from '@/components/reader/ReaderBar';
 import { ReadingTracker } from '@/components/ReadingTracker';
 import { SwipeNav } from '@/components/SwipeNav';
 
@@ -70,20 +69,29 @@ export default async function ChapterPage({ params }: { params: Params }) {
         label={`${t('book.volume')} ${c.volume.number} › ${title.text}`}
         position={0}
       />
+      <ReaderBar
+        locale={locale}
+        backHref={L.volume(c.book.slug, c.volume.number)}
+        crumbs={[
+          { label: bookTitle, href: L.book(c.book.slug) },
+          { label: `${t('book.volume')} ${c.volume.number}` },
+          { label: sectionTitle.text, lang: sectionTitle.lang },
+          ...(title.text && title.text !== sectionTitle.text
+            ? [{ label: title.text, lang: title.lang }]
+            : []),
+        ]}
+        status={t('reader.hadithCount', { n: c.hadith.length })}
+        book={{ slug: c.book.slug, volume: c.volume.number, chapterId: c.id }}
+        rememberKey={`chapter:${c.id}`}
+      />
       <header className="page-head">
-        <nav className="page-head__eyebrow" aria-label={t('book.contents')}>
-          <Link href={L.book(c.book.slug)}>{bookTitle}</Link> ›{' '}
-          <Link
-            href={L.volume(c.book.slug, c.volume.number)}
-          >{`${t('book.volume')} ${c.volume.number}`}</Link>{' '}
-          › <span lang={sectionTitle.lang}>{sectionTitle.text}</span>
-        </nav>
-        <div className="toolbar" style={{ justifyContent: 'space-between' }}>
-          <h1 lang={title.lang} style={{ margin: 0 }}>
-            {title.text}
-          </h1>
-          <ReaderControls locale={locale} />
-        </div>
+        <h1 lang={title.lang} style={{ margin: 0 }}>
+          {title.text}
+        </h1>
+        <p className="hl-muted" style={{ margin: 0 }}>
+          <span lang={sectionTitle.lang}>{sectionTitle.text}</span> ·{' '}
+          {t('reader.hadithCount', { n: c.hadith.length })}
+        </p>
       </header>
       <div className="hl-stack">
         {c.hadith.map((h) => {

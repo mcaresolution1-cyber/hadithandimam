@@ -1699,3 +1699,127 @@ textarea.hl-input.ask-input {
   height: auto;
   padding-block: 2px;
 }
+
+/* ---- Reader bar and contents drawer (QA) ------------------------------- */
+.reader-bar {
+  position: sticky;
+  top: var(--app-topbar-h, 0px);
+  z-index: 20;
+  margin: 0 calc(-1 * var(--hl-space-3)) var(--hl-space-4);
+  background: color-mix(in srgb, var(--hl-bg) 94%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--hl-hairline);
+  transition: translate var(--hl-motion-base) var(--hl-motion-ease);
+}
+.reader-bar[data-hidden] {
+  translate: 0 calc(-100% - var(--app-topbar-h, 0px));
+}
+.reader-bar__row {
+  display: flex;
+  align-items: center;
+  gap: var(--hl-space-2);
+  min-height: 52px;
+  padding: 0 var(--hl-space-2);
+}
+.reader-bar__crumbs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.reader-bar__crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.reader-bar__crumb:last-child {
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+.reader-bar__crumb a,
+.reader-bar__crumb button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 10px 0;
+  font: inherit;
+  cursor: pointer;
+}
+.reader-bar__crumb a:hover,
+.reader-bar__crumb button:hover {
+  color: var(--hl-primary);
+}
+.reader-bar__status {
+  font-size: 13px;
+  color: var(--hl-ink-muted);
+  white-space: nowrap;
+}
+.reader-bar__progress {
+  height: 2px;
+  background: transparent;
+}
+.reader-bar__progress > span {
+  display: block;
+  height: 100%;
+  background: var(--hl-primary);
+  transition: inline-size 120ms linear;
+}
+@media (max-width: 599px) {
+  /* On a phone the bar shows where you are and the position; the rest stays one tap away. */
+  .reader-bar__crumb:not(:last-child),
+  .reader-bar__crumb > span[aria-hidden] {
+    display: none;
+  }
+}
+.jump h3 {
+  font-size: 14px;
+  margin: var(--hl-space-3) 0 4px;
+  color: var(--hl-ink-muted);
+}
+.jump__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.jump__item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--hl-radius-sm);
+  color: inherit;
+  text-decoration: none;
+}
+.jump__item:hover {
+  background: color-mix(in srgb, var(--hl-primary) 6%, transparent);
+}
+.jump__item[aria-current='page'] {
+  background: color-mix(in srgb, var(--hl-primary) 12%, transparent);
+  color: var(--hl-primary);
+  font-weight: 600;
+}
+.jump .hl-chip[aria-selected='true'] {
+  background: var(--hl-primary);
+  color: var(--hl-on-primary, #fff);
+}
+.reader-sizes {
+  display: grid;
+  gap: 4px;
+}
+.reader-sizes > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--hl-primary);
+}

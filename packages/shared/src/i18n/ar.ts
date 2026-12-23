@@ -685,4 +685,13 @@ export const ar: Messages = {
   'narrators.inChains': 'في أسانيد {n} حديث',
   'narrators.position': 'الحلقة {n}',
   'reader.chainAuto': 'قُسِّم السند آليًا؛ راجعه مع النص العربي.',
+  'common.error': 'تعذّر التحميل. حاول مرة أخرى.',
+  'reader.filterChapters': 'تصفية الأبواب',
+  'reader.progress': 'تقدّم القراءة',
+  'reader.hadithOf': 'الحديث {n} من {total}',
+  'reader.hadithCount': '{n} حديث',
+  'reader.hadithN': 'الحديث {n}',
+  'reader.wholeChapter': 'اقرأ الباب كاملًا',
+  'reader.perLanguage': 'حجم كل لغة، تباعد الأسطر',
+  'reader.lineSpacing': 'تباعد الأسطر',
 };

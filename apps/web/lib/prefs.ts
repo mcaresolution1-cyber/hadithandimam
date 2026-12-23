@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 import { z } from 'zod';
+import { readingVars } from './reading-vars';
 
 /** Reading preferences live in a cookie so the server renders the right theme and sizes (no flash). */
 export const PREFS_COOKIE = 'hl_prefs';
@@ -12,6 +13,11 @@ export const prefsSchema = z.object({
     .catch(['ar', 'ur', 'en']),
   view: z.enum(['stacked', 'parallel', 'interlinear', 'single']).catch('stacked'),
   scale: z.number().min(0.7).max(1.6).catch(1),
+  /** Per-language sizes on top of `scale`, and line spacing. */
+  scaleAr: z.number().min(0.7).max(1.6).catch(1),
+  scaleUr: z.number().min(0.7).max(1.6).catch(1),
+  scaleEn: z.number().min(0.7).max(1.6).catch(1),
+  leading: z.number().min(0.85).max(1.4).catch(1),
   urduFont: z.enum(['nastaliq', 'naskh']).catch('nastaliq'),
   script: z.enum(['uthmani', 'indopak']).catch('uthmani'),
 });
@@ -37,6 +43,6 @@ export function htmlPrefs(p: Prefs) {
     'data-urdu-font': p.urduFont,
     'data-langs': p.langs.join(' '),
     'data-view': p.view,
-    style: { ['--hl-reading-scale' as string]: String(p.scale) },
+    style: readingVars(p),
   };
 }

@@ -2324,6 +2324,11 @@ export interface components {
             };
             section: components["schemas"]["RefInput"];
             chapter: components["schemas"]["RefInput"];
+            /** @description "Hadith 3 of 12": the place of this hadith in its chapter */
+            inChapter?: {
+                position: number;
+                count: number;
+            };
             chain: components["schemas"]["ChainLinkInput"][];
             /**
              * @description How the isnad was separated from the matn
@@ -3489,6 +3494,11 @@ export interface components {
             };
             section: components["schemas"]["Ref"];
             chapter: components["schemas"]["Ref"];
+            /** @description "Hadith 3 of 12": the place of this hadith in its chapter */
+            inChapter?: {
+                position: number;
+                count: number;
+            };
             chain: components["schemas"]["ChainLink"][];
             /**
              * @description How the isnad was separated from the matn

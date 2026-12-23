@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useState, type ReactNode, useRef } from 'react';
 import type { Prefs } from '@/lib/prefs';
+import { readingVars } from '@/lib/reading-vars';
 
 const Ctx = createContext<{ prefs: Prefs; set: (p: Partial<Prefs>) => void } | null>(null);
 
@@ -20,7 +21,7 @@ export function PrefsProvider({ initial, children }: { initial: Prefs; children:
     html.setAttribute('data-urdu-font', next.urduFont);
     html.setAttribute('data-langs', next.langs.join(' '));
     html.setAttribute('data-view', next.view);
-    html.style.setProperty('--hl-reading-scale', String(next.scale));
+    for (const [k, v] of Object.entries(readingVars(next))) html.style.setProperty(k, v);
     document.cookie = `hl_prefs=${encodeURIComponent(JSON.stringify(next))}; path=/; max-age=31536000; samesite=lax`;
     setPrefs(next);
   }, []);

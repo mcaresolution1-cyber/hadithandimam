@@ -591,12 +591,16 @@ a.hl-row:hover {
   background: var(--hl-hairline);
 }
 @media (min-width: 900px) {
+  /* A slide-over panel at the inline end, full height. */
   .hl-sheet {
-    inset-inline: auto var(--hl-space-5);
-    bottom: var(--hl-space-5);
+    inset-inline: auto var(--hl-space-4);
+    top: var(--hl-space-4);
+    bottom: var(--hl-space-4);
+    max-height: none;
     width: 420px;
     border-radius: var(--hl-radius-lg);
     border: 1px solid var(--hl-hairline);
+    animation: hl-slide-in var(--hl-motion-slow) var(--hl-motion-ease);
   }
   .hl-sheet__handle {
     display: none;
@@ -711,6 +715,15 @@ a.hl-row:hover {
   max-width: 1240px;
 }
 @media (min-width: 1100px) {
+  /* A reading column of comfortable measure: Arabic up to ~800px, translations ~72ch. */
+  .hl-column:not(.hl-column--wide) {
+    max-width: 840px;
+  }
+  .hl-column .hl-en {
+    max-width: 76ch;
+  }
+}
+@media (min-width: 1100px) {
   .hl-column--wide {
     padding-inline: var(--hl-space-6, 40px);
   }
@@ -812,4 +825,13 @@ html[data-view='interlinear'] .hl-hadith-card__tr {
   html[data-view='parallel'] .hl-column {
     max-width: 1080px;
   }
+}
+@keyframes hl-slide-in {
+  from {
+    opacity: 0;
+    translate: var(--hl-slide-from, 24px) 0;
+  }
+}
+[dir='rtl'] .hl-sheet {
+  --hl-slide-from: -24px;
 }

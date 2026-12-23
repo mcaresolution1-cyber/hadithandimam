@@ -2076,6 +2076,26 @@
           "chapter": {
             "$ref": "#/components/schemas/RefInput"
           },
+          "inChapter": {
+            "description": "\"Hadith 3 of 12\": the place of this hadith in its chapter",
+            "type": "object",
+            "properties": {
+              "position": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "count": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "position",
+              "count"
+            ]
+          },
           "chain": {
             "type": "array",
             "items": {
@@ -7682,6 +7702,27 @@
           },
           "chapter": {
             "$ref": "#/components/schemas/Ref"
+          },
+          "inChapter": {
+            "description": "\"Hadith 3 of 12\": the place of this hadith in its chapter",
+            "type": "object",
+            "properties": {
+              "position": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "count": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "position",
+              "count"
+            ],
+            "additionalProperties": false
           },
           "chain": {
             "type": "array",

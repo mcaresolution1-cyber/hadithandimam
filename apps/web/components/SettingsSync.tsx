@@ -6,7 +6,12 @@ import type { Prefs } from '@/lib/prefs';
 import { usePrefs } from './Prefs';
 import { useSession } from './Session';
 
+/** Desktop base sizes (tokens.css); the account stores sizes in px against these. */
 const BASE_AR = 26;
+const BASE_UR = 22;
+const BASE_EN = 19;
+const step = (v: number, min = 0.7, max = 1.6) =>
+  Math.min(max, Math.max(min, Math.round(v * 20) / 20));
 
 /**
  * Keeps reading preferences (a cookie, so pages render right on first paint) in step with the
@@ -36,7 +41,13 @@ export function SettingsSync() {
               ['ar', 'ur', 'en'].includes(l),
             );
           if (s.fontUr === 'nastaliq' || s.fontUr === 'naskh') patch.urduFont = s.fontUr;
-          patch.scale = Math.min(1.6, Math.max(0.7, Math.round((s.sizeAr / BASE_AR) * 20) / 20));
+          // Arabic carries the overall size; Urdu and English are relative to it.
+          const scale = step(s.sizeAr / BASE_AR);
+          patch.scale = scale;
+          patch.scaleAr = 1;
+          patch.scaleUr = step(s.sizeUr / BASE_UR / scale);
+          patch.scaleEn = step(s.sizeEn / BASE_EN / scale);
+          patch.leading = step(s.lineSpacing / 2, 0.85, 1.4);
           set(patch);
         }
         ready.current = true;
@@ -50,7 +61,10 @@ export function SettingsSync() {
       layout: prefs.view,
       translationsShown: prefs.langs,
       fontUr: prefs.urduFont,
-      sizeAr: Math.round(BASE_AR * prefs.scale),
+      sizeAr: Math.round(BASE_AR * prefs.scale * prefs.scaleAr),
+      sizeUr: Math.round(BASE_UR * prefs.scale * prefs.scaleUr),
+      sizeEn: Math.round(BASE_EN * prefs.scale * prefs.scaleEn),
+      lineSpacing: Math.round(2 * prefs.leading * 100) / 100,
     };
     const key = JSON.stringify(body);
     if (key === last.current) return;

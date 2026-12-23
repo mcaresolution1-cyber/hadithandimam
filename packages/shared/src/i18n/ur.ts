@@ -690,4 +690,13 @@ export const ur: Messages = {
   'narrators.inChains': '{n} احادیث کی اسناد میں',
   'narrators.position': 'کڑی {n}',
   'reader.chainAuto': 'سند خودکار طور پر الگ کی گئی؛ عربی متن سے ملا لیں۔',
+  'common.error': 'لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔',
+  'reader.filterChapters': 'ابواب تلاش کریں',
+  'reader.progress': 'مطالعے کی پیش رفت',
+  'reader.hadithOf': 'حدیث {n} از {total}',
+  'reader.hadithCount': '{n} احادیث',
+  'reader.hadithN': 'حدیث {n}',
+  'reader.wholeChapter': 'پورا باب پڑھیں',
+  'reader.perLanguage': 'ہر زبان کا سائز، سطروں کا فاصلہ',
+  'reader.lineSpacing': 'سطروں کا فاصلہ',
 };

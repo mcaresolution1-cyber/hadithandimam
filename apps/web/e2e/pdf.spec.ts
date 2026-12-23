@@ -92,7 +92,7 @@ test.describe('PDF reader', () => {
     if (!body.cached) translations.push(body.translation.id);
     const tr = page.getByTestId('pdf-translation-ur');
     await expect(tr).toBeVisible();
-    await expect(tr).toContainText('Machine · pending review');
+    await expect(tr).toContainText('Machine translated · pending review');
     await context.close();
   });
 

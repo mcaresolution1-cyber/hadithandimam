@@ -23,7 +23,8 @@ test.describe('reader', () => {
     await page.locator('.hl-hadith-card__no').first().click();
     await expect(page).toHaveURL(/\/en\/hadith\/\d+$/);
     await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
-    await expect(page.getByText(/Al-Kafi/).first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Hadith \d+$/);
+    await expect(page.locator('.reader-bar__status')).toHaveText(/^Hadith \d+ of \d+$/);
     expect(errors).toEqual([]);
   });
 

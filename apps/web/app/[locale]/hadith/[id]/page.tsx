@@ -10,7 +10,7 @@ import { GradeExplain } from '@/components/GradeExplain';
 import { Annotations } from '@/components/Annotations';
 import { ListenButton } from '@/components/audio/Player';
 import { HadithActions } from '@/components/HadithActions';
-import { ReaderControls } from '@/components/ReaderControls';
+import { ReaderBar } from '@/components/reader/ReaderBar';
 import { ReadingTracker } from '@/components/ReadingTracker';
 import { SwipeNav } from '@/components/SwipeNav';
 
@@ -57,6 +57,7 @@ export default async function HadithPage({ params }: { params: Params }) {
   const h = await getHadith(id, locale);
   const bookTitle = pickTitle(h.book.title, locale).text;
   const chapterTitle = pickTitle(h.chapter.title, locale);
+  const sectionTitle = pickTitle(h.section.title, locale);
   const chapterHref = L.chapter(h.book.slug, {
     volume: h.volume.number,
     section: h.section.number,
@@ -93,20 +94,41 @@ export default async function HadithPage({ params }: { params: Params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
+      <ReaderBar
+        locale={locale}
+        backHref={chapterHref}
+        crumbs={[
+          { label: bookTitle, href: L.book(h.book.slug) },
+          { label: `${t('book.volume')} ${h.volume.number}` },
+          { label: sectionTitle.text, lang: sectionTitle.lang },
+          ...(chapterTitle.text && chapterTitle.text !== sectionTitle.text
+            ? [{ label: chapterTitle.text, lang: chapterTitle.lang, href: chapterHref }]
+            : []),
+        ]}
+        status={
+          h.inChapter
+            ? t('reader.hadithOf', { n: h.inChapter.position, total: h.inChapter.count })
+            : undefined
+        }
+        progress={h.inChapter ? h.inChapter.position / h.inChapter.count : undefined}
+        book={{ slug: h.book.slug, volume: h.volume.number, chapterId: h.chapter.id }}
+      />
       <header className="page-head">
-        <nav className="page-head__eyebrow">
-          <Link href={L.book(h.book.slug)}>{bookTitle}</Link> ›{' '}
+        <div className="toolbar" style={{ justifyContent: 'space-between' }}>
+          <h1 style={{ margin: 0 }}>{t('reader.hadithN', { n: h.number })}</h1>
+          <GradeExplain locale={locale} gradings={h.gradings} />
+        </div>
+        <p className="hl-muted" style={{ margin: 0 }}>
           <Link href={chapterHref} lang={chapterTitle.lang}>
             {chapterTitle.text}
           </Link>
-        </nav>
-        <div className="toolbar" style={{ justifyContent: 'space-between' }}>
-          <h1 style={{ margin: 0 }}>#{h.number}</h1>
-          <span className="hl-cluster">
-            <GradeExplain locale={locale} gradings={h.gradings} />
-            <ReaderControls locale={locale} />
-          </span>
-        </div>
+          {h.inChapter && h.inChapter.count > 1 ? (
+            <>
+              {' · '}
+              <Link href={`${chapterHref}#h-${h.number}`}>{t('reader.wholeChapter')}</Link>
+            </>
+          ) : null}
+        </p>
       </header>
 
       <article className="hl-card hl-hadith-card" data-hl-entity={`hadith:${h.id}`}>
