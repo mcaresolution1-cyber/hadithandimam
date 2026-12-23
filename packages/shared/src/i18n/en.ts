@@ -653,6 +653,11 @@ export const en = {
   'explore.admin': 'Manage the library',
   'auth.googleOff': 'Google sign-in is not set up on this server',
   'auth.googleDev': 'Development stand-in, not Google',
+  'audio.retry': 'Retry',
+  'audio.deviceVoice': 'Device voice',
+  'audio.language': 'Language',
+  'audio.noneAnywhere': 'No recording yet, and this device has no voice to read it aloud.',
+  'quran.listen': 'Listen',
 } as const;
 
 export type MessageKey = keyof typeof en;

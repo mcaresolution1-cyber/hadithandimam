@@ -167,10 +167,8 @@ describe('synthetic speech', () => {
   });
 
   it('makes a cached MP3 with timings that point into the text', async () => {
-    expect(
-      (await call('POST', `/audio/hadith/${hadithId}/tts`, undefined, { lang: 'ar' })).statusCode,
-    ).toBe(401);
-    const res = await call('POST', `/audio/hadith/${hadithId}/tts`, reader, { lang: 'ar' });
+    // A guest can have it read aloud (rate-limited by address).
+    const res = await call('POST', `/audio/hadith/${hadithId}/tts`, undefined, { lang: 'ar' });
     expect(res.statusCode).toBe(201);
     const { track } = res.json();
     const text = await matn();
@@ -186,6 +184,7 @@ describe('synthetic speech', () => {
       expect(t.endMs).toBeGreaterThan(t.startMs);
       expect(text.slice(t.from, t.to).trim().length).toBeGreaterThan(0);
     }
+    // Cached: a signed-in reader asking next gets the same file.
     const again = (
       await call('POST', `/audio/hadith/${hadithId}/tts`, reader, { lang: 'ar' })
     ).json();

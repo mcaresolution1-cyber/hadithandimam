@@ -102,8 +102,14 @@ export async function getSurah(db: Db, n: number, o: AyahOptions) {
     db,
     sql`select name, attribution_text, url from sources where key = 'tanzil'`,
   );
+  const w = await one<{ any: boolean }>(
+    db,
+    sql`select exists (select 1 from ayah_words w join ayahs a on a.id = w.ayah_id
+          where a.surah_id = ${s.id}) as any`,
+  );
   return {
     ...toSurah(s),
+    wordsAvailable: !!w?.any,
     ayahs: await buildAyahs(db, list, o),
     source: {
       name: src?.name ?? 'Tanzil',

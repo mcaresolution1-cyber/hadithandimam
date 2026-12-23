@@ -42,7 +42,7 @@ export function ListenButton({ locale, item }: { locale: Locale; item: AudioItem
       variant="ghost"
       aria-pressed={current && a.playing}
       onClick={() => {
-        if (current && a.track) return a.toggle();
+        if (current && (a.track || a.device)) return a.toggle();
         void a.play(item, {
           signedIn: !!user,
           hrefFor: (id) => `/${locale}/hadith/${id}`,
@@ -69,19 +69,26 @@ export function MiniPlayer({ locale }: { locale: Locale }) {
           variant="ghost"
           className="hl-mini__btn"
           aria-label={a.playing ? t('audio.pause') : t('audio.play')}
-          disabled={!a.track}
+          disabled={!a.track && !a.device}
           onClick={a.toggle}
         >
           {a.playing ? <Pause {...icon} /> : <Play {...icon} />}
         </Button>
         <button type="button" className="hl-mini__info" onClick={() => a.setFull(true)}>
           <span className="hl-mini__title">{a.item.title}</span>
-          <span className="hl-mini__sub hl-muted">
+          <span className="hl-mini__sub hl-muted" role="status">
             {a.track
               ? `${clock(a.time)} / ${clock(a.duration || a.track.durationS || 0)} · ${a.track.narrator ?? ''}`
-              : statusText(t, a.status, a.error)}
+              : a.device
+                ? `${t('audio.deviceVoice')} · ${LANG_NAME[a.device.lang]}`
+                : statusText(t, a.status, a.error)}
           </span>
         </button>
+        {a.status === 'error' ? (
+          <Button variant="ghost" className="hl-mini__btn" onClick={a.retry}>
+            {t('audio.retry')}
+          </Button>
+        ) : null}
         <Button
           variant="ghost"
           className="hl-mini__btn"
@@ -108,8 +115,8 @@ function statusText(t: ReturnType<typeof translator>, status: string, error: str
   if (status === 'loading') return t('audio.loading');
   if (status === 'generating') return t('audio.generating');
   if (status === 'signin') return t('audio.signinToGenerate');
-  if (status === 'none') return t('audio.none');
-  if (status === 'error') return error ?? t('audio.error');
+  if (status === 'none') return t('audio.noneAnywhere');
+  if (status === 'error') return error === 'timeout' || !error ? t('audio.error') : error;
   return '';
 }
 
@@ -140,10 +147,20 @@ function FullPlayer({ locale }: { locale: Locale }) {
             {a.track.dev ? <span className="hl-tag">{t('audio.devVoice')}</span> : null}
             {a.track.kind === 'tts' ? <span className="hl-tag">{t('audio.synthetic')}</span> : null}
           </p>
-        ) : (
-          <p className="hl-muted" role="status">
-            {statusText(t, a.status, a.error)}
+        ) : a.device ? (
+          <p className="hl-muted hl-player__narrator">
+            {a.device.voice}
+            <span className="hl-tag">{t('audio.deviceVoice')}</span>
           </p>
+        ) : (
+          <div className="hl-cluster" role="status">
+            <p className="hl-muted">{statusText(t, a.status, a.error)}</p>
+            {a.status === 'error' ? (
+              <Button variant="secondary" onClick={a.retry}>
+                {t('audio.retry')}
+              </Button>
+            ) : null}
+          </div>
         )}
 
         <div className="hl-player__seek">
@@ -185,7 +202,7 @@ function FullPlayer({ locale }: { locale: Locale }) {
             variant="primary"
             className="hl-player__play"
             aria-label={a.playing ? t('audio.pause') : t('audio.play')}
-            disabled={!a.track}
+            disabled={!a.track && !a.device}
             onClick={a.toggle}
           >
             {a.playing ? <Pause {...big} /> : <Play {...big} />}
@@ -224,6 +241,18 @@ function FullPlayer({ locale }: { locale: Locale }) {
               ))}
             </select>
           </label>
+        ) : null}
+
+        {a.device && a.deviceLangs.length > 1 ? (
+          <div className="hl-player__row">
+            <span>{t('audio.language')}</span>
+            <Segmented
+              label={t('audio.language')}
+              value={[a.device.lang]}
+              onChange={(v) => v[0] && void a.speakDevice(v[0] as 'ar' | 'ur' | 'en')}
+              options={a.deviceLangs.map((l) => ({ value: l, label: LANG_NAME[l] }))}
+            />
+          </div>
         ) : null}
 
         {a.ttsLangs.length ? (

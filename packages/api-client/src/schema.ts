@@ -1195,8 +1195,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Generate synthetic speech for a hadith (signed in)
-         * @description Returns the track when it exists or can be made at once (201), or queues it for the workers (202). 503 when TTS is off or today’s AI budget is spent.
+         * Generate synthetic speech for a hadith (guests too, rate-limited)
+         * @description Returns the track when it exists or can be made at once (201), or queues it for the workers (202). Guests are limited to 12 an hour per address, signed-in readers to 30. 503 when TTS is off or today’s AI budget is spent.
          */
         post: operations["requestTts"];
         delete?: never;
@@ -2373,6 +2373,8 @@ export interface components {
             name: components["schemas"]["TitlesInput"];
             revelationPlace: string | null;
             ayahCount: number;
+            /** @description Whether word-by-word data is imported for this surah (offer the view only then) */
+            wordsAvailable: boolean;
             ayahs: components["schemas"]["AyahInput"][];
             source: {
                 name: string;
@@ -3470,6 +3472,8 @@ export interface components {
             name: components["schemas"]["Titles"];
             revelationPlace: string | null;
             ayahCount: number;
+            /** @description Whether word-by-word data is imported for this surah (offer the view only then) */
+            wordsAvailable: boolean;
             ayahs: components["schemas"]["Ayah"][];
             source: {
                 name: string;

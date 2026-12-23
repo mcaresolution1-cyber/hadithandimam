@@ -13,19 +13,35 @@ import {
 import type { ApiResponse } from '@hl/api-client';
 import { unwrap } from '@hl/api-client';
 import { browserApi, errorOf } from '@/lib/browser-api';
+import { deviceVoices, speak, speechSupported, voiceFor, type Speaking } from './speech';
 
 export type Track = ApiResponse<'listAudio'>['tracks'][number];
-type Lang = 'ar' | 'ur' | 'en';
+export type Lang = 'ar' | 'ur' | 'en';
 
-/** What is playing: one hadith, with its neighbours for next/previous. */
+/** What is playing: one hadith (or ayah), with its neighbours for next/previous. */
 export interface AudioItem {
-  entity: 'hadith';
+  entity: 'hadith' | 'ayah';
   id: number;
   title: string;
   href: string;
   prev: number | null;
   next: number | null;
+  /** The text on the page, for the device's own voice when there is no recording. */
+  texts?: Partial<Record<Lang, string>>;
 }
+
+/** Rejects after `ms`: no audio request may leave the player waiting for ever. */
+function within<T>(p: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    p,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(Object.assign(new Error('timeout'), { code: 'timeout' })), ms),
+    ),
+  ]);
+}
+const LIST_MS = 12_000;
+const TTS_MS = 45_000;
+const START_MS = 15_000;
 
 export type AudioStatus = 'idle' | 'loading' | 'generating' | 'ready' | 'none' | 'signin' | 'error';
 
@@ -39,6 +55,10 @@ interface Ctx {
   tracks: Track[];
   track: Track | null;
   ttsLangs: Lang[];
+  /** Reading with the device's own voice (no recording, no server speech). */
+  device: { lang: Lang; voice: string } | null;
+  /** Languages the device can read this passage in. */
+  deviceLangs: Lang[];
   status: AudioStatus;
   error: string | null;
   playing: boolean;
@@ -58,6 +78,8 @@ interface Ctx {
   skip(by: number): void;
   choose(trackId: number): void;
   generate(lang: Lang): Promise<void>;
+  speakDevice(lang?: Lang): Promise<void>;
+  retry(): void;
   setRate(r: number): void;
   setSleep(s: Sleep): void;
   next(): void;
@@ -96,6 +118,8 @@ const store = {
 const srcOf = (t: Track) => `/api${t.url}`;
 
 async function sha256(text: string) {
+  // crypto.subtle exists only in secure contexts (HTTPS or localhost): without it, no follow-along.
+  if (!globalThis.crypto?.subtle) return '';
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
@@ -154,6 +178,20 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     hrefFor: (id) => `/hadith/${id}`,
   });
   const passage = useRef<{ trackId: number; node: Text | null } | null>(null);
+  const [device, setDevice] = useState<{ lang: Lang; voice: string } | null>(null);
+  const [deviceLangs, setDeviceLangs] = useState<Lang[]>([]);
+  const speaking = useRef<Speaking | null>(null);
+  const texts = useRef<Partial<Record<Lang, string>>>({});
+  const watchdog = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearWatchdog = () => {
+    if (watchdog.current) clearTimeout(watchdog.current);
+    watchdog.current = null;
+  };
+  const stopDevice = () => {
+    speaking.current?.stop();
+    speaking.current = null;
+    setDevice(null);
+  };
   const track = tracks.find((t) => t.id === trackId) ?? null;
 
   useEffect(() => {
@@ -162,10 +200,13 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const load = useCallback(async (it: AudioItem) => {
-    const res = await unwrap(
-      browserApi().GET('/v1/audio/{entityType}/{id}', {
-        params: { path: { entityType: it.entity, id: it.id } },
-      }),
+    const res = await within(
+      unwrap(
+        browserApi().GET('/v1/audio/{entityType}/{id}', {
+          params: { path: { entityType: it.entity, id: it.id } },
+        }),
+      ),
+      LIST_MS,
     );
     setTracks(res.tracks);
     setTtsLangs(res.tts.available ? (res.tts.langs as Lang[]) : []);
@@ -189,6 +230,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   };
 
   const start = useCallback((t: Track | null) => {
+    stopDevice();
     setTrackId(t?.id ?? null);
     passage.current = null;
     highlight(null);
@@ -196,27 +238,116 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     if (!el || !t) return;
     el.src = srcOf(t);
     el.playbackRate = Number(store.get('rate')) || 1;
-    void el.play().catch(() => setPlaying(false));
+    // The file must start within START_MS, or the player says so and offers Retry.
+    clearWatchdog();
+    watchdog.current = setTimeout(() => {
+      if (!el.paused && el.currentTime > 0) return;
+      el.pause();
+      setStatus('error');
+      setError(null);
+    }, START_MS);
+    void el.play().catch((e: DOMException) => {
+      setPlaying(false);
+      // Autoplay refused (no user gesture): the reader presses play; anything else is an error.
+      if (e?.name === 'NotAllowedError') return clearWatchdog();
+      clearWatchdog();
+      setStatus('error');
+      setError(null);
+    });
   }, []);
 
+  /** The passage's text in each language: from the page, or fetched for a neighbour. */
+  const textsOf = useCallback(async (it: AudioItem) => {
+    if (it.texts && Object.values(it.texts).some(Boolean)) return it.texts;
+    if (it.entity !== 'hadith') return {};
+    const h = await within(
+      unwrap(browserApi().GET('/v1/hadith/{id}', { params: { path: { id: it.id } } })),
+      LIST_MS,
+    );
+    const tr = (l: string) => h.translations.find((x) => x.lang === l)?.text;
+    return { ar: h.matnAr ?? h.textAr, en: tr('en'), ur: tr('ur') };
+  }, []);
+
+  /** Reads the passage with the device's voice (Web Speech). */
+  const speakDevice = useCallback(
+    async (want?: Lang, it: AudioItem | null = item): Promise<boolean> => {
+      if (!it) return false;
+      audio.current?.pause();
+      clearWatchdog();
+      setTrackId(null);
+      if (!speechSupported()) {
+        setStatus('none');
+        return false;
+      }
+      setStatus('loading');
+      try {
+        texts.current = await textsOf(it);
+        // Never the Quran's Arabic in a synthetic voice (recitation is human only).
+        if (it.entity === 'ayah') delete texts.current.ar;
+        const voices = await deviceVoices();
+        const can = (['ar', 'ur', 'en'] as Lang[]).filter(
+          (l) => texts.current[l] && voiceFor(voices, l),
+        );
+        setDeviceLangs(can);
+        const pref = store.get('lang') as Lang | null;
+        const lang = [want, pref, 'ar', 'ur', 'en'].find(
+          (l): l is Lang => !!l && can.includes(l as Lang),
+        );
+        if (!lang) {
+          setStatus('none');
+          return false;
+        }
+        const voice = voiceFor(voices, lang)!;
+        speaking.current?.stop();
+        setDevice({ lang, voice: voice.name });
+        setTime(0);
+        setDuration(0);
+        setStatus('ready');
+        speaking.current = speak(texts.current[lang]!, voice, Number(store.get('rate')) || 1, {
+          start: () => setPlaying(true),
+          progress: (done) => setTime(done),
+          end: () => {
+            setPlaying(false);
+            speaking.current = null;
+          },
+          error: (message) => {
+            setPlaying(false);
+            setStatus('error');
+            setError(message);
+          },
+        });
+        setDuration(1);
+        return true;
+      } catch (e) {
+        setStatus('error');
+        setError(errorOf(e).message);
+        return false;
+      }
+    },
+    [item, textsOf],
+  );
+
   const generate = useCallback(
-    async (lang: Lang) => {
-      if (!item) return;
-      if (!ctx.current.signedIn) return setStatus('signin');
+    async (lang: Lang, target?: AudioItem) => {
+      const it = target ?? item;
+      if (!it) return;
       setStatus('generating');
       setError(null);
       try {
-        const res = await browserApi().POST('/v1/audio/{entityType}/{id}/tts', {
-          params: { path: { entityType: item.entity, id: item.id } },
-          body: { lang },
-        });
+        const res = await within(
+          browserApi().POST('/v1/audio/{entityType}/{id}/tts', {
+            params: { path: { entityType: it.entity, id: it.id } },
+            body: { lang },
+          }),
+          TTS_MS,
+        );
         if (res.error)
           throw Object.assign(new Error(), { status: res.response.status, body: res.error });
         if (res.response.status === 202) {
           // Queued for the workers: check back until the track appears (about two minutes).
           for (let i = 0; i < 40; i++) {
             await new Promise((r) => setTimeout(r, 3000));
-            const list = await load(item);
+            const list = await load(it);
             const made = list.tracks.find((t) => t.kind === 'tts' && t.lang === lang);
             if (made) {
               setStatus('ready');
@@ -225,26 +356,34 @@ export function AudioProvider({ children }: { children: ReactNode }) {
           }
           throw new Error('timeout');
         }
-        const list = await load(item);
+        const list = await load(it);
         setStatus('ready');
         start(list.tracks.find((t) => t.id === (res.data as { track: Track }).track.id) ?? null);
       } catch (e) {
+        // The server could not make it (off, busy, rate-limited, timed out): the device reads it,
+        // or the player says what went wrong and offers Retry.
+        if (await speakDevice(lang, it)) return;
         setStatus('error');
         setError(errorOf(e).message);
       }
     },
-    [item, load, start],
+    [item, load, start, speakDevice],
   );
 
   const play = useCallback<Ctx['play']>(
     async (it, opts) => {
       if (opts) ctx.current = opts;
+      stopDevice();
+      clearWatchdog();
       setItem(it);
       setStatus('loading');
       setError(null);
       setTracks([]);
+      setDeviceLangs([]);
       setTime(0);
       setDuration(0);
+      // Every path ends playing, generating, reading with the device's voice, or with an error
+      // and Retry: never "loading" for ever.
       try {
         const res = await load(it);
         const t = pick(res.tracks);
@@ -255,27 +394,36 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         }
         audio.current?.pause();
         setTrackId(null);
-        setStatus(
-          res.tts.available && res.tts.langs.length
-            ? ctx.current.signedIn
-              ? 'none'
-              : 'signin'
-            : 'none',
-        );
+        const langs = res.tts.available ? (res.tts.langs as Lang[]) : [];
+        if (langs.length) {
+          // Nothing recorded yet: have it read aloud straight away (guests too).
+          const pref = store.get('lang') as Lang | null;
+          const lang =
+            pref && langs.includes(pref) ? pref : langs.includes('ar') ? 'ar' : langs[0]!;
+          return void (await generate(lang, it));
+        }
+        return void (await speakDevice(undefined, it));
       } catch (e) {
+        // The server did not answer: the device's voice, else an error with Retry.
+        if (await speakDevice(undefined, it)) return;
         setStatus('error');
         setError(errorOf(e).message);
       }
     },
-    [load, start],
+    [load, start, generate, speakDevice],
   );
 
   const goto = useCallback(
     async (id: number | null) => {
       if (!id) return;
       try {
-        const h = await unwrap(browserApi().GET('/v1/hadith/{id}', { params: { path: { id } } }));
+        const h = await within(
+          unwrap(browserApi().GET('/v1/hadith/{id}', { params: { path: { id } } })),
+          LIST_MS,
+        );
+        const tr = (l: string) => h.translations.find((x) => x.lang === l)?.text;
         await play({
+          texts: { ar: h.matnAr ?? h.textAr, en: tr('en'), ur: tr('ur') },
           entity: 'hadith',
           id,
           title: `${h.book.title.en ?? h.book.title.ar ?? ''} #${h.number ?? id}`.trim(),
@@ -295,6 +443,8 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   const prev = useCallback(() => void goto(item?.prev ?? null), [goto, item]);
 
   const close = useCallback(() => {
+    stopDevice();
+    clearWatchdog();
     audio.current?.pause();
     if (audio.current) audio.current.removeAttribute('src');
     highlight(null);
@@ -313,7 +463,16 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     if (!el) return;
     const on = {
       play: () => setPlaying(true),
+      playing: () => clearWatchdog(),
       pause: () => setPlaying(false),
+      error: () => {
+        // The file could not be fetched or decoded.
+        if (!el.getAttribute('src')) return;
+        clearWatchdog();
+        setPlaying(false);
+        setStatus('error');
+        setError(null);
+      },
       loadedmetadata: () => setDuration(el.duration || 0),
       durationchange: () => setDuration(el.duration || 0),
       timeupdate: () => setTime(el.currentTime),
@@ -321,7 +480,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         setPlaying(false);
         highlight(null);
         if (sleep === 'end') return setSleepState('off');
-        if (item?.next) next();
+        if (item?.next && item.entity === 'hadith') next();
       },
     } as const;
     for (const [k, f] of Object.entries(on)) el.addEventListener(k, f);
@@ -417,6 +576,8 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       tracks,
       track,
       ttsLangs,
+      device,
+      deviceLangs,
       status,
       error,
       playing,
@@ -429,11 +590,26 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       full,
       play,
       generate,
+      speakDevice: async (l) => void (await speakDevice(l)),
+      retry: () => {
+        if (item) void play(item);
+      },
       next,
       prev,
       close,
       setFull,
       toggle: () => {
+        if (device) {
+          if (!speaking.current) return void speakDevice(device.lang);
+          if (playing) {
+            speaking.current.pause();
+            setPlaying(false);
+          } else {
+            speaking.current.resume();
+            setPlaying(true);
+          }
+          return;
+        }
         const el = audio.current;
         if (!el || !track) return;
         if (el.paused) void el.play();
@@ -480,6 +656,8 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       tracks,
       track,
       ttsLangs,
+      device,
+      deviceLangs,
       status,
       error,
       playing,
@@ -492,6 +670,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       full,
       play,
       generate,
+      speakDevice,
       next,
       prev,
       close,

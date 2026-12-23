@@ -6,7 +6,7 @@ import { sql, visibleBook, visibleSource, type Db } from '@hl/db';
 import type { TtsLang, TtsProvider } from '@hl/ai';
 import { passageText, speakPassage, textSha256 } from '@hl/data';
 import type { Storage } from '@hl/storage';
-import { requireRole, requireUser } from '../auth/plugin.js';
+import { requireRole } from '../auth/plugin.js';
 import { one, rows } from '../lib/db.js';
 import { ApiError, badRequest, notFound } from '../lib/errors.js';
 import type { JobQueue } from '../lib/jobs.js';
@@ -276,13 +276,20 @@ export const audioRoutes: FastifyPluginAsync<AudioRouteOptions> = async (app, o)
   r.post(
     '/audio/:entityType/:id/tts',
     {
-      config: { rateLimit: { max: 30, timeWindow: '1 hour' } },
+      // Guests (keyed by address) may generate too, more sparingly. Generated audio is cached
+      // per passage, language, voice and text hash, so a repeat request makes nothing new.
+      config: {
+        rateLimit: {
+          max: (_req: unknown, key: string) => (key.startsWith('ip:') ? 12 : 30),
+          timeWindow: '1 hour',
+        },
+      },
       schema: {
         tags: ['audio'],
         operationId: 'requestTts',
-        summary: 'Generate synthetic speech for a hadith (signed in)',
+        summary: 'Generate synthetic speech for a hadith (guests too, rate-limited)',
         description:
-          'Returns the track when it exists or can be made at once (201), or queues it for the workers (202). 503 when TTS is off or today’s AI budget is spent.',
+          'Returns the track when it exists or can be made at once (201), or queues it for the workers (202). Guests are limited to 12 an hour per address, signed-in readers to 30. 503 when TTS is off or today’s AI budget is spent.',
         security,
         params: Entity,
         body: z.object({ lang: z.enum(LANGS) }),
@@ -294,7 +301,7 @@ export const audioRoutes: FastifyPluginAsync<AudioRouteOptions> = async (app, o)
       },
     },
     async (req, reply) => {
-      const user = requireUser(req);
+      const user = req.user;
       const { entityType, id } = req.params;
       const { lang } = req.body;
       if (entityType !== 'hadith') throw badRequest('Synthetic speech is offered for hadith only');
@@ -318,7 +325,7 @@ export const audioRoutes: FastifyPluginAsync<AudioRouteOptions> = async (app, o)
         entity: 'hadith',
         id,
         lang,
-        createdBy: user.id,
+        createdBy: user?.id ?? null,
       });
       if (!res)
         throw new ApiError(409, 'conflict', 'There is no approved text in that language to read');

@@ -649,4 +649,9 @@ export const ar: Messages = {
   'explore.admin': 'إدارة المكتبة',
   'auth.googleOff': 'تسجيل الدخول عبر Google غير مفعّل على هذا الخادم',
   'auth.googleDev': 'بديل تجريبي، ليس Google',
+  'audio.retry': 'إعادة المحاولة',
+  'audio.deviceVoice': 'صوت الجهاز',
+  'audio.language': 'اللغة',
+  'audio.noneAnywhere': 'لا تسجيل بعد، ولا صوت في هذا الجهاز لقراءته.',
+  'quran.listen': 'استمع',
 };

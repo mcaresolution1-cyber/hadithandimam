@@ -36,6 +36,9 @@ export const Ayah = z
   .meta({ id: 'Ayah' });
 
 export const SurahDetail = Surah.extend({
+  wordsAvailable: z
+    .boolean()
+    .describe('Whether word-by-word data is imported for this surah (offer the view only then)'),
   ayahs: z.array(Ayah),
   source: z.object({
     name: z.string(),

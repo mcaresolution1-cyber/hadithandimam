@@ -654,4 +654,9 @@ export const ur: Messages = {
   'explore.admin': 'کتب خانے کا انتظام',
   'auth.googleOff': 'اس سرور پر گوگل سائن اِن فعال نہیں',
   'auth.googleDev': 'آزمائشی متبادل، اصل گوگل نہیں',
+  'audio.retry': 'دوبارہ کوشش',
+  'audio.deviceVoice': 'آلے کی آواز',
+  'audio.language': 'زبان',
+  'audio.noneAnywhere': 'ابھی کوئی ریکارڈنگ نہیں، اور اس آلے میں اسے پڑھ کر سنانے کی آواز نہیں۔',
+  'quran.listen': 'سنیں',
 };

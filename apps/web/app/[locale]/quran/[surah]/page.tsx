@@ -7,6 +7,7 @@ import { getPrefs } from '@/lib/prefs';
 import { links } from '@/lib/links';
 import { ReaderControls } from '@/components/ReaderControls';
 import { SwipeNav } from '@/components/SwipeNav';
+import { ListenButton } from '@/components/audio/Player';
 
 type Params = Promise<{ locale: string; surah: string }>;
 type Search = Promise<{ words?: string }>;
@@ -64,14 +65,17 @@ export default async function SurahPage({
         </h1>
         {s.name.en ? <p style={{ margin: 0 }}>{s.name.en}</p> : null}
         <div className="toolbar">
-          <Link
-            className="hl-chip"
-            aria-current={words ? 'true' : undefined}
-            data-selected={words ? '' : undefined}
-            href={words ? L.quran(n) : `${L.quran(n)}?words=1`}
-          >
-            {t('quran.words')}
-          </Link>
+          {/* Offered only where word-by-word data has been imported. */}
+          {s.wordsAvailable ? (
+            <Link
+              className="hl-chip"
+              aria-current={words ? 'true' : undefined}
+              data-selected={words ? '' : undefined}
+              href={words ? L.quran(n) : `${L.quran(n)}?words=1`}
+            >
+              {t('quran.words')}
+            </Link>
+          ) : null}
           <ReaderControls locale={locale} quran />
         </div>
       </header>
@@ -80,6 +84,23 @@ export default async function SurahPage({
           <li key={a.id} id={`ayah-${a.ayahNo}`} className="hl-card hl-hadith-card">
             <div className="hl-hadith-card__head">
               <span className="hl-hadith-card__no hl-ref">{a.verseKey}</span>
+              <ListenButton
+                locale={locale}
+                item={{
+                  entity: 'ayah',
+                  id: a.id,
+                  title: `${s.name.en ?? s.name.ar} ${a.verseKey}`,
+                  href: `${L.quran(n)}#ayah-${a.ayahNo}`,
+                  prev: null,
+                  next: null,
+                  // The Quran itself is never machine-read: without a human recitation, the
+                  // device voice reads the translation only.
+                  texts: {
+                    en: a.translations.find((x) => x.lang === 'en')?.text,
+                    ur: a.translations.find((x) => x.lang === 'ur')?.text,
+                  },
+                }}
+              />
             </div>
             <div className="hl-hadith-card__body">
               <div className="hl-hadith-card__ar">
@@ -140,9 +161,6 @@ export default async function SurahPage({
           </li>
         ))}
       </ol>
-      {words && !s.ayahs.some((a) => a.words?.length) ? (
-        <p className="hl-muted">{t('quran.words')}: —</p>
-      ) : null}
       <p className="hl-muted" style={{ fontSize: 12, marginTop: 24 }}>
         {s.source.attribution}
       </p>

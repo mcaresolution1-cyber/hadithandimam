@@ -206,11 +206,17 @@ Entries from a source that is not cleared (or non-commercial while
   whether speech can be made and for which languages (approved text and no current track).
 - `GET /v1/audio/tracks/{id}/file`: the audio, with `Range` support (206, 416) and a year-long
   immutable cache (the key carries a content hash).
-- `POST /v1/audio/hadith/{id}/tts {lang}` (signed in, 30/hour): returns the track (201) when it
+- `POST /v1/audio/hadith/{id}/tts {lang}` (guests 12/hour per address, signed in 30/hour;
+  generated files are cached per passage, language, voice and text hash): returns the track (201) when it
   exists or the voice is the instant dev voice; otherwise queues it for the workers (202) and
   the client polls the list. 409 without approved text in that language; 503 when TTS is off or
   the daily AI budget (`AI_DAILY_BUDGET`, shared with page translation and Ask) is spent. The
   Quran is never synthesised.
+- Web player: every request has a timeout (list 12 s, generation 45 s, first sound 15 s) and
+  every path ends playing, reading with the device's voice, or in an error with Retry. With no
+  track it generates one at once (guests too); when the server cannot, the browser's Web Speech
+  voice reads the text in a language the device has a voice for. On ayahs the device voice reads
+  only the translation: the Arabic is recited by humans (uploaded tracks) or not at all.
 - `GET /v1/admin/audio?status&kind` (reviewer), `GET /v1/admin/audio/{id}/file` (reviewer, any
   status), `POST /v1/admin/audio` (contributor; multipart `file`, `entityType`, `entityId`,
   `lang`, `narratorName`, `license` required, optional `timings` JSON; the format is checked by

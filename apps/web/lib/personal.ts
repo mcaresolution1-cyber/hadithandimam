@@ -63,6 +63,19 @@ export async function readingHistory(limit = 100) {
     .slice(0, limit);
 }
 
+/**
+ * A v4 UUID. crypto.randomUUID exists only in secure contexts (HTTPS or localhost);
+ * crypto.getRandomValues works everywhere, so a site served over plain HTTP can still save.
+ */
+export function uuid(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6]! & 0x0f) | 0x40;
+  b[8] = (b[8]! & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
 // ---- highlights and notes (offline first, synced when signed in)
 
 export async function highlightsFor(e: EntityRef) {
@@ -72,7 +85,7 @@ export async function highlightsFor(e: EntityRef) {
 export async function addHighlight(h: Omit<LocalHighlight, 'id' | 'entityKey' | 'createdAt'>) {
   const rec: LocalHighlight = {
     ...h,
-    id: crypto.randomUUID(),
+    id: uuid(),
     entityKey: entityKey(h.entity),
     createdAt: Date.now(),
   };
@@ -101,7 +114,7 @@ export async function listNotes() {
 
 export async function saveNote(n: { id?: string; entity: EntityRef; label: string; body: string }) {
   const rec: LocalNote = {
-    id: n.id ?? crypto.randomUUID(),
+    id: n.id ?? uuid(),
     entity: n.entity,
     label: n.label,
     body: n.body,

@@ -2650,6 +2650,10 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "wordsAvailable": {
+            "type": "boolean",
+            "description": "Whether word-by-word data is imported for this surah (offer the view only then)"
+          },
           "ayahs": {
             "type": "array",
             "items": {
@@ -2687,6 +2691,7 @@
           "name",
           "revelationPlace",
           "ayahCount",
+          "wordsAvailable",
           "ayahs",
           "source"
         ]
@@ -7957,6 +7962,10 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "wordsAvailable": {
+            "type": "boolean",
+            "description": "Whether word-by-word data is imported for this surah (offer the view only then)"
+          },
           "ayahs": {
             "type": "array",
             "items": {
@@ -7995,6 +8004,7 @@
           "name",
           "revelationPlace",
           "ayahCount",
+          "wordsAvailable",
           "ayahs",
           "source"
         ],
@@ -19898,11 +19908,11 @@
     "/v1/audio/{entityType}/{id}/tts": {
       "post": {
         "operationId": "requestTts",
-        "summary": "Generate synthetic speech for a hadith (signed in)",
+        "summary": "Generate synthetic speech for a hadith (guests too, rate-limited)",
         "tags": [
           "audio"
         ],
-        "description": "Returns the track when it exists or can be made at once (201), or queues it for the workers (202). 503 when TTS is off or today’s AI budget is spent.",
+        "description": "Returns the track when it exists or can be made at once (201), or queues it for the workers (202). Guests are limited to 12 an hour per address, signed-in readers to 30. 503 when TTS is off or today’s AI budget is spent.",
         "requestBody": {
           "required": true,
           "content": {
