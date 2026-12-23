@@ -18,6 +18,8 @@ the OpenAPI 3.1 document, so the docs and the typed client cannot drift from the
 | `GET /v1/volumes/{id}`                                                                        | Table of contents: sections → chapters with hadith counts and first page.                                                                                                |
 | `GET /v1/chapters/{id}?langs=ur,en`                                                           | Chapter with its hadith, translations and gradings; prev/next chapter.                                                                                                   |
 | `GET /v1/hadith/{id}?langs=&locale=`                                                          | Isnad, matn, labelled translations, gradings, chain links, footnotes, Quran refs, source, citation, prev/next across chapters and volumes.                               |
+| `GET /v1/narrators?q=&offset=&limit=`                                                         | Names as written in chains, most-cited first, folded for spelling only (not identified with persons).                                                                    |
+| `GET /v1/narrators/by-name?name=&offset=&limit=`                                              | Hadith whose chain has a name (the `key` from the list), with its place in the chain.                                                                                    |
 | `GET /v1/narrators/{id}`                                                                      | Biography, opinions, hadith count.                                                                                                                                       |
 | `GET /v1/sources`                                                                             | Licence register for the Credits page.                                                                                                                                   |
 | `GET /v1/home?date=&locale=&langs=`                                                           | Hadith of the day (same for everyone on a date), featured books. `continueReading` is filled in milestone 6.                                                             |
@@ -143,6 +145,8 @@ PDF routes are registered only when object storage is configured (S3/R2, or `STO
 development). A PDF is visible when its book is visible and its ingestion reached `review` or
 `indexed`.
 
+- `GET /v1/pdfs?lang=`: every visible PDF with its book, volume, pages, licence, whether it has a
+  text layer, and `status` (`review` while some OCR pages are unchecked).
 - `GET /v1/pdfs/{id}`: book, volume, page count, language, edition, publisher, translator,
   licence and attribution, source, `hasTextLayer`, and OCR counts (`reviewedPages`,
   `unreviewedPages`, `engine`).

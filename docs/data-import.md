@@ -114,6 +114,28 @@ results as "Machine translated · pending review" for the review queue. Without 
 labelled `dev-fallback` placeholders only; readers never see those (the API drops them), and an
 Urdu reader sees the English translation under a "Urdu translation coming soon" note instead.
 
+## Duas and ziyarat
+
+`pnpm run import duas` (also part of `all`, after `bookscollection`): the Miftah al-Jinan
+appendix printed with Zad al-Maad (ʿAllama Majlisi; BooksCollection, MIT) becomes the duas
+collection. The appendix is cut at its own headings (a chapter row spans whole pages, so two
+prayers sharing a page would otherwise bleed into each other). A heading that names a dua,
+munajat, taʿqib or ziyara is kept; commentary (شرح), remedies and khatm instructions are not.
+The text is the book's, verbatim, one segment per paragraph, with the book page it starts on.
+English titles exist only for well-known duas (standard names, matched on the Arabic title in
+`data/importers/duas.ts`); others show the Arabic. Measured: 46 duas (all fifteen Munajat, the
+Jawshan al-Kabir and al-Saghir, al-Sabah, al-Simat, al-Mujir, al-ʿAdila…) and 12 ziyarat.
+Re-running updates entries in place by slug. Translations go through the review queue like
+hadith; none is stored yet.
+
+## Narrators
+
+Chains are split into names (`isnad_links.raw_name_ar`) on import, but no openly licensed rijal
+database is in the library, so no name is linked to a narrator record. `/v1/narrators` lists the
+names as written, folded for spelling only (`chainNameKey` in `@hl/shared`), and the web
+directory says they are not identified with persons. Linking names to people needs a rijal
+source with a licence that allows it, plus review.
+
 ## PDF ingestion (milestone 10)
 
 `data/importers/pdf/` turns a PDF into page images, page text, search documents and Ask chunks.

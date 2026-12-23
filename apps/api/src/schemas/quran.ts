@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Titles, Translation } from './common.js';
+import { SourceCredit, Titles, Translation } from './common.js';
 
 export const Surah = z
   .object({
@@ -60,4 +60,17 @@ export const DuaDetail = DuaSummary.extend({
     z.object({ ar: z.string(), translit: z.string().optional(), note: z.string().optional() }),
   ),
   translations: z.array(Translation),
+  source: SourceCredit.nullable()
+    .optional()
+    .describe('Where the text comes from, with its licence and attribution'),
+  book: z
+    .object({
+      slug: z.string(),
+      title: Titles,
+      volume: z.number().int().nullable(),
+      page: z.number().int().nullable(),
+    })
+    .nullable()
+    .optional()
+    .describe('The library book the text is taken from, and the page it starts on'),
 }).meta({ id: 'DuaDetail' });

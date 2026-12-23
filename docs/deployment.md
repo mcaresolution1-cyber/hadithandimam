@@ -137,6 +137,32 @@ git pull && dc up -d --build
 
 The migrations run first, and the API restarts only after they succeed.
 
+After an update that adds an import step, run it once against the server's database (each is
+idempotent and touches only what it fills):
+
+```bash
+pnpm run import names
+```
+
+```bash
+pnpm run import duas
+```
+
+```bash
+pnpm run import dictionary-translit
+```
+
+```bash
+pnpm run import pdf-fixtures
+```
+
+```bash
+pnpm search:reindex
+```
+
+`pdf-fixtures` adds two labelled two-page sample PDFs (typeset from the CC BY 4.0 Thaqalayn text
+of Al-Kafi) so the PDF library and reader can be checked; upload real editions in the admin.
+
 ## 3. The web app on Cloudflare Workers (OpenNext)
 
 The web app builds with `@opennextjs/cloudflare`, configured in `apps/web/open-next.config.ts`

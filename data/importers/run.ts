@@ -10,6 +10,7 @@ import { importLane } from './dictionary/lane.js';
 import { buildWordIndex } from './dictionary/camel.js';
 import { buildHadithChunks } from './ai/chunks.js';
 import { fillNames } from './names.js';
+import { importDuas } from './duas.js';
 import { fillTranslit } from './dictionary/translit.js';
 
 const namesCounts = (n: Awaited<ReturnType<typeof fillNames>>) => ({
@@ -32,6 +33,7 @@ export const IMPORT_KINDS = [
   'dictionary',
   'chunks',
   'names',
+  'duas',
   'dictionary-translit',
   'dev-subset',
   'all',
@@ -73,6 +75,9 @@ export async function runImport(db: Db, kind: ImportKind, args: ImportArgs = {})
       break;
     case 'names':
       results.names = namesCounts(await fillNames(db, console.log));
+      break;
+    case 'duas':
+      results.duas = await importDuas(db, { log: console.log });
       break;
     case 'tanzil':
       results.tanzil = await importTanzil(db, args);
@@ -140,6 +145,7 @@ export async function runImport(db: Db, kind: ImportKind, args: ImportArgs = {})
       results.bookscollection = await importBooksCollection(db, args);
       results.glossary = await importGlossary(db);
       results.names = namesCounts(await fillNames(db, console.log));
+      results.duas = await importDuas(db, { log: console.log });
       results.lane = await importLane(db, args);
       results['word-index'] = await buildWordIndex(db, args);
       results['dictionary-translit'] = await fillTranslit(db, { log: console.log });

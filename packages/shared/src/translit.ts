@@ -162,4 +162,3 @@ export function translitQueryForms(q: string): string[] {
   const bare = n.length > 4 ? n.replace(/(un|in|an)$/, '') : n;
   return [...new Set([n, bare])].filter(Boolean);
 }
-

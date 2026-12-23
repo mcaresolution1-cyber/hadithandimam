@@ -195,6 +195,87 @@ export const pdfRoutes: FastifyPluginAsync<PdfRouteOptions> = async (app, opts) 
   };
 
   r.get(
+    '/pdfs',
+    {
+      schema: {
+        tags: ['pdf'],
+        operationId: 'listPdfs',
+        summary: 'Readable PDFs (scanned or born-digital books), grouped by book in library order',
+        querystring: z.object({
+          lang: z
+            .string()
+            .regex(/^[a-z]{2}$/)
+            .optional()
+            .describe('Only PDFs in this language'),
+        }),
+        response: {
+          200: z
+            .object({
+              items: z.array(
+                z.object({
+                  id: z.number(),
+                  book: z.object({
+                    slug: z.string(),
+                    title: z.object({
+                      ar: z.string().nullable(),
+                      en: z.string().nullable(),
+                      ur: z.string().nullable(),
+                    }),
+                  }),
+                  volume: z.number().nullable(),
+                  pages: z.number(),
+                  language: z.string().nullable(),
+                  edition: z.string().nullable(),
+                  license: z.string().nullable(),
+                  hasTextLayer: z.boolean().nullable(),
+                  status: z
+                    .enum(['indexed', 'review'])
+                    .describe('review: some OCR pages are not yet checked by a person'),
+                }),
+              ),
+            })
+            .meta({ id: 'PdfList' }),
+          400: ErrorBody,
+        },
+      },
+    },
+    async (req, reply) => {
+      const items = await rows<Record<string, unknown>>(
+        db,
+        sql`select f.id, f.pages, f.language, f.edition, f.has_text_layer, f.ingest_status,
+                   coalesce(f.license, b.license, s.license) as license,
+                   b.slug, b.title_ar, b.title_en, b.title_ur, v.number as volume
+            from pdf_files f join books b on b.id = f.book_id join sources s on s.id = b.source_id
+            left join volumes v on v.id = f.volume_id
+            where ${visibleBook(env)} and f.ingest_status in ('indexed', 'review')
+              ${req.query.lang ? sql`and f.language = ${req.query.lang}` : sql``}
+            order by b.title_en nulls last, b.slug, v.number nulls first, f.id`,
+      );
+      publicCache(reply);
+      return {
+        items: items.map((f) => ({
+          id: Number(f.id),
+          book: {
+            slug: f.slug as string,
+            title: {
+              ar: (f.title_ar as string) ?? null,
+              en: (f.title_en as string) ?? null,
+              ur: (f.title_ur as string) ?? null,
+            },
+          },
+          volume: f.volume != null ? Number(f.volume) : null,
+          pages: Number(f.pages ?? 0),
+          language: (f.language as string) ?? null,
+          edition: (f.edition as string) ?? null,
+          license: (f.license as string) ?? null,
+          hasTextLayer: (f.has_text_layer as boolean) ?? null,
+          status: f.ingest_status as 'indexed' | 'review',
+        })),
+      };
+    },
+  );
+
+  r.get(
     '/pdfs/:id',
     {
       schema: {

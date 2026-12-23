@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ButtonLink, Card, CitationChip, Divider, ListRow, TranslationBadge, UiLink } from '@hl/ui';
-import { LOCALES } from '@hl/shared';
+import { chainNameKey, isChainName, LOCALES } from '@hl/shared';
 import { api, load, READER_LANGS } from '@/lib/api';
 import { i18n, localeFrom, pickTitle } from '@/lib/i18n';
 import { links } from '@/lib/links';
@@ -201,6 +201,13 @@ export default async function HadithPage({ params }: { params: Params }) {
                   <Link className="hl-chip" href={L.narrator(c.narrator.id)}>
                     {c.narrator.nameAr}
                   </Link>
+                ) : isChainName(chainNameKey(c.rawNameAr)) ? (
+                  <Link
+                    className="hl-chip"
+                    href={`${L.narrators()}?name=${encodeURIComponent(chainNameKey(c.rawNameAr))}`}
+                  >
+                    {c.rawNameAr}
+                  </Link>
                 ) : (
                   <span className="hl-chip" style={{ cursor: 'default' }}>
                     {c.rawNameAr}
@@ -216,7 +223,7 @@ export default async function HadithPage({ params }: { params: Params }) {
           </ol>
           {h.chainSplit === 'heuristic' ? (
             <p className="hl-muted" style={{ fontSize: 13 }}>
-              {t('reader.chain')} · auto-split
+              {t('reader.chainAuto')}
             </p>
           ) : null}
         </section>

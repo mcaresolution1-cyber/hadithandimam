@@ -23,3 +23,4 @@ export * from './dictionary/camel.js';
 export * from './audio/tts.js';
 export * from './ai/chunks.js';
 export * from './dictionary/translit.js';
+export * from './duas.js';

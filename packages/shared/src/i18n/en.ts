@@ -666,6 +666,29 @@ export const en = {
   'dict.otherWords': 'Other words',
   'dict.urMachine': 'Machine translated',
   'dict.urSoon': 'Urdu meaning coming soon; the English meaning is shown.',
+  'duas.from': 'From',
+  'duas.page': 'page {n}',
+  'duas.noTranslation': 'No translation of this dua yet; the Arabic is from the book as printed.',
+  'duas.intro':
+    "Duas and ziyarat from Miftah al-Jinan, printed with ʿAllama Majlisi's Zad al-Maad, in the order of the book.",
+  'pdfs.title': 'PDFs',
+  'pdfs.intro':
+    'Printed editions you can read page by page. Text from a scan is read by OCR; pages still in review may contain errors.',
+  'pdfs.empty': 'No PDFs yet',
+  'pdfs.volume': 'Vol. {n}',
+  'pdfs.pages': '{n} pages',
+  'pdfs.textLayer': 'Text from the file',
+  'pdfs.ocr': 'Text by OCR',
+  'pdfs.inReview': 'Some pages in review',
+  'narrators.title': 'Narrators',
+  'narrators.intro':
+    'Names as the books write them in chains of transmission, most-cited first. They are not yet identified with persons: one name may be several narrators, and one narrator may appear under several names.',
+  'narrators.search': 'Search a name (Arabic)',
+  'narrators.none': 'No names found',
+  'narrators.hadithCount': '{n} hadith',
+  'narrators.inChains': 'In the chains of {n} hadith',
+  'narrators.position': 'Link {n}',
+  'reader.chainAuto': 'Chain split automatically; check it against the Arabic.',
 } as const;
 
 export type MessageKey = keyof typeof en;

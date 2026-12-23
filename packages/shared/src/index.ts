@@ -7,3 +7,4 @@ export * from './dictionary.js';
 export * from './speech.js';
 export * from './ask.js';
 export * from './translit.js';
+export * from './chain.js';

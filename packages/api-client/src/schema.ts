@@ -1029,6 +1029,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/pdfs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Readable PDFs (scanned or born-digital books), grouped by book in library order */
+        get: operations["listPdfs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/pdfs/{id}": {
         parameters: {
             query?: never;
@@ -1474,6 +1491,43 @@ export interface paths {
         };
         /** Hadith with isnad, matn, labelled translations, gradings, chain, citation and prev/next */
         get: operations["getHadith"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/narrators": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Names in the chains of transmission, most-cited first
+         * @description Names exactly as the books write them in chains, folded only for spelling (vowel marks, honorifics in brackets, hamza forms). They are not identified with narrator records: two spellings may be one person, and one spelling may be two.
+         */
+        get: operations["listChainNames"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/narrators/by-name": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hadith whose chain has a name, in library order */
+        get: operations["hadithByChainName"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2404,6 +2458,15 @@ export interface components {
                 note?: string;
             }[];
             translations: components["schemas"]["TranslationInput"][];
+            /** @description Where the text comes from, with its licence and attribution */
+            source?: components["schemas"]["SourceCreditInput"] | null;
+            /** @description The library book the text is taken from, and the page it starts on */
+            book?: {
+                slug: string;
+                title: components["schemas"]["TitlesInput"];
+                volume: number | null;
+                page: number | null;
+            } | null;
         };
         /** @description Where the hit opens; the same shape on every platform */
         SearchTargetInput: {
@@ -2808,6 +2871,30 @@ export interface components {
             notes: string | null;
             updatedAt: string;
         };
+        PdfListInput: {
+            items: {
+                id: number;
+                book: {
+                    slug: string;
+                    title: {
+                        ar: string | null;
+                        en: string | null;
+                        ur: string | null;
+                    };
+                };
+                volume: number | null;
+                pages: number;
+                language: string | null;
+                edition: string | null;
+                license: string | null;
+                hasTextLayer: boolean | null;
+                /**
+                 * @description review: some OCR pages are not yet checked by a person
+                 * @enum {string}
+                 */
+                status: "indexed" | "review";
+            }[];
+        };
         PdfSearchResultInput: {
             total: number;
             hits: {
@@ -2854,6 +2941,37 @@ export interface components {
             total: number;
             limit: number;
             offset: number;
+        };
+        ChainNameListInput: {
+            total: number;
+            items: {
+                /** @description Folded name; pass it to /narrators/by-name */
+                key: string;
+                /** @description The shortest spelling found, without honorifics */
+                name: string;
+                /** @description Hadith whose chain has this name */
+                hadith: number;
+            }[];
+        };
+        ChainNameHadithInput: {
+            total: number;
+            items: {
+                hadith: number;
+                number: number | null;
+                /** @description Place of the name in the chain, from 1 */
+                position: number;
+                book: {
+                    slug: string;
+                    title: {
+                        ar: string | null;
+                        en: string | null;
+                        ur: string | null;
+                    };
+                };
+                volume: number | null;
+                /** @description Start of the chain */
+                snippet: string;
+            }[];
         };
         SourceListInput: {
             items: components["schemas"]["SourceInfoInput"][];
@@ -3505,6 +3623,15 @@ export interface components {
                 note?: string;
             }[];
             translations: components["schemas"]["Translation"][];
+            /** @description Where the text comes from, with its licence and attribution */
+            source?: components["schemas"]["SourceCredit"] | null;
+            /** @description The library book the text is taken from, and the page it starts on */
+            book?: {
+                slug: string;
+                title: components["schemas"]["Titles"];
+                volume: number | null;
+                page: number | null;
+            } | null;
         };
         /** @description Where the hit opens; the same shape on every platform */
         SearchTarget: {
@@ -3909,6 +4036,30 @@ export interface components {
             notes: string | null;
             updatedAt: string;
         };
+        PdfList: {
+            items: {
+                id: number;
+                book: {
+                    slug: string;
+                    title: {
+                        ar: string | null;
+                        en: string | null;
+                        ur: string | null;
+                    };
+                };
+                volume: number | null;
+                pages: number;
+                language: string | null;
+                edition: string | null;
+                license: string | null;
+                hasTextLayer: boolean | null;
+                /**
+                 * @description review: some OCR pages are not yet checked by a person
+                 * @enum {string}
+                 */
+                status: "indexed" | "review";
+            }[];
+        };
         PdfSearchResult: {
             total: number;
             hits: {
@@ -3955,6 +4106,37 @@ export interface components {
             total: number;
             limit: number;
             offset: number;
+        };
+        ChainNameList: {
+            total: number;
+            items: {
+                /** @description Folded name; pass it to /narrators/by-name */
+                key: string;
+                /** @description The shortest spelling found, without honorifics */
+                name: string;
+                /** @description Hadith whose chain has this name */
+                hadith: number;
+            }[];
+        };
+        ChainNameHadith: {
+            total: number;
+            items: {
+                hadith: number;
+                number: number | null;
+                /** @description Place of the name in the chain, from 1 */
+                position: number;
+                book: {
+                    slug: string;
+                    title: {
+                        ar: string | null;
+                        en: string | null;
+                        ur: string | null;
+                    };
+                };
+                volume: number | null;
+                /** @description Start of the chain */
+                snippet: string;
+            }[];
         };
         SourceList: {
             items: components["schemas"]["SourceInfo"][];
@@ -9224,6 +9406,38 @@ export interface operations {
             };
         };
     };
+    listPdfs: {
+        parameters: {
+            query?: {
+                /** @description Only PDFs in this language */
+                lang?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PdfList"];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     getPdf: {
         parameters: {
             query?: never;
@@ -10953,6 +11167,73 @@ export interface operations {
             };
             /** @description Default Response */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listChainNames: {
+        parameters: {
+            query?: {
+                /** @description Part of a name, in Arabic */
+                q?: string;
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChainNameList"];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    hadithByChainName: {
+        parameters: {
+            query: {
+                name: string;
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChainNameHadith"];
+                };
+            };
+            /** @description Default Response */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

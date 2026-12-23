@@ -142,7 +142,7 @@ export async function listDuas(db: Db, category?: 'dua' | 'ziyarat') {
     sql`select d.slug, d.title_ar, d.title_en, d.title_ur, d.category from duas d
         join sources s on s.id = d.source_id
         where s.permission_status = 'cleared' ${category ? sql`and d.category = ${category}` : sql``}
-        order by d.title_en nulls last, d.slug`,
+        order by (d.external_ids->>'page')::int nulls last, d.title_en nulls last, d.slug`,
   );
   return r.map((d) => ({
     slug: d.slug as string,
@@ -158,10 +158,17 @@ export async function listDuas(db: Db, category?: 'dua' | 'ziyarat') {
 export async function getDua(db: Db, slug: string, langs: string[] | null) {
   const d = await one<Record<string, unknown>>(
     db,
-    sql`select d.* from duas d join sources s on s.id = d.source_id
+    sql`select d.*, s.key as source_key, s.name as source_name, s.url as source_url,
+          s.license as source_license, s.attribution_text, s.terms_url,
+          b.slug as book_slug, b.title_ar as book_ar, b.title_en as book_en, b.title_ur as book_ur,
+          (select v.number from book_pages p join volumes v on v.id = p.volume_id
+            where p.book_id = b.id and p.page_no = (d.external_ids->>'page')::int limit 1) as book_volume
+        from duas d join sources s on s.id = d.source_id
+        left join books b on b.slug = d.external_ids->>'book' and b.status = 'published'
         where d.slug = ${slug} and s.permission_status = 'cleared'`,
   );
   if (!d) return null;
+  const page = (d.external_ids as Record<string, unknown>)?.page;
   const tr = await translationsFor(db, 'dua', [Number(d.id)], langs);
   return {
     slug: d.slug as string,
@@ -173,5 +180,25 @@ export async function getDua(db: Db, slug: string, langs: string[] | null) {
     category: d.category as 'dua' | 'ziyarat',
     segments: (d.segments as never[]) ?? [],
     translations: tr.get(Number(d.id)) ?? [],
+    source: {
+      key: d.source_key as string,
+      name: d.source_name as string,
+      url: (d.source_url as string) ?? null,
+      license: (d.source_license as string) ?? null,
+      attribution: (d.attribution_text as string) ?? null,
+      termsUrl: (d.terms_url as string) ?? null,
+    },
+    book: d.book_slug
+      ? {
+          slug: d.book_slug as string,
+          title: {
+            ar: (d.book_ar as string) ?? null,
+            en: (d.book_en as string) ?? null,
+            ur: (d.book_ur as string) ?? null,
+          },
+          volume: d.book_volume != null ? Number(d.book_volume) : null,
+          page: page != null ? Number(page) : null,
+        }
+      : null,
   };
 }

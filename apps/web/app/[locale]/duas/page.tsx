@@ -25,6 +25,9 @@ export default async function DuasPage({
       <HeaderBand />
       <header className="page-head">
         <h1>{t('duas.title')}</h1>
+        <p className="hl-muted" style={{ margin: 0 }}>
+          {t('duas.intro')}
+        </p>
         <div className="hl-cluster">
           <ChipLink href={L.duas()} pressed={!category}>
             {t('common.all')}

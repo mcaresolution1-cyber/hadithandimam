@@ -18,6 +18,7 @@ import {
   VolumeDetail,
 } from '../schemas/library.js';
 import * as lib from '../services/library.js';
+import * as N from '../services/narrators.js';
 import { publicCache } from '../lib/cache.js';
 import { notFound } from '../lib/errors.js';
 
@@ -221,6 +222,89 @@ export const libraryRoutes: FastifyPluginAsync<RouteDeps> = async (app, { db, cf
       if (!h) throw notFound('Hadith');
       publicCache(reply);
       return h;
+    },
+  );
+
+  const TitlesZ = z.object({
+    ar: z.string().nullable(),
+    en: z.string().nullable(),
+    ur: z.string().nullable(),
+  });
+
+  r.get(
+    '/narrators',
+    {
+      schema: {
+        tags: ['library'],
+        operationId: 'listChainNames',
+        summary: 'Names in the chains of transmission, most-cited first',
+        description:
+          'Names exactly as the books write them in chains, folded only for spelling (vowel marks, ' +
+          'honorifics in brackets, hamza forms). They are not identified with narrator records: ' +
+          'two spellings may be one person, and one spelling may be two.',
+        querystring: z.object({
+          q: z.string().trim().max(100).optional().describe('Part of a name, in Arabic'),
+          offset: z.coerce.number().int().min(0).max(20000).default(0),
+          limit: z.coerce.number().int().min(1).max(100).default(50),
+        }),
+        response: {
+          200: z
+            .object({
+              total: z.number(),
+              items: z.array(
+                z.object({
+                  key: z.string().describe('Folded name; pass it to /narrators/by-name'),
+                  name: z.string().describe('The shortest spelling found, without honorifics'),
+                  hadith: z.number().describe('Hadith whose chain has this name'),
+                }),
+              ),
+            })
+            .meta({ id: 'ChainNameList' }),
+          400: ErrorBody,
+        },
+      },
+    },
+    async (req, reply) => {
+      publicCache(reply);
+      return N.chainNames(db, cfg.env ?? {}, req.query);
+    },
+  );
+
+  r.get(
+    '/narrators/by-name',
+    {
+      schema: {
+        tags: ['library'],
+        operationId: 'hadithByChainName',
+        summary: 'Hadith whose chain has a name, in library order',
+        querystring: z.object({
+          name: z.string().trim().min(2).max(200),
+          offset: z.coerce.number().int().min(0).max(100000).default(0),
+          limit: z.coerce.number().int().min(1).max(50).default(20),
+        }),
+        response: {
+          200: z
+            .object({
+              total: z.number(),
+              items: z.array(
+                z.object({
+                  hadith: z.number(),
+                  number: z.number().nullable(),
+                  position: z.number().describe('Place of the name in the chain, from 1'),
+                  book: z.object({ slug: z.string(), title: TitlesZ }),
+                  volume: z.number().nullable(),
+                  snippet: z.string().describe('Start of the chain'),
+                }),
+              ),
+            })
+            .meta({ id: 'ChainNameHadith' }),
+          400: ErrorBody,
+        },
+      },
+    },
+    async (req, reply) => {
+      publicCache(reply);
+      return N.hadithByChainName(db, cfg.env ?? {}, req.query.name, req.query);
     },
   );
 

@@ -2781,6 +2781,66 @@
             "items": {
               "$ref": "#/components/schemas/TranslationInput"
             }
+          },
+          "source": {
+            "description": "Where the text comes from, with its licence and attribution",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceCreditInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "book": {
+            "description": "The library book the text is taken from, and the page it starts on",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "slug": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "$ref": "#/components/schemas/TitlesInput"
+                  },
+                  "volume": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "page": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "slug",
+                  "title",
+                  "volume",
+                  "page"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -4635,6 +4695,117 @@
           "updatedAt"
         ]
       },
+      "PdfListInput": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "number"
+                },
+                "book": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "object",
+                      "properties": {
+                        "ar": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "en": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "ur": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "ar",
+                        "en",
+                        "ur"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "slug",
+                    "title"
+                  ]
+                },
+                "volume": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "pages": {
+                  "type": "number"
+                },
+                "language": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "edition": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "license": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "hasTextLayer": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "indexed",
+                    "review"
+                  ],
+                  "description": "review: some OCR pages are not yet checked by a person"
+                }
+              },
+              "required": [
+                "id",
+                "book",
+                "volume",
+                "pages",
+                "language",
+                "edition",
+                "license",
+                "hasTextLayer",
+                "status"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
       "PdfSearchResultInput": {
         "type": "object",
         "properties": {
@@ -4853,6 +5024,134 @@
           "total",
           "limit",
           "offset"
+        ]
+      },
+      "ChainNameListInput": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "description": "Folded name; pass it to /narrators/by-name"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "The shortest spelling found, without honorifics"
+                },
+                "hadith": {
+                  "type": "number",
+                  "description": "Hadith whose chain has this name"
+                }
+              },
+              "required": [
+                "key",
+                "name",
+                "hadith"
+              ]
+            }
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ]
+      },
+      "ChainNameHadithInput": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "hadith": {
+                  "type": "number"
+                },
+                "number": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "position": {
+                  "type": "number",
+                  "description": "Place of the name in the chain, from 1"
+                },
+                "book": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "object",
+                      "properties": {
+                        "ar": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "en": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "ur": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "ar",
+                        "en",
+                        "ur"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "slug",
+                    "title"
+                  ]
+                },
+                "volume": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "snippet": {
+                  "type": "string",
+                  "description": "Start of the chain"
+                }
+              },
+              "required": [
+                "hadith",
+                "number",
+                "position",
+                "book",
+                "volume",
+                "snippet"
+              ]
+            }
+          }
+        },
+        "required": [
+          "total",
+          "items"
         ]
       },
       "SourceListInput": {
@@ -8106,6 +8405,67 @@
             "items": {
               "$ref": "#/components/schemas/Translation"
             }
+          },
+          "source": {
+            "description": "Where the text comes from, with its licence and attribution",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceCredit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "book": {
+            "description": "The library book the text is taken from, and the page it starts on",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "slug": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "$ref": "#/components/schemas/Titles"
+                  },
+                  "volume": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "page": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "slug",
+                  "title",
+                  "volume",
+                  "page"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -10006,6 +10366,121 @@
         ],
         "additionalProperties": false
       },
+      "PdfList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "number"
+                },
+                "book": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "object",
+                      "properties": {
+                        "ar": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "en": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "ur": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "ar",
+                        "en",
+                        "ur"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "slug",
+                    "title"
+                  ],
+                  "additionalProperties": false
+                },
+                "volume": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "pages": {
+                  "type": "number"
+                },
+                "language": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "edition": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "license": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "hasTextLayer": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "indexed",
+                    "review"
+                  ],
+                  "description": "review: some OCR pages are not yet checked by a person"
+                }
+              },
+              "required": [
+                "id",
+                "book",
+                "volume",
+                "pages",
+                "language",
+                "edition",
+                "license",
+                "hasTextLayer",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
       "PdfSearchResult": {
         "type": "object",
         "properties": {
@@ -10228,6 +10703,140 @@
           "total",
           "limit",
           "offset"
+        ],
+        "additionalProperties": false
+      },
+      "ChainNameList": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "description": "Folded name; pass it to /narrators/by-name"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "The shortest spelling found, without honorifics"
+                },
+                "hadith": {
+                  "type": "number",
+                  "description": "Hadith whose chain has this name"
+                }
+              },
+              "required": [
+                "key",
+                "name",
+                "hadith"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "ChainNameHadith": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "hadith": {
+                  "type": "number"
+                },
+                "number": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "position": {
+                  "type": "number",
+                  "description": "Place of the name in the chain, from 1"
+                },
+                "book": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "object",
+                      "properties": {
+                        "ar": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "en": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "ur": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "ar",
+                        "en",
+                        "ur"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "slug",
+                    "title"
+                  ],
+                  "additionalProperties": false
+                },
+                "volume": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "snippet": {
+                  "type": "string",
+                  "description": "Start of the chain"
+                }
+              },
+              "required": [
+                "hadith",
+                "number",
+                "position",
+                "book",
+                "volume",
+                "snippet"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "total",
+          "items"
         ],
         "additionalProperties": false
       },
@@ -19204,6 +19813,49 @@
         }
       }
     },
+    "/v1/pdfs": {
+      "get": {
+        "operationId": "listPdfs",
+        "summary": "Readable PDFs (scanned or born-digital books), grouped by book in library order",
+        "tags": [
+          "pdf"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}$"
+            },
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "description": "Only PDFs in this language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PdfList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/pdfs/{id}": {
       "get": {
         "operationId": "getPdf",
@@ -22033,6 +22685,137 @@
             }
           },
           "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/narrators": {
+      "get": {
+        "operationId": "listChainNames",
+        "summary": "Names in the chains of transmission, most-cited first",
+        "tags": [
+          "library"
+        ],
+        "description": "Names exactly as the books write them in chains, folded only for spelling (vowel marks, honorifics in brackets, hamza forms). They are not identified with narrator records: two spellings may be one person, and one spelling may be two.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "description": "Part of a name, in Arabic"
+          },
+          {
+            "schema": {
+              "default": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20000
+            },
+            "in": "query",
+            "name": "offset",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChainNameList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/narrators/by-name": {
+      "get": {
+        "operationId": "hadithByChainName",
+        "summary": "Hadith whose chain has a name, in library order",
+        "tags": [
+          "library"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 200
+            },
+            "in": "query",
+            "name": "name",
+            "required": true
+          },
+          {
+            "schema": {
+              "default": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            "in": "query",
+            "name": "offset",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChainNameHadith"
+                }
+              }
+            }
+          },
+          "400": {
             "description": "Default Response",
             "content": {
               "application/json": {

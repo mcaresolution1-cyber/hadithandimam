@@ -174,6 +174,16 @@ describe('PDF reader', () => {
       ocr: { textLayerPages: 1, reviewedPages: 0, unreviewedPages: 1, engine: 'tesseract 5.3.4' },
       fileUrl: `/v1/pdfs/${pdfId}/file`,
     });
+    const list = (await call('GET', '/pdfs')).json().items;
+    expect(list).toEqual([
+      expect.objectContaining({
+        id: pdfId,
+        book: expect.objectContaining({ slug: 'pdf-book' }),
+        pages: 2,
+        license: 'CC BY 4.0',
+        status: 'review',
+      }),
+    ]);
     const book = (await call('GET', '/books/pdf-book')).json();
     expect(book.pdfs).toEqual([
       { id: pdfId, volume: null, pages: 2, language: 'ar', edition: null, text: 'ocr-unreviewed' },
@@ -218,6 +228,7 @@ describe('PDF reader', () => {
   it('hides PDFs of unpublished books and PDFs still being processed', async () => {
     await db.execute(sql`update books set status = 'draft' where slug = 'pdf-book'`);
     expect((await call('GET', `/pdfs/${pdfId}`)).statusCode).toBe(404);
+    expect((await call('GET', '/pdfs')).json().items).toEqual([]);
     expect((await call('GET', `/pdfs/${pdfId}/pages/1/image`)).statusCode).toBe(404);
     await db.execute(sql`update books set status = 'published' where slug = 'pdf-book'`);
     await db.execute(sql`update pdf_files set ingest_status = 'ocr' where id = ${pdfId}`);

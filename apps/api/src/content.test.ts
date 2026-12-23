@@ -323,7 +323,27 @@ describe('duas, sources, home and offline', () => {
     expect((await get('/duas')).json().items.map((d: { slug: string }) => d.slug)).toEqual([
       'fixture-dua',
     ]);
-    expect((await get('/duas/fixture-dua')).json().segments).toHaveLength(1);
+    const d = (await get('/duas/fixture-dua')).json();
+    expect(d.segments).toHaveLength(1);
+    // Every dua names its source and licence.
+    expect(d.source).toMatchObject({ name: expect.any(String) });
+  });
+
+  it('lists names in chains and the hadith that use one', async () => {
+    const list = (await get('/narrators?limit=100')).json();
+    expect(list.total).toBeGreaterThan(0);
+    const keys = list.items.map((n: { key: string }) => n.key);
+    // Pronouns and "his father" are chain words, not names.
+    expect(keys).not.toContain('عنه');
+    expect(keys).not.toContain('ابيه');
+    // Names are folded for spelling only: no vowel marks, no honorifics in brackets.
+    expect(keys.every((k: string) => !/[\u064B-\u0652(]/.test(k))).toBe(true);
+    const top = list.items[0];
+    const by = (await get(`/narrators/by-name?name=${encodeURIComponent(top.key)}`)).json();
+    expect(by.total).toBe(top.hadith);
+    expect(by.items[0]).toMatchObject({ book: { slug: 'al-kafi' }, position: expect.any(Number) });
+    const q = (await get(`/narrators?q=${encodeURIComponent(top.name)}`)).json();
+    expect(q.items.map((n: { key: string }) => n.key)).toContain(top.key);
   });
 
   it('lists the licence register', async () => {
