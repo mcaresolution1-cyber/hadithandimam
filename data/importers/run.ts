@@ -12,6 +12,7 @@ import { buildHadithChunks } from './ai/chunks.js';
 import { fillNames } from './names.js';
 import { importDuas } from './duas.js';
 import { fillTranslit } from './dictionary/translit.js';
+import { tidyText } from './tidy-text.js';
 
 const namesCounts = (n: Awaited<ReturnType<typeof fillNames>>) => ({
   bookTitlesUr: n.bookTitlesUr,
@@ -35,6 +36,7 @@ export const IMPORT_KINDS = [
   'names',
   'duas',
   'dictionary-translit',
+  'tidy-text',
   'dev-subset',
   'all',
 ] as const;
@@ -72,6 +74,9 @@ export async function runImport(db: Db, kind: ImportKind, args: ImportArgs = {})
       break;
     case 'dictionary-translit':
       results['dictionary-translit'] = await fillTranslit(db, { log: console.log });
+      break;
+    case 'tidy-text':
+      results['tidy-text'] = await tidyText(db, { log: console.log });
       break;
     case 'names':
       results.names = namesCounts(await fillNames(db, console.log));
@@ -146,6 +151,7 @@ export async function runImport(db: Db, kind: ImportKind, args: ImportArgs = {})
       results.glossary = await importGlossary(db);
       results.names = namesCounts(await fillNames(db, console.log));
       results.duas = await importDuas(db, { log: console.log });
+      results['tidy-text'] = await tidyText(db, { log: console.log });
       results.lane = await importLane(db, args);
       results['word-index'] = await buildWordIndex(db, args);
       results['dictionary-translit'] = await fillTranslit(db, { log: console.log });

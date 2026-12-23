@@ -1,5 +1,5 @@
 import { and, eq, inArray, schema, sql, type Db } from '@hl/db';
-import { normalizeArabic } from '@hl/shared';
+import { normalizeArabic, tidyApostrophes } from '@hl/shared';
 import { bump, runJob, type ImportContext } from './lib/job.js';
 import { combinedChecksum, fetchRaw, type FetchOptions } from './lib/raw.js';
 import { splitIsnad } from './lib/isnad.js';
@@ -201,10 +201,10 @@ export async function importVolume(
   for (const sec of data.sections) {
     const [s] = await db
       .insert(schema.sections)
-      .values({ volumeId, number: sec.sectionNumber, titleEn: sec.name })
+      .values({ volumeId, number: sec.sectionNumber, titleEn: tidyApostrophes(sec.name) })
       .onConflictDoUpdate({
         target: [schema.sections.volumeId, schema.sections.number],
-        set: { titleEn: sec.name },
+        set: { titleEn: tidyApostrophes(sec.name) },
       })
       .returning({ id: schema.sections.id });
     bump(stats, 'sections');
@@ -214,10 +214,15 @@ export async function importVolume(
       const chExt = { thaqalayn: ch.id, thaqalaynNumber: ch.number };
       const [c] = await db
         .insert(schema.chapters)
-        .values({ sectionId: s!.id, number: chIndex + 1, titleEn: ch.name, externalIds: chExt })
+        .values({
+          sectionId: s!.id,
+          number: chIndex + 1,
+          titleEn: tidyApostrophes(ch.name),
+          externalIds: chExt,
+        })
         .onConflictDoUpdate({
           target: [schema.chapters.sectionId, schema.chapters.number],
-          set: { titleEn: ch.name, externalIds: chExt },
+          set: { titleEn: tidyApostrophes(ch.name), externalIds: chExt },
         })
         .returning({ id: schema.chapters.id });
       bump(stats, 'chapters');
@@ -286,7 +291,7 @@ export async function importVolume(
           entityType: 'hadith' as const,
           entityId: idByNo.get(r.values.number)!,
           lang: 'en',
-          text: stripLeadingNumber(r.pair.en!.content),
+          text: tidyApostrophes(stripLeadingNumber(r.pair.en!.content)),
           translator: item.translator,
           origin: 'published' as const,
           reviewStatus: 'approved' as const,

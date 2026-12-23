@@ -157,8 +157,15 @@ pnpm run import pdf-fixtures
 ```
 
 ```bash
+pnpm run import tidy-text
+```
+
+```bash
 pnpm search:reindex
 ```
+
+`tidy-text` closes the space some sources leave before an apostrophe ("Allah ’s" → "Allah’s")
+in English titles and translations; new imports are cleaned as they come in.
 
 `pdf-fixtures` adds two labelled two-page sample PDFs (typeset from the CC BY 4.0 Thaqalayn text
 of Al-Kafi) so the PDF library and reader can be checked; upload real editions in the admin.

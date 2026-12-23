@@ -77,3 +77,13 @@ const ARABIC_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE
 export function hasArabicScript(s: string): boolean {
   return ARABIC_SCRIPT.test(s);
 }
+
+/**
+ * Closes the space some sources leave before an apostrophe in an English contraction or
+ * possessive: "Allah ’s" → "Allah’s", "one 's" → "one's", "don ’t" → "don’t". An opening quote
+ * (“says ’God…”) or an ʿayn mark (“ibn ’Isma‘il”) is left alone: the letters after the mark must
+ * be a contraction ending, followed by a non-letter.
+ */
+export function tidyApostrophes(s: string): string {
+  return s.replace(/(\p{L}) ([’'])(s|t|ll|re|ve|d|m)(?![\p{L}])/gu, '$1$2$3');
+}

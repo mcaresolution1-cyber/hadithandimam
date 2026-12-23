@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasArabicScript, normalizeArabic, normalizeQuery } from './normalize.js';
+import { hasArabicScript, normalizeArabic, normalizeQuery, tidyApostrophes } from './normalize.js';
 
 describe('normalizeArabic', () => {
   it('strips harakat so vowelled and bare text match', () => {
@@ -55,5 +55,20 @@ describe('hasArabicScript', () => {
   it('detects Arabic and Urdu', () => {
     expect(hasArabicScript('علم')).toBe(true);
     expect(hasArabicScript('knowledge')).toBe(false);
+  });
+});
+
+describe('tidyApostrophes', () => {
+  it('closes the space before a possessive or contraction', () => {
+    expect(tidyApostrophes('Charity Diverts Misfortune and Allah ’s Decision')).toBe(
+      'Charity Diverts Misfortune and Allah’s Decision',
+    );
+    expect(tidyApostrophes("Suppressing one 's Anger")).toBe("Suppressing one's Anger");
+    expect(tidyApostrophes('they don ’t, we ’ll, you ’re')).toBe('they don’t, we’ll, you’re');
+  });
+  it('leaves opening quotes and ʿayn marks alone', () => {
+    const s = 'whoever says ’God is the greatest’ from ’Isma‘il ibn ’Abd al-Rahman al-Ash’ari';
+    expect(tidyApostrophes(s)).toBe(s);
+    expect(tidyApostrophes('he said ’so be it’')).toBe('he said ’so be it’');
   });
 });

@@ -273,3 +273,13 @@ imported) whose hadith answer it, plus off-topic questions that must find nothin
 - **OCR quality**: Tesseract reads clean modern Naskh well (about 0.6–0.9 confidence on the
   fixtures) but struggles with dense vowel marks, Nastaliq and old lithographs. Every OCR page is
   marked unreviewed until a reviewer approves it.
+
+## Text hygiene
+
+`pnpm run import tidy-text` (also part of `import all`) closes the space some sources leave
+before the apostrophe of an English possessive or contraction: "Allah ’s Decision" →
+"Allah’s Decision", "one 's" → "one's". Opening quotes (“says ’God is…”) and ʿayn marks
+(“ibn ’Isma‘il”) are left alone: the letters after the mark must be a contraction ending. The
+Thaqalayn importer runs new titles and translations through the same `tidyApostrophes`
+(`@hl/shared`). Only rows whose text changes are written; a second run changes nothing. On the
+local database it fixed 7 chapter titles and 7 translations. Reindex search afterwards.
