@@ -24,6 +24,7 @@
     "search:reindex": "pnpm --filter @hl/search run reindex",
     "api:openapi": "pnpm --filter @hl/api openapi && pnpm --filter @hl/api-client generate",
     "translate": "pnpm --filter @hl/workers translate",
+    "translate:ur": "pnpm --filter @hl/workers translate --lang ur",
     "tts": "pnpm --filter @hl/workers tts",
     "embed": "pnpm --filter @hl/workers embed",
     "ask:eval": "pnpm --filter @hl/api ask:eval",

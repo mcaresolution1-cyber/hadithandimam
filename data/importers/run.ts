@@ -9,6 +9,13 @@ import { importPdfFixtures } from './pdf/fixtures.js';
 import { importLane } from './dictionary/lane.js';
 import { buildWordIndex } from './dictionary/camel.js';
 import { buildHadithChunks } from './ai/chunks.js';
+import { fillNames } from './names.js';
+
+const namesCounts = (n: Awaited<ReturnType<typeof fillNames>>) => ({
+  bookTitlesUr: n.bookTitlesUr,
+  authorsFilled: n.authorsFilled,
+  authorsUnknown: n.authorsUnknown.length,
+});
 
 export const IMPORT_KINDS = [
   'thaqalayn',
@@ -23,6 +30,7 @@ export const IMPORT_KINDS = [
   'word-index',
   'dictionary',
   'chunks',
+  'names',
   'dev-subset',
   'all',
 ] as const;
@@ -57,6 +65,9 @@ export async function runImport(db: Db, kind: ImportKind, args: ImportArgs = {})
       break;
     case 'thaqalayn-net':
       results['thaqalayn-net'] = await importThaqalaynNet(db, args);
+      break;
+    case 'names':
+      results.names = namesCounts(await fillNames(db, console.log));
       break;
     case 'tanzil':
       results.tanzil = await importTanzil(db, args);
@@ -122,6 +133,7 @@ export async function runImport(db: Db, kind: ImportKind, args: ImportArgs = {})
       await quran();
       results.bookscollection = await importBooksCollection(db, args);
       results.glossary = await importGlossary(db);
+      results.names = namesCounts(await fillNames(db, console.log));
       results.lane = await importLane(db, args);
       results['word-index'] = await buildWordIndex(db, args);
       results.chunks = { ...(await buildHadithChunks(db)) };

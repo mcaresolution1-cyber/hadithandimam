@@ -119,7 +119,7 @@ export const ar: Messages = {
   'grade.explain.mursal': 'سقط من السند راوٍ.',
   'tr.published': 'ترجمة منشورة',
   'tr.community': 'ترجمة المجتمع',
-  'tr.machine_pending': 'آلية · قيد المراجعة',
+  'tr.machine_pending': 'ترجمة آلية · قيد المراجعة',
   'tr.machine_approved': 'آلية · مراجَعة',
   'tr.rejected': 'مرفوضة',
   'narrator.title': 'الراوي',
@@ -654,4 +654,9 @@ export const ar: Messages = {
   'audio.language': 'اللغة',
   'audio.noneAnywhere': 'لا تسجيل بعد، ولا صوت في هذا الجهاز لقراءته.',
   'quran.listen': 'استمع',
+  'reader.urduSoon': 'الترجمة الأردية قريبًا. تُعرض الترجمة الإنجليزية.',
+  'library.noLangBooks': 'لا يوجد بعدُ كتاب مترجم إلى هذه اللغة.',
+  'library.urduProgress':
+    'تُعدّ الترجمات الأردية وتُراجَع؛ وحتى ذلك الحين يُعرض مع كل حديث الترجمة الإنجليزية مع ملاحظة.',
+  'library.allBooks': 'عرض كل الكتب',
 };

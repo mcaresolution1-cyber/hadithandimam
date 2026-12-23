@@ -119,7 +119,7 @@ export const ur: Messages = {
   'grade.explain.mursal': 'سند سے ایک راوی ساقط ہے۔',
   'tr.published': 'شائع شدہ ترجمہ',
   'tr.community': 'کمیونٹی ترجمہ',
-  'tr.machine_pending': 'مشینی · نظرثانی باقی',
+  'tr.machine_pending': 'مشینی ترجمہ · نظرثانی باقی',
   'tr.machine_approved': 'مشینی · نظرثانی شدہ',
   'tr.rejected': 'مسترد',
   'narrator.title': 'راوی',
@@ -659,4 +659,9 @@ export const ur: Messages = {
   'audio.language': 'زبان',
   'audio.noneAnywhere': 'ابھی کوئی ریکارڈنگ نہیں، اور اس آلے میں اسے پڑھ کر سنانے کی آواز نہیں۔',
   'quran.listen': 'سنیں',
+  'reader.urduSoon': 'اردو ترجمہ جلد آ رہا ہے۔ فی الحال انگریزی ترجمہ دکھایا جا رہا ہے۔',
+  'library.noLangBooks': 'ابھی کسی کتاب کا اس زبان میں ترجمہ موجود نہیں۔',
+  'library.urduProgress':
+    'اردو تراجم تیار اور نظرثانی کیے جا رہے ہیں؛ تب تک ہر حدیث کے ساتھ انگریزی ترجمہ ایک نوٹ کے ساتھ دکھایا جاتا ہے۔',
+  'library.allBooks': 'تمام کتب دیکھیں',
 };

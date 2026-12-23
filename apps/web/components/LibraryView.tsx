@@ -95,7 +95,17 @@ export async function LibraryView({
         </ChipLink>
       </div>
       {data.items.length === 0 ? (
-        <EmptyState title={t('library.empty')} />
+        lang ? (
+          // A language filter with no books: say why, and what readers get meanwhile.
+          <EmptyState
+            title={t('library.noLangBooks')}
+            action={<ChipLink href={qs({ lang: undefined })}>{t('library.allBooks')}</ChipLink>}
+          >
+            {lang === 'ur' ? t('library.urduProgress') : null}
+          </EmptyState>
+        ) : (
+          <EmptyState title={t('library.empty')} />
+        )
       ) : list ? (
         <ul className="hl-list">
           {data.items.map((b) => {

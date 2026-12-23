@@ -127,6 +127,10 @@ export default async function HadithPage({ params }: { params: Params }) {
           <div className="hl-hadith-card__tr">
             {h.translations.length === 0 ? (
               <p className="hl-muted">{t('reader.noTranslation')}</p>
+            ) : locale === 'ur' && !h.translations.some((x) => x.lang === 'ur') ? (
+              <p className="hl-tag hl-urdu-soon" lang="ur" dir="rtl">
+                {t('reader.urduSoon')}
+              </p>
             ) : null}
             {h.translations.map((x) => (
               <div key={x.id} className="hl-stack" style={{ gap: 6 }} data-tr-lang={x.lang}>

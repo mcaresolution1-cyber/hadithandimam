@@ -28,6 +28,8 @@ export function HadithBlock({
   // One translation per language: the first is the best (approved, published first).
   const seen = new Set<string>();
   const translations = h.translations.filter((x) => !seen.has(x.lang) && seen.add(x.lang));
+  // An Urdu reader is told when English stands in for a missing Urdu translation.
+  const urduMissing = locale === 'ur' && !translations.some((x) => x.lang === 'ur');
   const grade = h.gradings[0];
   return (
     <HadithCard
@@ -37,13 +39,21 @@ export function HadithBlock({
       isnadAr={h.isnadAr}
       matnAr={h.matnAr ?? h.textAr}
       showChainLabel={t('reader.showChain')}
-      translations={translations.map((x) => ({
+      translations={translations.map((x, i) => ({
         lang: x.lang,
         text: x.text,
-        badge:
-          x.label.kind === 'published' ? undefined : (
-            <TranslationBadge kind={x.label.kind} label={t(`tr.${x.label.kind}`)} />
-          ),
+        badge: (
+          <>
+            {x.label.kind === 'published' ? null : (
+              <TranslationBadge kind={x.label.kind} label={t(`tr.${x.label.kind}`)} />
+            )}
+            {urduMissing && i === 0 ? (
+              <span className="hl-tag hl-urdu-soon" lang="ur" dir="rtl">
+                {t('reader.urduSoon')}
+              </span>
+            ) : null}
+          </>
+        ),
         credit:
           x.translator || x.reviewedBy ? (
             <span>

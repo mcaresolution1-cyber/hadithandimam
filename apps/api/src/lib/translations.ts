@@ -50,7 +50,14 @@ export function toTranslation(r: TranslationRow) {
 }
 
 /**
- * Translations for many entities at once, grouped by entity id. Rejected rows are never served.
+ * Readers never see dev-fallback placeholders (made without an AI key): they are not
+ * translations. They stay in the admin review queue, labelled.
+ */
+export const notPlaceholder = sql`t.model is distinct from 'dev-fallback'`;
+
+/**
+ * Translations for many entities at once, grouped by entity id. Rejected rows and dev-fallback
+ * placeholders are never served.
  * Ordered: approved before pending, published before machine, so clients can take the first.
  */
 export async function translationsFor(
@@ -71,7 +78,7 @@ export async function translationsFor(
         left join users u on u.id = t.reviewed_by
         where t.entity_type = ${entityType}
           and t.entity_id in ${ids}
-          and t.review_status <> 'rejected'
+          and t.review_status <> 'rejected' and ${notPlaceholder}
           ${langs?.length ? sql`and t.lang in ${langs}` : sql``}
           ${translators?.length ? sql`and t.translator in ${translators}` : sql``}
         order by t.entity_id, (t.review_status = 'approved') desc, (t.origin = 'published') desc, t.lang, t.translator`,

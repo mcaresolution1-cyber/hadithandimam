@@ -86,6 +86,34 @@ Qarai and Muhammad Sarwar. Use `--editions` to choose others.
 pages. One section per volume. `bookscollection-meta.ts` gives every book a Latin slug, English
 title and category; second editions of Thaqalayn books get a `-text` suffix (e.g. `al-kafi-text`).
 
+## Names in every script and Urdu content
+
+`pnpm run import names` (also part of `all`; idempotent, fills only empty fields):
+
+- **Urdu book titles**: the Arabic title in Urdu spelling (ي→ی, ك→ک, ه→ہ, ة→ۃ). A title is a
+  proper name, so only the script changes.
+- **Author names in Arabic, English and Urdu**: Thaqalayn stores English names, BooksCollection
+  and the PDFs Arabic ones. `data/importers/names.ts` holds the standard name of each scholar in
+  the library (curated reference data, one row per person, matched on the stored name); the Urdu
+  name is the Arabic in Urdu spelling. Names it cannot match are listed in the output.
+- Section and chapter titles are phrases, not names: they need translation, so none is made up.
+  The Urdu UI shows the Arabic title where the source has one, otherwise the English.
+
+Urdu hadith text: none of the imported sources has an Urdu hadith translation (Thaqalayn offers
+English and some French; the Quran has three Urdu translations from fawazahmed0/quran-api).
+Urdu therefore comes from the translation pipeline:
+
+```bash
+pnpm translate:ur --book al-kafi --limit 500        # resumable; skips hadith already done
+pnpm translate:ur --book al-kafi --batch            # Gemini Batch API, about half the price
+pnpm translate --collect                            # store finished batches
+```
+
+It needs `GEMINI_API_KEY`, uses the glossary for terms, names and honorifics, and stores
+results as "Machine translated · pending review" for the review queue. Without a key it stores
+labelled `dev-fallback` placeholders only; readers never see those (the API drops them), and an
+Urdu reader sees the English translation under a "Urdu translation coming soon" note instead.
+
 ## PDF ingestion (milestone 10)
 
 `data/importers/pdf/` turns a PDF into page images, page text, search documents and Ask chunks.

@@ -1632,3 +1632,12 @@ textarea.hl-input.ask-input {
 .explore-card__sub {
   font-size: 14px;
 }
+
+/* "Urdu translation coming soon" above the English that stands in for it. */
+.hl-urdu-soon {
+  font-family: var(--hl-font-ur, inherit);
+  white-space: normal;
+  line-height: 1.8;
+  height: auto;
+  padding-block: 2px;
+}

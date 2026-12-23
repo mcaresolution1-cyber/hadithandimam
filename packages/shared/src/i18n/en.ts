@@ -118,7 +118,7 @@ export const en = {
   'grade.explain.mursal': 'A narrator is missing from the chain.',
   'tr.published': 'Published translation',
   'tr.community': 'Community translation',
-  'tr.machine_pending': 'Machine · pending review',
+  'tr.machine_pending': 'Machine translated · pending review',
   'tr.machine_approved': 'Machine · reviewed',
   'tr.rejected': 'Rejected',
   'narrator.title': 'Narrator',
@@ -658,6 +658,11 @@ export const en = {
   'audio.language': 'Language',
   'audio.noneAnywhere': 'No recording yet, and this device has no voice to read it aloud.',
   'quran.listen': 'Listen',
+  'reader.urduSoon': 'Urdu translation coming soon. Showing the English translation.',
+  'library.noLangBooks': 'No books have a translation in this language yet.',
+  'library.urduProgress':
+    'Urdu translations are being prepared and reviewed; until then each hadith shows the English translation with a note.',
+  'library.allBooks': 'See all books',
 } as const;
 
 export type MessageKey = keyof typeof en;

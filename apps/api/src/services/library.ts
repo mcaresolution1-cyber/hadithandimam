@@ -1,7 +1,7 @@
 import { sql, type Db, type SQL } from '@hl/db';
 import { formatCitation, type Locale } from '@hl/shared';
 import { one, rows } from '../lib/db.js';
-import { translationsFor } from '../lib/translations.js';
+import { notPlaceholder, translationsFor } from '../lib/translations.js';
 import type { z } from 'zod';
 import type { ChapterInfo, SectionInfo } from '../schemas/library.js';
 import type { Grading } from '../schemas/common.js';
@@ -137,7 +137,7 @@ export async function listBooks(db: Db, f: BookFilters, cfg: ServiceConfig) {
   if (f.lang && f.lang !== 'ar')
     where.push(
       bookHadith(
-        sql`exists (select 1 from translations t where t.entity_type = 'hadith' and t.entity_id = h.id and t.lang = ${f.lang} and t.review_status <> 'rejected')`,
+        sql`exists (select 1 from translations t where t.entity_type = 'hadith' and t.entity_id = h.id and t.lang = ${f.lang} and t.review_status <> 'rejected' and ${notPlaceholder})`,
       ),
     );
   if (f.hasAudio !== undefined) {
@@ -197,7 +197,7 @@ export async function getBook(db: Db, slug: string, cfg: ServiceConfig) {
       sql`select t.lang, t.translator, t.origin::text, count(*)::int as n
           from translations t join hadith h on t.entity_type = 'hadith' and t.entity_id = h.id
           join chapters c on c.id = h.chapter_id join sections se on se.id = c.section_id join volumes v on v.id = se.volume_id
-          where v.book_id = ${b.id} and t.review_status <> 'rejected' group by 1, 2, 3 order by 1, 4 desc`,
+          where v.book_id = ${b.id} and t.review_status <> 'rejected' and ${notPlaceholder} group by 1, 2, 3 order by 1, 4 desc`,
     ),
     rows<{
       id: number;

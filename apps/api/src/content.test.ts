@@ -209,6 +209,22 @@ describe('chapters and hadith', () => {
     expect(c.hadith[0].translations.every((t: { lang: string }) => t.lang === 'ur')).toBe(true);
   });
 
+  it('never serves dev-fallback placeholders as translations', async () => {
+    const [row] = (await db.execute(
+      sql`insert into translations (entity_type, entity_id, lang, text, translator, origin, model)
+          values ('hadith', ${ids.splitHadith}, 'ur', '[DEV FALLBACK: test] (Urdu)', 'dev', 'machine', 'dev-fallback')
+          returning id`,
+    )) as unknown as { id: number }[];
+    try {
+      const h = (await get(`/hadith/${ids.splitHadith}`)).json();
+      expect(h.translations.some((t: { text: string }) => t.text.includes('DEV FALLBACK'))).toBe(
+        false,
+      );
+    } finally {
+      await db.execute(sql`delete from translations where id = ${row!.id}`);
+    }
+  });
+
   it('returns a hadith with citation, chain, source and prev/next', async () => {
     const h = (await get(`/hadith/${ids.splitHadith}?locale=en`)).json();
     expect(h.isnadAr).toBeTruthy();
