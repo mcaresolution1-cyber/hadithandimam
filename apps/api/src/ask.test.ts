@@ -200,6 +200,21 @@ describe('ask', () => {
     expect(a.citations.length).toBeGreaterThan(0);
   });
 
+  it('still answers from keyword search when no chunks or embeddings were built', async () => {
+    // A server where `import chunks` never ran: passages are read straight from the hadith.
+    await db.execute(sql`delete from chunks`);
+    try {
+      const a = (await ask({ question: `${question()} unchunked` }, undefined, dev)).json();
+      expect(a.noSource).toBe(false);
+      expect(a.citations.length).toBeGreaterThan(0);
+      expect(a.sources[0]).toMatchObject({ entityType: 'hadith', chunkId: 0 });
+      expect(a.sources[0].arabic || a.sources[0].text).toBeTruthy();
+    } finally {
+      await buildHadithChunks(db);
+      await embedChunks(db, stub);
+    }
+  });
+
   it('is off without a provider and stops at the daily budget', async () => {
     expect((await ask({ question: question() }, undefined, off)).statusCode).toBe(503);
     script = () => JSON.stringify({ answer: 'x [S1]', no_source: false });

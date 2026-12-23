@@ -20,6 +20,26 @@ test.describe('ask', () => {
     await sql.end();
   });
 
+  test('finds sources for prayer in English, transliteration, Arabic and Urdu', async ({
+    request,
+  }) => {
+    // The questions the QA pass found returning "no source" on a server without an AI key.
+    for (const question of [
+      'What is the importance of prayer?',
+      'prayer',
+      'importance of salah',
+      'What did Imam Ali say about knowledge?',
+      'الصلاة',
+      'نماز کی اہمیت',
+    ]) {
+      const res = await request.post('/api/v1/ask', { data: { question } });
+      expect(res.status(), question).toBe(200);
+      const a = await res.json();
+      expect(a.noSource, question).toBe(false);
+      expect(a.citations.length, question).toBeGreaterThan(0);
+    }
+  });
+
   test('a cited answer, the no-source state and a tap through to the source', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));

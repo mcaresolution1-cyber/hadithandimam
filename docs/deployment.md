@@ -105,7 +105,9 @@ dc run --rm migrate sh -c "cd /repo && pnpm turbo run build --filter=@hl/data...
 
 The import takes about 20 minutes and is idempotent, so a re-run changes nothing. It fetches
 from Thaqalayn, Tanzil and jsDelivr once; the live site never calls them. Afterwards the workers
-reindex Meilisearch. Then build the Ask chunks and embeddings (about 3 US dollars with Gemini):
+reindex Meilisearch. Then build the Ask chunks and embeddings (about 3 US dollars with Gemini).
+Ask works without them (keyword retrieval through Meilisearch, passages read from the hadith
+tables), but semantic matching needs the embeddings:
 
 ```bash
 dc exec workers node dist/cli/embed.js --chunks

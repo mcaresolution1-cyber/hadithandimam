@@ -162,7 +162,7 @@ export const askRoutes: FastifyPluginAsync<AskRouteOptions> = async (app, o) => 
         operationId: 'ask',
         summary: 'Ask the library: an answer only from retrieved passages, with citations',
         description:
-          'Hybrid retrieval (keyword + semantic) over hadith and PDF pages, then an answer written only from those passages. Citations the model makes to passages it was not given are removed; with no relevant passage, or no valid citation, `noSource` is true and there is no answer. Questions asking for a ruling get sources and the no-fatwa notice. Guests may ask (rate-limited per IP); signed-in readers keep history.',
+          'Hybrid retrieval (keyword + semantic) over hadith and PDF pages, then an answer written only from those passages. Citations the model makes to passages it was not given are removed; with no relevant passage, or no valid citation, `noSource` is true and there is no answer. Without an AI key (`dev: true`) the answer quotes the best-matching sentence of each top passage verbatim instead. Questions asking for a ruling get sources and the no-fatwa notice. Guests may ask (rate-limited per IP); signed-in readers keep history.',
         body: z.object({
           question: z.string().trim().min(3).max(500),
           conversationId: z.uuid().optional(),
@@ -207,19 +207,28 @@ export const askRoutes: FastifyPluginAsync<AskRouteOptions> = async (app, o) => 
         previous && question.split(/\s+/).length < 7 ? `${previous} ${question}` : question;
 
       const passages = await retrieve(
-        { db, meili: o.meili, ai: o.ai, env: o.env, prefix: o.indexPrefix },
+        {
+          db,
+          meili: o.meili,
+          ai: o.ai,
+          env: o.env,
+          prefix: o.indexPrefix,
+          log: (err) => req.log.warn({ err }, 'ask: retrieval step failed'),
+        },
         { question: retrievalText, lang, scope: scope as AskScope, about },
         o.settings,
       );
       const hash = cacheHash(question, lang, passages, o.ai.model, `${scope}|${previous ?? ''}`);
-      const hit = passages.length
-        ? await one<QueryRow>(
-            db,
-            sql`select * from ai_queries where question_hash = ${hash} and model = ${o.ai.model}
+      // Keyless (extractive) answers are free to recompute, so only model answers are reused.
+      const hit =
+        passages.length && o.ai.kind !== 'dev'
+          ? await one<QueryRow>(
+              db,
+              sql`select * from ai_queries where question_hash = ${hash} and model = ${o.ai.model}
                 and answer is not null and created_at > now() - interval '30 days'
                 order by created_at desc limit 1`,
-          )
-        : null;
+            )
+          : null;
 
       let text = '';
       let cited: number[] = [];

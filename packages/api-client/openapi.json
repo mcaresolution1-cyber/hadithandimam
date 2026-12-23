@@ -23066,7 +23066,7 @@
         "tags": [
           "ask"
         ],
-        "description": "Hybrid retrieval (keyword + semantic) over hadith and PDF pages, then an answer written only from those passages. Citations the model makes to passages it was not given are removed; with no relevant passage, or no valid citation, `noSource` is true and there is no answer. Questions asking for a ruling get sources and the no-fatwa notice. Guests may ask (rate-limited per IP); signed-in readers keep history.",
+        "description": "Hybrid retrieval (keyword + semantic) over hadith and PDF pages, then an answer written only from those passages. Citations the model makes to passages it was not given are removed; with no relevant passage, or no valid citation, `noSource` is true and there is no answer. Without an AI key (`dev: true`) the answer quotes the best-matching sentence of each top passage verbatim instead. Questions asking for a ruling get sources and the no-fatwa notice. Guests may ask (rate-limited per IP); signed-in readers keep history.",
         "requestBody": {
           "required": true,
           "content": {

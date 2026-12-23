@@ -95,3 +95,155 @@ export function contentTerms(text: string) {
     ),
   ];
 }
+
+/*
+ * Cross-language term groups for Ask and search: one concept in English, Arabic (with and without
+ * the article), Urdu and common Latin transliterations. The library's texts are Arabic and
+ * English, so an Urdu or transliterated question ("namaz", "نماز", "salah") must reach the words
+ * the texts use ("prayer", "الصلاة"). A curated glossary of standard religious vocabulary, not
+ * generated text; extend it here.
+ */
+const GLOSSARY: string[][] = [
+  [
+    'prayer',
+    'prayers',
+    'pray',
+    'salah',
+    'salat',
+    'salaat',
+    'namaz',
+    'namāz',
+    'صلاة',
+    'الصلاة',
+    'صلوة',
+    'نماز',
+  ],
+  ['knowledge', 'ilm', "'ilm", 'علم', 'العلم'],
+  ['patience', 'patient', 'sabr', 'صبر', 'الصبر'],
+  ['fasting', 'sawm', 'siyam', 'roza', 'صوم', 'الصوم', 'صيام', 'الصيام', 'روزہ', 'روزے'],
+  [
+    'charity',
+    'alms',
+    'sadaqa',
+    'sadaqah',
+    'zakat',
+    'zakah',
+    'صدقة',
+    'الصدقة',
+    'زكاة',
+    'الزكاة',
+    'صدقہ',
+    'زکوٰۃ',
+    'زکات',
+  ],
+  ['pilgrimage', 'hajj', 'حج', 'الحج'],
+  ['oneness', 'unity', 'tawhid', 'tauhid', 'tawheed', 'توحيد', 'التوحيد', 'توحید'],
+  ['intellect', 'aql', "'aql", 'عقل', 'العقل'],
+  ['faith', 'belief', 'iman', 'eman', 'إيمان', 'الإيمان', 'ایمان'],
+  ['repentance', 'tawba', 'tawbah', 'توبة', 'التوبة', 'توبہ'],
+  ['supplication', 'dua', "du'a", 'doa', 'دعاء', 'الدعاء', 'دعا'],
+  ['mercy', 'rahma', 'rahmah', 'رحمة', 'الرحمة', 'رحمت'],
+  ['justice', 'adl', "'adl", 'عدل', 'العدل', 'انصاف'],
+  ['truthfulness', 'truth', 'sidq', 'صدق', 'الصدق', 'سچ', 'سچائی'],
+  ['parents', 'mother', 'father', 'walidayn', 'والدين', 'الوالدين', 'والدین'],
+  ['death', 'mawt', 'موت', 'الموت'],
+  ['paradise', 'heaven', 'jannah', 'janna', 'جنة', 'الجنة', 'جنت'],
+  ['hell', 'fire', 'jahannam', 'nar', 'جهنم', 'النار', 'جہنم', 'دوزخ'],
+  ['quran', "qur'an", 'koran', 'قرآن', 'القرآن'],
+  ['god', 'allah', 'الله', 'اللہ', 'خدا'],
+  ['imamate', 'imama', 'imamah', 'إمامة', 'الإمامة', 'امامت'],
+  ['guardianship', 'wilaya', 'wilayah', 'ولاية', 'الولاية', 'ولایت'],
+  ['marriage', 'nikah', 'نكاح', 'النكاح', 'نکاح', 'شادی'],
+  [
+    'purity',
+    'purification',
+    'tahara',
+    'taharah',
+    'wudu',
+    'ablution',
+    'طهارة',
+    'الطهارة',
+    'وضوء',
+    'الوضوء',
+    'طہارت',
+    'وضو',
+  ],
+  ['humility', 'tawadu', 'تواضع', 'التواضع', 'عاجزی'],
+  ['anger', 'ghadab', 'غضب', 'الغضب', 'غصہ'],
+  ['backbiting', 'ghiba', 'ghibah', 'غيبة', 'الغيبة', 'غیبت'],
+  ['jealousy', 'envy', 'hasad', 'حسد', 'الحسد'],
+  ['trust', 'reliance', 'tawakkul', 'توكل', 'التوكل', 'توکل'],
+  ['gratitude', 'thankfulness', 'shukr', 'شكر', 'الشكر', 'شکر'],
+  ['sin', 'sins', 'dhanb', 'ذنب', 'الذنب', 'ذنوب', 'الذنوب', 'گناہ'],
+  ['mosque', 'masjid', 'مسجد', 'المسجد'],
+  ['friday', 'jumuah', "jumu'ah", 'jumma', 'جمعة', 'الجمعة', 'جمعہ'],
+  ['importance', 'virtue', 'virtues', 'merit', 'excellence', 'fadl', 'فضل', 'اہمیت', 'فضیلت'],
+  ['book', 'kitab', 'kitaab', 'كتاب', 'الكتاب', 'کتاب'],
+  ['ali', 'علي', 'علی'],
+];
+
+const GROUP_OF = new Map<string, number>();
+GLOSSARY.forEach((g, i) => {
+  for (const w of g) for (const n of normalizeQuery(w).split(/\s+/)) if (n) GROUP_OF.set(n, i);
+});
+
+const isArabicScript = (w: string) => /[\u0600-\u06FF]/.test(w);
+const NORM = GLOSSARY.map((g) => [...new Set(g.map((w) => normalizeQuery(w)).filter(Boolean))]);
+
+/** A term and the other spellings of its concept (normalised), itself first. */
+export function termVariants(term: string): string[] {
+  const g = GROUP_OF.get(term);
+  if (g === undefined) return [term];
+  return [term, ...NORM[g]!.filter((w) => w !== term)];
+}
+
+/**
+ * Keyword queries for a question: its own content words, then the same concepts in English and in
+ * Arabic, so a question in Urdu or transliteration still finds Arabic and English texts.
+ */
+export function expandedQueries(text: string): string[] {
+  const terms = contentTerms(text);
+  const pick = (arabic: boolean) =>
+    terms
+      .map((t) => {
+        const g = GROUP_OF.get(t);
+        // Each group lists its usual English word first, then its usual Arabic word.
+        if (g !== undefined) return NORM[g]!.find((w) => isArabicScript(w) === arabic) ?? '';
+        return isArabicScript(t) === arabic ? t : '';
+      })
+      .filter(Boolean)
+      .join(' ');
+  return [...new Set([terms.join(' '), pick(false), pick(true)].filter((q) => q.trim()))];
+}
+
+/**
+ * The answer without an AI model: for each passage, its sentence that best matches the question,
+ * quoted word for word with its citation marker. Nothing is generated or paraphrased.
+ */
+export function extractiveAnswer(
+  question: string,
+  passages: { ref: number; text: string | null }[],
+  max = 3,
+): { quotes: string[]; cited: number[] } {
+  const terms = contentTerms(question);
+  const want = terms.flatMap((t) => termVariants(t));
+  const score = (sentence: string) => {
+    const words = new Set(normalizeQuery(sentence).split(/[^\p{L}\p{N}]+/u));
+    return want.filter((w) => words.has(w) || words.has(`ال${w}`)).length;
+  };
+  const quotes: string[] = [];
+  const cited: number[] = [];
+  for (const p of passages) {
+    if (quotes.length >= max) break;
+    const text = (p.text ?? '').replace(/\s+/g, ' ').trim();
+    if (!text) continue;
+    const sentences = text.split(/(?<=[.!?؟۔])\s+/u).filter((x) => x.length > 20);
+    const best = (sentences.length ? sentences : [text])
+      .map((x, i) => ({ x, s: score(x), i }))
+      .sort((a, b) => b.s - a.s || a.i - b.i)[0]!.x;
+    const quote = best.length > 320 ? `${best.slice(0, 317).replace(/\s+\S*$/, '')}…` : best;
+    quotes.push(`“${quote}” [S${p.ref}]`);
+    cited.push(p.ref);
+  }
+  return { quotes, cited };
+}

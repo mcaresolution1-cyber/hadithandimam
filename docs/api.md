@@ -226,7 +226,10 @@ Providers (`TTS_PROVIDER`): `gemini` (Gemini speech; `TTS_API_KEY` or `GEMINI_AP
 - `POST /v1/ask {question, conversationId?, scope?: all|hadith|pdf, about?: "hadith:{id}"}`
   (guests allowed; `ASK_RATE_LIMIT` an hour per session or IP). Pipeline: detect the language
   (Arabic, Urdu or English by script and letters); retrieve with the library's keyword search
-  (content words only, normalised Arabic/Urdu) and pgvector nearest neighbours over `chunks`
+  (content words only, normalised Arabic/Urdu; once with the question's words and once each with
+  the same concepts in English and Arabic from the glossary in `packages/shared/src/ask.ts`, so
+  "نماز کی اہمیت" or "importance of salah" reach texts that say "prayer" and "الصلاة") and pgvector
+  nearest neighbours over `chunks`
   (hadith in Arabic and their approved translations, PDF pages), keep only chunks of published,
   cleared books, fuse by reciprocal rank and rerank by how much of the question (weighted by word
   rarity) each passage contains; a passage counts when that share reaches `ASK_MIN_COVERAGE` or
@@ -238,8 +241,13 @@ Providers (`TTS_PROVIDER`): `gemini` (Gemini speech; `TTS_API_KEY` or `GEMINI_AP
   client shows the no-fatwa notice). Answers are cached by the normalised question, its
   language, scope and the passages retrieved, so a change to the library gives a fresh answer.
   Cost goes to `ai_jobs` (kind `ask`) and counts toward `AI_DAILY_BUDGET` (503 when spent).
-  Without an AI key, the labelled dev fallback returns the closest passages and says it is not an
-  answer (`dev: true`).
+  Without an AI key (`dev: true`), the answer is extractive and labelled: for each of the top
+  three passages, its sentence that best matches the question, quoted verbatim with its `[Sn]`;
+  nothing is generated, and these answers are not cached. Retrieval does not depend on the
+  chunks either: hits with no chunk (chunks or embeddings not built on that server) are read
+  straight from the hadith and their approved translations (`chunkId: 0`), term weights become
+  equal, and a failing embedding call leaves the keyword half working. So Ask finds sources
+  whenever search does.
 - `GET /v1/ask/history` (signed in), `GET /v1/ask/conversations/{id}`, `DELETE
 /v1/ask/conversations/{id}` (owner only), `POST /v1/ask/{id}/feedback {value: 1|-1|0}`.
 

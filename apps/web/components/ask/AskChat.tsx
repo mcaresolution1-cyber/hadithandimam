@@ -34,21 +34,47 @@ export function citeLabel(t: T, c: Citation) {
 /** The answer text with each [Sn] turned into a numbered link to its source. */
 function AnswerText({ locale, a }: { locale: Locale; a: Answer }) {
   const byRef = new Map(a.citations.map((c) => [c.ref, c]));
-  const out: ReactNode[] = [];
-  a.answer.split(/(\[S\d+\])/).forEach((part, i) => {
-    const m = /^\[S(\d+)\]$/.exec(part);
-    const c = m ? byRef.get(Number(m[1])) : undefined;
-    if (m && c)
-      out.push(
-        <Link key={i} className="ask-ref" href={`/${locale}${c.url}`} aria-label={`${m[1]}`}>
-          {m[1]}
-        </Link>,
-      );
-    else if (!m) out.push(<span key={i}>{part}</span>);
-  });
+  const render = (text: string, k: number) => {
+    const out: ReactNode[] = [];
+    text.split(/(\[S\d+\])/).forEach((part, i) => {
+      const m = /^\[S(\d+)\]$/.exec(part);
+      const c = m ? byRef.get(Number(m[1])) : undefined;
+      if (m && c)
+        out.push(
+          <Link
+            key={`${k}-${i}`}
+            className="ask-ref"
+            href={`/${locale}${c.url}`}
+            aria-label={`${m[1]}`}
+          >
+            {m[1]}
+          </Link>,
+        );
+      else if (!m) out.push(<span key={`${k}-${i}`}>{part}</span>);
+    });
+    return out;
+  };
+  // Without a model the answer quotes passages as written, often in another language than the
+  // question: each paragraph then takes its own direction.
+  if (a.dev)
+    return (
+      <div className="ask-answer__text ask-answer__quotes">
+        {a.answer
+          // The label is shown as a tag above, in the reader's language.
+          .replace(/^\[DEV FALLBACK[^\]]*\]\s*/, '')
+          .split(/\n{2,}/)
+          .map((para) => para.trim())
+          .filter(Boolean)
+          .map((para, k) => (
+            <p key={k} dir="auto">
+              {render(para, k)}
+            </p>
+          ))}
+      </div>
+    );
   return (
     <p className="ask-answer__text" lang={a.lang} dir={a.lang === 'en' ? 'ltr' : 'rtl'}>
-      {out}
+      {render(a.answer, 0)}
     </p>
   );
 }

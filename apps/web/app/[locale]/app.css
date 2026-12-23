@@ -1265,6 +1265,9 @@ body:has(.hl-mini) .hl-main {
   flex-direction: column;
   gap: 12px;
 }
+.ask-answer__quotes p {
+  margin: 0 0 0.75em;
+}
 .ask-answer__text {
   margin: 0;
   white-space: pre-wrap;

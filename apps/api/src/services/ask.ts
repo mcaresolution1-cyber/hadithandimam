@@ -6,6 +6,9 @@ import { search } from '@hl/search';
 import {
   askCacheKey,
   contentTerms,
+  expandedQueries,
+  extractiveAnswer,
+  termVariants,
   normalizeQuery,
   validateCitations,
   type AskLang,
@@ -54,6 +57,14 @@ export interface AskSettings {
   maxPassages: number;
 }
 
+/** Citation of a hadith, as the chunks builder writes it (data/importers/ai/chunks.ts). */
+const CITATION = sql`jsonb_strip_nulls(jsonb_build_object(
+  'book', coalesce(b.title_en, b.title_ar), 'bookSlug', b.slug, 'volume', v.number,
+  'chapter', coalesce(c.title_en, c.title_ar), 'hadithNo', h.number, 'url', '/hadith/' || h.id))`;
+const HADITH_JOINS = sql`hadith h join chapters c on c.id = h.chapter_id
+  join sections se on se.id = c.section_id join volumes v on v.id = se.volume_id
+  join books b on b.id = v.book_id`;
+
 const ENTITY = (k: string) => k.split(':') as [EntityType, string];
 
 /** The chunk is in a published book from a cleared source (and a PDF that finished ingesting). */
@@ -90,6 +101,7 @@ export async function retrieve(
     ai: AiProvider;
     env: Record<string, string | undefined>;
     prefix?: string;
+    log?: (err: unknown) => void;
   },
   input: RetrieveInput,
   settings: AskSettings,
@@ -103,55 +115,69 @@ export async function retrieve(
     rank.set(key, e);
   };
 
-  // Semantic: nearest chunks by cosine distance, then keep the visible ones.
-  const [qv] = await ai.embed([input.question], 'query');
-  const vec = `[${qv!.join(',')}]`;
-  const near = await rows<{ entity_type: EntityType; entity_id: number; sim: number }>(
-    db,
-    sql`with near as (
-          select k.entity_type, k.entity_id, 1 - (k.embedding <=> ${vec}::vector) as sim
-          from chunks k where k.embedding is not null and k.embedding_model = ${ai.embeddingModel}
-            ${scopeFilter(input.scope)}
-          order by k.embedding <=> ${vec}::vector limit 120)
-        select * from near k where ${visibleChunk(env)} order by sim desc limit 40`,
-  );
-  let i = 0;
-  for (const n of near) note(`${n.entity_type}:${n.entity_id}`, 'sem', i++, Number(n.sim));
-
-  // Keyword: the library's own search (normalised Arabic/Urdu, visibility applied).
+  // Semantic: nearest chunks by cosine distance, then keep the visible ones. Best effort: with no
+  // embeddings built, or an AI provider that fails, the keyword half still answers.
   try {
-    const res = await search(
-      { db, meili: deps.meili },
-      {
-        // Content words only: Meilisearch drops trailing words first, which in a question are the
-        // ones that matter ("what did the Imam say about patience").
-        q: (contentTerms(input.question).join(' ') || input.question).slice(0, 200),
-        scopes:
-          input.scope === 'pdf'
-            ? ['pages']
-            : input.scope === 'hadith'
-              ? ['hadith']
-              : ['hadith', 'pages'],
-        limit: 20,
-        env,
-        prefix: deps.prefix,
-      },
+    const [qv] = await ai.embed([input.question], 'query');
+    const vec = `[${qv!.join(',')}]`;
+    const near = await rows<{ entity_type: EntityType; entity_id: number; sim: number }>(
+      db,
+      sql`with near as (
+            select k.entity_type, k.entity_id, 1 - (k.embedding <=> ${vec}::vector) as sim
+            from chunks k where k.embedding is not null and k.embedding_model = ${ai.embeddingModel}
+              ${scopeFilter(input.scope)}
+            order by k.embedding <=> ${vec}::vector limit 120)
+          select * from near k where ${visibleChunk(env)} order by sim desc limit 40`,
     );
-    const pdfPages: { pdf: number; page: number; r: number }[] = [];
-    let r = 0;
-    for (const hit of res.groups.flatMap((g) => g.hits)) {
-      if (hit.target.hadith) note(`hadith:${hit.target.hadith}`, 'kw', r++);
-      else if (hit.target.pdf && hit.target.page) pdfPages.push({ ...hit.target, r: r++ } as never);
-    }
-    for (const p of pdfPages) {
-      const [row] = await rows<{ id: number }>(
-        db,
-        sql`select id from pdf_pages where pdf_id = ${p.pdf} and page_no = ${p.page}`,
+    let i = 0;
+    for (const n of near) note(`${n.entity_type}:${n.entity_id}`, 'sem', i++, Number(n.sim));
+  } catch (err) {
+    deps.log?.(err);
+  }
+
+  // Keyword: the library's own search (normalised Arabic/Urdu, visibility applied), once for the
+  // question's own words and once for the same concepts in English and in Arabic, so an Urdu or
+  // transliterated question ("نماز کی اہمیت", "salah") still finds the texts.
+  const queries = expandedQueries(input.question);
+  if (!queries.length) queries.push(input.question);
+  for (const q of queries) await keyword(q.slice(0, 200));
+  async function keyword(q: string) {
+    try {
+      const res = await search(
+        { db, meili: deps.meili },
+        {
+          // Content words only: Meilisearch drops trailing words first, which in a question are the
+          // ones that matter ("what did the Imam say about patience").
+          q,
+          scopes:
+            input.scope === 'pdf'
+              ? ['pages']
+              : input.scope === 'hadith'
+                ? ['hadith']
+                : ['hadith', 'pages'],
+          limit: 20,
+          env,
+          prefix: deps.prefix,
+        },
       );
-      if (row) note(`pdf_page:${row.id}`, 'kw', p.r);
+      const pdfPages: { pdf: number; page: number; r: number }[] = [];
+      let r = 0;
+      for (const hit of res.groups.flatMap((g) => g.hits)) {
+        if (hit.target.hadith) note(`hadith:${hit.target.hadith}`, 'kw', r++);
+        else if (hit.target.pdf && hit.target.page)
+          pdfPages.push({ ...hit.target, r: r++ } as never);
+      }
+      for (const p of pdfPages) {
+        const [row] = await rows<{ id: number }>(
+          db,
+          sql`select id from pdf_pages where pdf_id = ${p.pdf} and page_no = ${p.page}`,
+        );
+        if (row) note(`pdf_page:${row.id}`, 'kw', p.r);
+      }
+    } catch (err) {
+      // Keyword search is best effort; semantic results still stand.
+      deps.log?.(err);
     }
-  } catch {
-    // Keyword search is best effort; semantic results still stand.
   }
 
   if (input.about) note(`hadith:${input.about.id}`, 'kw', -1, 1);
@@ -177,8 +203,10 @@ export async function retrieve(
   );
 
   // Rerank by how much of the question each passage contains, rare words counting for more.
+  // A term counts as found when any spelling of its concept is (salah, نماز, prayer, الصلاة).
   const terms = contentTerms(input.question).slice(0, 12);
-  const weight = await termWeights(db, terms);
+  const variants = new Map(terms.map((t) => [t, termVariants(t)]));
+  const weight = await termWeights(db, terms, variants);
   const total = terms.reduce((n, t) => n + weight.get(t)!, 0);
   const devEmbeddings = ai.kind === 'dev';
   const out: Passage[] = [];
@@ -188,14 +216,12 @@ export async function retrieve(
     const hay = ` ${normalizeQuery(`${p.citation.chapter ?? ''} ${p.arabic ?? ''} ${p.translation?.text ?? ''}`)} `;
     // Whole words, or a word that starts with the term (plurals, suffixes); never inside a word.
     const words = new Set(hay.split(/[^\p{L}\p{N}]+/u));
+    const has = (t: string) =>
+      words.has(t) ||
+      words.has(`ال${t}`) ||
+      [...words].some((w) => w.length > t.length && w.startsWith(t) && w.length - t.length <= 3);
     const found = terms
-      .filter(
-        (t) =>
-          words.has(t) ||
-          [...words].some(
-            (w) => w.length > t.length && w.startsWith(t) && w.length - t.length <= 3,
-          ),
-      )
+      .filter((t) => variants.get(t)!.some(has))
       .reduce((n, t) => n + weight.get(t)!, 0);
     const coverage = total ? found / total : 0;
     const relevant =
@@ -220,22 +246,33 @@ let corpusSize: { n: number; at: number } | null = null;
 
 /**
  * Inverse document frequency of each term over the chunks (exact word, via the text index). A word
- * the library never uses weighs most, so an off-topic question cannot match on common words.
+ * the library never uses weighs most, so an off-topic question cannot match on common words. A
+ * concept weighs as its most common spelling. With no chunks built yet, every term weighs the same.
  */
-async function termWeights(db: Db, terms: string[]) {
-  if (!corpusSize || Date.now() - corpusSize.at > 3600_000) {
+async function termWeights(db: Db, terms: string[], variants: Map<string, string[]>) {
+  if (!corpusSize || Date.now() - corpusSize.at > 3600_000 || corpusSize.n === 0) {
     const [r] = await rows<{ n: number }>(db, sql`select count(*)::int as n from chunks`);
-    corpusSize = { n: r?.n ?? 1, at: Date.now() };
+    corpusSize = { n: r?.n ?? 0, at: Date.now() };
   }
   const n = corpusSize.n;
   const out = new Map<string, number>();
+  if (!n) {
+    for (const t of terms) out.set(t, 1);
+    return out;
+  }
   await Promise.all(
     terms.map(async (t) => {
-      const [r] = await rows<{ df: number }>(
-        db,
-        sql`select count(*)::int as df from chunks where tsv @@ plainto_tsquery('simple', ${t})`,
+      const spellings = variants.get(t)!.slice(0, 8);
+      const dfs = await Promise.all(
+        spellings.map(async (w) => {
+          const [r] = await rows<{ df: number }>(
+            db,
+            sql`select count(*)::int as df from chunks where tsv @@ plainto_tsquery('simple', ${w})`,
+          );
+          return r?.df ?? 0;
+        }),
       );
-      out.set(t, Math.log(1 + n / (1 + (r?.df ?? 0))));
+      out.set(t, Math.log(1 + n / (1 + Math.max(...dfs))));
     }),
   );
   return out;
@@ -264,6 +301,29 @@ async function loadPassages(
             or (k.entity_type = 'pdf_page' and k.entity_id = any(${`{${ids('pdf_page').join(',')}}`}::bigint[])))
           and ${visibleChunk(env)}`,
   );
+  // Hits that have no chunk yet (chunks not built on this server, or built before the text was
+  // imported): the same rows, read straight from the hadith and its approved translations.
+  const chunked = new Set(list.map((c) => `${c.entity_type}:${c.entity_id}`));
+  const missing = ids('hadith').filter((id) => !chunked.has(`hadith:${id}`));
+  if (missing.length)
+    list.push(
+      ...(await rows<(typeof list)[number]>(
+        db,
+        sql`with hit as (
+              select h.id, h.text_ar_full, ${CITATION} as citation from ${HADITH_JOINS}
+              join sources s on s.id = b.source_id
+              where h.id = any(${`{${missing.join(',')}}`}::bigint[]) and ${visibleBook(env)})
+            select 0 as id, 'hadith'::text as entity_type, hit.id as entity_id, 'ar' as lang,
+              hit.text_ar_full as content, hit.citation from hit where coalesce(hit.text_ar_full, '') <> ''
+            union all
+            select * from (select distinct on (hit.id, t.lang) 0 as id, 'hadith'::text, hit.id, t.lang,
+              t.text, hit.citation || jsonb_strip_nulls(jsonb_build_object('translation', t.origin::text,
+                'translator', nullif(t.translator, '')))
+              from hit join translations t on t.entity_type = 'hadith' and t.entity_id = hit.id
+                and t.review_status = 'approved' and t.lang <> 'ar'
+              order by hit.id, t.lang, (t.origin = 'published') desc, t.updated_at desc) tr`,
+      )),
+    );
   const by = new Map<string, typeof list>();
   for (const c of list) {
     const key = `${c.entity_type}:${c.entity_id}`;
@@ -330,9 +390,9 @@ export function promptFor(question: string, passages: Passage[], previous?: stri
 }
 
 const DEV_LINE: Record<AskLang, string> = {
-  en: 'No AI model is configured, so this is not an answer. These passages share words with your question:',
-  ur: 'کوئی AI ماڈل ترتیب نہیں دیا گیا، اس لیے یہ جواب نہیں ہے۔ یہ متون آپ کے سوال سے الفاظ میں ملتے ہیں:',
-  ar: 'لم يُضبط نموذج ذكاء اصطناعي، فهذا ليس جوابًا. هذه النصوص تشارك سؤالك في الألفاظ:',
+  en: 'No AI model is configured, so nothing here is written by a model. The passages that best match your question, quoted as they are:',
+  ur: 'کوئی AI ماڈل ترتیب نہیں دیا گیا، اس لیے یہاں کچھ بھی ماڈل کا لکھا ہوا نہیں۔ آپ کے سوال سے سب سے زیادہ ملتے متون، جوں کے توں:',
+  ar: 'لم يُضبط نموذج ذكاء اصطناعي، فلا شيء هنا من كتابة نموذج. أقرب النصوص إلى سؤالك، كما هي:',
 };
 
 export interface Answer {
@@ -365,10 +425,21 @@ export async function answer(
       cost: 0,
     };
   if (ai.kind === 'dev') {
-    const refs = passages.slice(0, 3).map((p) => p.ref);
+    // Extractive: the best-matching sentence of each top passage, in the reader's language when
+    // the passage has it, else the translation, else the Arabic.
+    const { quotes, cited } = extractiveAnswer(
+      question,
+      passages.map((p) => ({
+        ref: p.ref,
+        text:
+          lang === 'ar'
+            ? (p.arabic ?? p.translation?.text ?? null)
+            : (p.translation?.text ?? p.arabic ?? null),
+      })),
+    );
     return {
-      text: `${DEV_LABEL}\n${DEV_LINE[lang]} ${refs.map((r) => `[S${r}]`).join('')}`,
-      cited: refs,
+      text: `${DEV_LABEL}\n${DEV_LINE[lang]}\n\n${quotes.join('\n\n')}`,
+      cited,
       dropped: [],
       noSource: false,
       model: ai.model,
