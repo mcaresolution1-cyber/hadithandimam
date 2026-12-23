@@ -496,7 +496,7 @@ export const ar: Messages = {
   'nav.dictionary': 'المعجم',
   'dict.intro':
     'انقر على أي كلمة عربية في حديث أو دعاء أو صفحة كتاب لترى جذرها ومعناها ومدخلها في المعجم. أو ابحث هنا عن كلمة أو جذر أو معنى بالإنجليزية.',
-  'dict.searchLabel': 'كلمة أو جذر أو معنى',
+  'dict.searchLabel': 'كلمة أو جذر أو معنى أو كتابة لاتينية (ilm)',
   'dict.searchButton': 'ابحث',
   'dict.noResults': 'لم يُعثر على كلمات.',
   'dict.loading': 'جارٍ البحث…',
@@ -659,4 +659,7 @@ export const ar: Messages = {
   'library.urduProgress':
     'تُعدّ الترجمات الأردية وتُراجَع؛ وحتى ذلك الحين يُعرض مع كل حديث الترجمة الإنجليزية مع ملاحظة.',
   'library.allBooks': 'عرض كل الكتب',
+  'dict.otherWords': 'كلمات أخرى',
+  'dict.urMachine': 'ترجمة آلية',
+  'dict.urSoon': 'المعنى بالأردية قريبًا؛ يُعرض المعنى بالإنجليزية.',
 };

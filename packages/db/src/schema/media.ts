@@ -90,6 +90,13 @@ export const dictionaryEntries = pgTable(
     definitionEn: text(),
     glossEn: text(),
     glossUr: text(),
+    /** Model that wrote gloss_ur (machine translation of gloss_en, `pnpm gloss:ur`); null if none. */
+    glossUrModel: text(),
+    /**
+     * Latin transliterations of the lemma, normalised (transliterate in @hl/shared): "ilm",
+     * "kitab", "salah salat". Space-separated; filled by `pnpm run import dictionary-translit`.
+     */
+    translit: text(),
     /** How many indexed words use this lemma (CAMeL lemmas). */
     freq: integer().notNull().default(0),
     sourceId: contentRef().references(() => sources.id, { onDelete: 'restrict' }),
@@ -101,6 +108,7 @@ export const dictionaryEntries = pgTable(
     index('dictionary_entries_root_key_idx').on(t.rootKey, t.lexicon),
     uniqueIndex('dictionary_entries_lexicon_key_uq').on(t.lexicon, t.entryKey),
     index('dictionary_entries_lemma_norm_trgm_idx').using('gin', sql`${t.lemmaNorm} gin_trgm_ops`),
+    index('dictionary_entries_translit_trgm_idx').using('gin', sql`${t.translit} gin_trgm_ops`),
     index('dictionary_entries_source_idx').on(t.sourceId),
   ],
 );

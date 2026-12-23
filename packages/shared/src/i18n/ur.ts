@@ -500,7 +500,7 @@ export const ur: Messages = {
   'nav.dictionary': 'لغت',
   'dict.intro':
     'کسی حدیث، دعا یا کتاب کے صفحے میں کسی بھی عربی لفظ پر ٹیپ کریں تاکہ اس کا مادہ، معنی اور کلاسیکی لغت کا اندراج دیکھ سکیں۔ یا یہاں کوئی لفظ، مادہ یا انگریزی معنی تلاش کریں۔',
-  'dict.searchLabel': 'لفظ، مادہ یا معنی',
+  'dict.searchLabel': 'لفظ، مادہ، معنی یا رومن ہجے (ilm)',
   'dict.searchButton': 'تلاش کریں',
   'dict.noResults': 'کوئی لفظ نہیں ملا۔',
   'dict.loading': 'تلاش جاری ہے…',
@@ -640,7 +640,7 @@ export const ur: Messages = {
   'nav.explore': 'مزید',
   'nav.admin': 'انتظامیہ',
   'nav.language': 'زبان',
-  'nav.pdfs': 'پی ڈی ایف',
+  'nav.pdfs': 'PDF فائلیں',
   'nav.narrators': 'راوی',
   'nav.sources': 'ماخذ',
   'explore.title': 'مزید دیکھیں',
@@ -664,4 +664,7 @@ export const ur: Messages = {
   'library.urduProgress':
     'اردو تراجم تیار اور نظرثانی کیے جا رہے ہیں؛ تب تک ہر حدیث کے ساتھ انگریزی ترجمہ ایک نوٹ کے ساتھ دکھایا جاتا ہے۔',
   'library.allBooks': 'تمام کتب دیکھیں',
+  'dict.otherWords': 'دیگر الفاظ',
+  'dict.urMachine': 'مشینی ترجمہ',
+  'dict.urSoon': 'اردو معنی جلد آ رہے ہیں۔ فی الحال انگریزی معنی دکھائے جا رہے ہیں۔',
 };

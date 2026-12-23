@@ -178,7 +178,14 @@ export function WordView({
           {top.glossUr ? (
             <p lang="ur" dir="rtl" className="dict-ur">
               {top.glossUr}
+              {top.glossUrModel ? (
+                <span className="hl-tag" style={{ marginInlineStart: 8 }}>
+                  {t('dict.urMachine')}
+                </span>
+              ) : null}
             </p>
+          ) : locale === 'ur' ? (
+            <p className="hl-tag hl-urdu-soon">{t('dict.urSoon')}</p>
           ) : null}
           <p className="dict-note">
             {data.via === 'clitics' ? `${t('dict.viaClitics')} ` : ''}

@@ -1,6 +1,14 @@
 import { sql, visibleBook, visibleSource, type Db } from '@hl/db';
 import { MARK_END, MARK_START } from '@hl/search';
-import { arabicWords, cleanArabicWord, normalizeArabic } from '@hl/shared';
+import {
+  arabicWords,
+  cleanArabicWord,
+  isLatinQuery,
+  normalizeArabic,
+  normalizeQuery,
+  termVariants,
+  translitQueryForms,
+} from '@hl/shared';
 import { rows } from '../lib/db.js';
 
 type Env = Record<string, string | undefined>;
@@ -14,6 +22,8 @@ export interface WordAnalysis {
   pattern: string | null;
   glossEn: string | null;
   glossUr: string | null;
+  /** Model that machine-translated glossUr, or null. */
+  glossUrModel: string | null;
   number: string | null;
   gender: string | null;
   freq: number;
@@ -49,7 +59,7 @@ export function cliticVariants(norm: string): string[] {
   return [norm, ...out];
 }
 
-const CAMEL_FIELDS = sql`d.id, d.lemma, d.lemma_norm, d.root, d.root_key, d.pos, d.pattern, d.gloss_en, d.gloss_ur, d.freq`;
+const CAMEL_FIELDS = sql`d.id, d.lemma, d.lemma_norm, d.root, d.root_key, d.pos, d.pattern, d.gloss_en, d.gloss_ur, d.gloss_ur_model, d.freq`;
 
 /**
  * A lemma row as an analysis. Pattern, number and gender describe one written form, so they are
@@ -65,10 +75,45 @@ function toAnalysis(r: Record<string, unknown>, a?: Record<string, unknown> | nu
     pattern,
     glossEn: (r.gloss_en as string) ?? null,
     glossUr: (r.gloss_ur as string) ?? null,
+    glossUrModel: (r.gloss_ur_model as string) ?? null,
     number: a?.num && a.num !== 'na' ? String(a.num) : null,
     gender: a?.gen && a.gen !== 'na' ? String(a.gen) : null,
     freq: Number(r.freq ?? 0),
   };
+}
+
+/**
+ * Lemmas a Latin query names exactly: by transliteration ("ilm", "kitaab", "tawheed", "ilmun")
+ * or, through the cross-language glossary, by an Arabic word ("namaz" → صلاة). Common words first.
+ */
+export async function byTransliteration(
+  db: Db,
+  env: Env,
+  q: string,
+  limit = 10,
+): Promise<WordAnalysis[]> {
+  if (!isLatinQuery(q)) return [];
+  const forms = translitQueryForms(q).filter((f) => /^[a-z ]+$/.test(f));
+  if (!forms.length) return [];
+  const pattern = `(^| )(${forms.join('|')})( |$)`;
+  // Arabic spellings of the same concept from the glossary, unvowelled like lemma_norm.
+  const arabic = [
+    ...new Set(
+      termVariants(normalizeQuery(q))
+        .filter((w) => /[\u0600-\u06FF]/.test(w))
+        .flatMap((w) => [normalizeArabic(w), normalizeArabic(w.replace(/^ال/, ''))]),
+    ),
+  ];
+  const r = await rows<Record<string, unknown>>(
+    db,
+    sql`select ${CAMEL_FIELDS} from dictionary_entries d join sources s on s.id = d.source_id
+        where d.lexicon = 'camel' and ${visibleSource(env)} and d.pos not in ('noun_prop', 'punc', 'digit')
+          and (d.translit ~ ${pattern}
+               ${arabic.length ? sql`or d.lemma_norm in ${arabic}` : sql``})
+        order by (d.translit ~ ${`(^| )${forms[0]}( |$)`}) desc,
+          (lower(coalesce(d.gloss_en, '')) ~ ${`(^|[^a-z])${forms[0]}`}) desc, d.freq desc limit ${limit}`,
+  );
+  return r.map((x) => toAnalysis(x)).filter((a) => !POS_SKIP.has(a.pos ?? ''));
 }
 
 /** Possible analyses of a word, most likely first (at most four). */
@@ -76,7 +121,16 @@ export async function analyse(
   db: Db,
   env: Env,
   word: string,
-): Promise<{ form: string; analyses: WordAnalysis[]; via: 'form' | 'norm' | 'clitics' | 'none' }> {
+): Promise<{
+  form: string;
+  analyses: WordAnalysis[];
+  via: 'form' | 'norm' | 'clitics' | 'translit' | 'none';
+}> {
+  // A Latin word (a transliteration) is looked up by its transliteration.
+  if (isLatinQuery(word)) {
+    const t = await byTransliteration(db, env, word, 4);
+    return { form: word.trim(), analyses: t, via: t.length ? 'translit' : 'none' };
+  }
   const form = cleanArabicWord(word);
   const vis = visibleSource(env);
   if (!form) return { form, analyses: [], via: 'none' };
@@ -318,5 +372,26 @@ export async function dictionarySources(db: Db, keys: string[]) {
     db,
     sql`select key, name, license, attribution_text as attribution, url from sources
         where key in (select jsonb_array_elements_text(${JSON.stringify(keys)}::jsonb)) order by key`,
+  );
+}
+
+/** Root letters of dictionary search hits (ids "d<id>"), for grouping results by root. */
+export async function rootsOf(db: Db, hitIds: string[]): Promise<Map<string, string | null>> {
+  const ids = hitIds.map((h) => Number(h.slice(1))).filter((n) => Number.isFinite(n) && n > 0);
+  if (!ids.length) return new Map();
+  // Lane's root letters where Lane has the root (صل# → "صلو / صلي"); otherwise CAMeL's, with
+  // "#" (a weak letter or hamza) shown as ء, as on the word page.
+  const r = await rows<{ id: number; root: string | null; lane: string[] | null }>(
+    db,
+    sql`select d.id, d.root,
+          (select array_agg(distinct l.root) from dictionary_entries l
+            where l.lexicon = 'lane' and l.root_key = d.root_key and l.root is not null) as lane
+        from dictionary_entries d where d.id in ${ids}`,
+  );
+  return new Map(
+    r.map((x) => [
+      `d${x.id}`,
+      x.lane?.length ? x.lane.sort().join(' / ') : x.root ? x.root.replace(/#/g, 'ء') : null,
+    ]),
   );
 }

@@ -1077,6 +1077,64 @@ main[data-dict] [lang='ar'] {
   color: var(--hl-ink-muted);
 }
 
+.dict-suggest {
+  position: relative;
+}
+.dict-suggest__list {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  background: var(--hl-paper);
+  border: 1px solid var(--hl-hairline);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.dict-suggest__item {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+.dict-suggest__item[aria-selected='true'],
+.dict-suggest__item:hover {
+  background: color-mix(in srgb, var(--hl-primary) 10%, transparent);
+}
+.dict-suggest__word {
+  font-family: var(--hl-font-arabic);
+  font-size: 20px;
+}
+.dict-suggest__gloss {
+  color: var(--hl-ink-muted);
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dict-group {
+  margin: 16px 0 0;
+}
+.dict-group > h2 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--hl-ink-muted);
+  margin: 0 0 6px;
+}
+.dict-group > h2 span[lang='ar'] {
+  font-family: var(--hl-font-arabic);
+  font-size: 18px;
+  letter-spacing: 0.2em;
+}
+.dict-group .dict-results {
+  margin: 0;
+}
+
 /* ---- Audio (M12) ------------------------------------------------------ */
 ::highlight(hl-audio) {
   background-color: color-mix(in srgb, var(--hl-primary) 22%, transparent);

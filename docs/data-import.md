@@ -179,6 +179,19 @@ tokens) had no analysis. Roots link CAMeL to Lane through `root_key` (weak lette
 folded): 2,493 of 3,088 CAMeL roots, covering 90% of analysed tokens, have a Lane article. Table
 sizes: `word_index` 192 MB, `word_forms` 134 MB, `dictionary_entries` 54 MB.
 
+### Transliteration and Urdu glosses
+
+- `pnpm run import dictionary-translit` (also run by `import dictionary`): Latin forms of every
+  CAMeL lemma from its vowels (`عِلْم` → `ilm`, `صَلاة` → `salah salat`, `مُحَمَّد` →
+  `muhammad`), in `dictionary_entries.translit`. Deterministic, about 2 seconds; reindex search
+  afterwards.
+- `pnpm gloss:ur [--limit n] [--max-usd 1]`: Urdu glosses, machine-translated from the English
+  gloss with the lemma for context, most-used words first, each checked to be Urdu script and
+  short. It needs `GEMINI_API_KEY` and writes nothing without it (no placeholders); the model is
+  stored in `gloss_ur_model` and the word page says "Machine translated". No licensed
+  Arabic–Urdu lexicon is in the library, so there is no other source. Until it runs, an Urdu
+  reader sees the English meaning under "Urdu meaning coming soon".
+
 ## Speech (milestone 12)
 
 ```bash

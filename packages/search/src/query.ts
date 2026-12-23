@@ -306,14 +306,17 @@ export async function searchPostgres(db: Db, p: SearchParams): Promise<SearchRes
         })),
       });
     } else if (scope === 'dictionary') {
+      const wordStart = `(^|[^a-z])${query.toLowerCase().replace(/[^a-z ]/g, '')}`;
       const rows = await exec(
         arabic
           ? sql`select id, lemma, root, gloss_en, gloss_ur, count(*) over() as total from dictionary_entries
                 where lexicon = 'camel' and pos <> 'noun_prop' and lemma_norm like ${like}
                 order by (lemma_norm = ${query}) desc, freq desc limit ${limit}`
-          : sql`select id, lemma, root, gloss_en, gloss_ur, count(*) over() as total from dictionary_entries
-                where lexicon = 'camel' and pos <> 'noun_prop' and lower(gloss_en) like ${like}
-                order by freq desc limit ${limit}`,
+          : // Whole words from their start ("ilm" is not in "film"), transliterations included.
+            sql`select id, lemma, root, gloss_en, gloss_ur, count(*) over() as total from dictionary_entries
+                where lexicon = 'camel' and pos <> 'noun_prop'
+                  and (lower(gloss_en) ~ ${wordStart} or translit ~ ${wordStart})
+                order by (translit ~ ${wordStart}) desc, freq desc limit ${limit}`,
       );
       groups.push({
         scope,

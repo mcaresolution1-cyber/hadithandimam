@@ -56,7 +56,7 @@ test.describe('dictionary', () => {
 
   test('search words by meaning and by root', async ({ page }) => {
     await page.goto('/en/dictionary', { waitUntil: 'networkidle' });
-    const box = page.getByRole('searchbox', { name: 'Word, root or meaning' });
+    const box = page.getByRole('combobox', { name: /Word, root, meaning/ });
     await box.fill('knowledge');
     await box.press('Enter');
     await expect(page.locator('.dict-result__word').first()).toHaveText('عِلْم');
@@ -65,6 +65,31 @@ test.describe('dictionary', () => {
     await expect(
       page.getByRole('region', { name: 'Meaning' }).getByText('knowledge; knowing'),
     ).toBeVisible();
+  });
+
+  test('finds words by transliteration, exact first, grouped by root', async ({ page }) => {
+    for (const [q, word] of [
+      ['ilm', 'عِلْم'],
+      ['kitaab', 'كِتاب'],
+      ['tawheed', 'تَوْحِيد'],
+      ['salah', 'صَلاة'],
+      ['namaz', 'صَلاة'],
+    ] as const) {
+      await page.goto(`/en/dictionary?q=${q}`);
+      await expect(page.locator('.dict-result__word').first(), q).toHaveText(word);
+    }
+    // "salah" is not "salary": the prayer comes first, under its root.
+    await expect(page.locator('.dict-group').first().locator('h2')).toContainText('ص ل و');
+  });
+
+  test('suggests words while typing; arrow keys and Enter open one', async ({ page }) => {
+    await page.goto('/en/dictionary', { waitUntil: 'networkidle' });
+    const box = page.getByRole('combobox', { name: /Word, root, meaning/ });
+    await box.pressSequentially('tawh', { delay: 30 });
+    await expect(page.getByRole('option').first()).toContainText('تَوْحِيد');
+    await box.press('ArrowDown');
+    await box.press('Enter');
+    await expect(page).toHaveURL(/\/en\/dictionary\/%D8%AA/);
   });
 
   test('the keyboard path: select a word, then Alt+Shift+D or Look up', async ({ page }) => {

@@ -15,6 +15,7 @@ Examples:
   pnpm run import thaqalayn --book al-kafi --volume 1
   pnpm run import thaqalayn-net             # Faqih, Tahdhib and three shorter books
   pnpm run import names                     # Urdu book titles, author names in all scripts
+  pnpm run import dictionary-translit       # Latin transliterations for dictionary search
   pnpm run import quran
   pnpm run import bookscollection
   pnpm run import glossary

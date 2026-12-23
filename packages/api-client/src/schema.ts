@@ -2723,6 +2723,8 @@ export interface components {
             pattern: string | null;
             glossEn: string | null;
             glossUr: string | null;
+            /** @description Model that machine-translated glossUr; null when there is no Urdu gloss */
+            glossUrModel?: string | null;
             /** @description s, d or p; only for an exact form */
             number: string | null;
             /** @description m or f; only for an exact form */
@@ -2760,10 +2762,10 @@ export interface components {
             /** @description The word as looked up (one Arabic word, tatweel removed) */
             form: string;
             /**
-             * @description How the analysis was found
+             * @description How the analysis was found (translit: a Latin transliteration such as "ilm")
              * @enum {string}
              */
-            via: "form" | "norm" | "clitics" | "none";
+            via: "form" | "norm" | "clitics" | "translit" | "none";
             /** @description Most likely first */
             analyses: components["schemas"]["WordAnalysisInput"][];
             lexicon: {
@@ -3822,6 +3824,8 @@ export interface components {
             pattern: string | null;
             glossEn: string | null;
             glossUr: string | null;
+            /** @description Model that machine-translated glossUr; null when there is no Urdu gloss */
+            glossUrModel?: string | null;
             /** @description s, d or p; only for an exact form */
             number: string | null;
             /** @description m or f; only for an exact form */
@@ -3859,10 +3863,10 @@ export interface components {
             /** @description The word as looked up (one Arabic word, tatweel removed) */
             form: string;
             /**
-             * @description How the analysis was found
+             * @description How the analysis was found (translit: a Latin transliteration such as "ilm")
              * @enum {string}
              */
-            via: "form" | "norm" | "clitics" | "none";
+            via: "form" | "norm" | "clitics" | "translit" | "none";
             /** @description Most likely first */
             analyses: components["schemas"]["WordAnalysis"][];
             lexicon: {
@@ -11427,7 +11431,35 @@ export interface operations {
                         /** @enum {string} */
                         engine: "meilisearch" | "postgres";
                         total: number;
-                        hits: components["schemas"]["SearchHit"][];
+                        hits: {
+                            id: string;
+                            /** @enum {string} */
+                            scope: "hadith" | "books" | "quran" | "pages" | "duas" | "narrators" | "dictionary";
+                            kind: string;
+                            title: {
+                                ar: string | null;
+                                en: string | null;
+                                ur: string | null;
+                            };
+                            /** @description Excerpts; matches sit between U+E000 and U+E001 */
+                            snippets: {
+                                /** @enum {string} */
+                                lang: "ar" | "en" | "ur";
+                                text: string;
+                            }[];
+                            book: {
+                                slug: string;
+                                title: {
+                                    ar: string | null;
+                                    en: string | null;
+                                };
+                            } | null;
+                            grade: string[];
+                            number: number | string | null;
+                            target: components["schemas"]["SearchTarget"];
+                            /** @description Root letters of the word, for grouping results ("صلو / صلي" when Lane lists two) */
+                            root?: string | null;
+                        }[];
                         marks: {
                             start: string;
                             end: string;

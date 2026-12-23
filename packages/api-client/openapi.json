@@ -4273,6 +4273,13 @@
               "null"
             ]
           },
+          "glossUrModel": {
+            "description": "Model that machine-translated glossUr; null when there is no Urdu gloss",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "number": {
             "description": "s, d or p; only for an exact form",
             "type": [
@@ -4426,9 +4433,10 @@
               "form",
               "norm",
               "clitics",
+              "translit",
               "none"
             ],
-            "description": "How the analysis was found"
+            "description": "How the analysis was found (translit: a Latin transliteration such as \"ilm\")"
           },
           "analyses": {
             "type": "array",
@@ -9623,6 +9631,13 @@
               "null"
             ]
           },
+          "glossUrModel": {
+            "description": "Model that machine-translated glossUr; null when there is no Urdu gloss",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "number": {
             "description": "s, d or p; only for an exact form",
             "type": [
@@ -9781,9 +9796,10 @@
               "form",
               "norm",
               "clitics",
+              "translit",
               "none"
             ],
-            "description": "How the analysis was found"
+            "description": "How the analysis was found (translit: a Latin transliteration such as \"ilm\")"
           },
           "analyses": {
             "type": "array",
@@ -22854,7 +22870,158 @@
                     "hits": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/SearchHit"
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "scope": {
+                            "type": "string",
+                            "enum": [
+                              "hadith",
+                              "books",
+                              "quran",
+                              "pages",
+                              "duas",
+                              "narrators",
+                              "dictionary"
+                            ]
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "object",
+                            "properties": {
+                              "ar": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "en": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "ur": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "ar",
+                              "en",
+                              "ur"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "snippets": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "lang": {
+                                  "type": "string",
+                                  "enum": [
+                                    "ar",
+                                    "en",
+                                    "ur"
+                                  ]
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "lang",
+                                "text"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Excerpts; matches sit between U+E000 and U+E001"
+                          },
+                          "book": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "slug": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "object",
+                                    "properties": {
+                                      "ar": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      },
+                                      "en": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "ar",
+                                      "en"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "slug",
+                                  "title"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "grade": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "number": {
+                            "type": [
+                              "number",
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "target": {
+                            "$ref": "#/components/schemas/SearchTarget"
+                          },
+                          "root": {
+                            "description": "Root letters of the word, for grouping results (\"صلو / صلي\" when Lane lists two)",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "scope",
+                          "kind",
+                          "title",
+                          "snippets",
+                          "book",
+                          "grade",
+                          "number",
+                          "target"
+                        ],
+                        "additionalProperties": false
                       }
                     },
                     "marks": {

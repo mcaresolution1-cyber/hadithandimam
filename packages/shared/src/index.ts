@@ -6,3 +6,4 @@ export * from './i18n/index.js';
 export * from './dictionary.js';
 export * from './speech.js';
 export * from './ask.js';
+export * from './translit.js';

@@ -71,6 +71,13 @@
       "when": 1797948651672,
       "tag": "0009_audio",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798003184655,
+      "tag": "0010_dictionary_translit",
+      "breakpoints": true
     }
   ]
 }

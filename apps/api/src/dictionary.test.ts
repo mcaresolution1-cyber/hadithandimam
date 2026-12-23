@@ -2,7 +2,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { seedBase, sql, type Db } from '@hl/db';
 import { freshDatabase } from '@hl/db/testing';
-import { RAW_DIR, buildWordIndex, importLane, importThaqalayn, type Analyser } from '@hl/data';
+import {
+  RAW_DIR,
+  buildWordIndex,
+  fillTranslit,
+  importLane,
+  importThaqalayn,
+  type Analyser,
+} from '@hl/data';
 import { MARK_START } from '@hl/search';
 import { normalizeArabic } from '@hl/shared';
 import { buildApp } from './app.js';
@@ -52,6 +59,7 @@ beforeAll(async () => {
   await importThaqalayn(db, { quiet: true });
   await importLane(db, { dir: `${RAW_DIR}/lane`, quiet: true });
   await buildWordIndex(db, { analyser: stub, quiet: true });
+  await fillTranslit(db);
   app = await buildApp({ env, db, logger: false, meili: null });
 }, 240_000);
 
@@ -130,6 +138,22 @@ describe('dictionary search, occurrences and entries', () => {
     expect(ar.hits[0]).toMatchObject({ scope: 'dictionary', target: { word: 'عِلْم' } });
     const en = (await get('/v1/dictionary/search?q=knowledge')).json();
     expect(en.hits.map((h: { target: { word: string } }) => h.target.word)).toContain('عِلْم');
+  });
+
+  it('finds words by transliteration, exact matches first', async () => {
+    for (const q of ['ilm', 'ʿilm', "'ilm", 'ilmun', 'ILM']) {
+      const r = (await get(`/v1/dictionary/search?q=${encodeURIComponent(q)}`)).json();
+      expect(r.hits[0], q).toMatchObject({ target: { word: 'عِلْم' } });
+      expect(r.hits[0].root).toBeTruthy();
+    }
+    const l = (await lookup('ilm')).json();
+    expect(l.via).toBe('translit');
+    expect(l.analyses[0].lemma).toBe('عِلْم');
+    // A gloss must match from a word start: "ilm" is not "film".
+    const words = (await get('/v1/dictionary/search?q=ilm'))
+      .json()
+      .hits.map((h: { snippets: { text: string }[] }) => h.snippets[0]?.text ?? '');
+    expect(words.some((w: string) => /film/i.test(w))).toBe(false);
   });
 
   it('pages through every hadith that uses a lemma', async () => {

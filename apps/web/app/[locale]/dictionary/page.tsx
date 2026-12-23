@@ -1,10 +1,11 @@
 import Form from 'next/form';
 import Link from 'next/link';
-import { EmptyState, HeaderBand, SearchBar } from '@hl/ui';
+import { EmptyState, HeaderBand } from '@hl/ui';
 import { api, load } from '@/lib/api';
 import { i18n, localeFrom } from '@/lib/i18n';
 import { links } from '@/lib/links';
 import { Highlight } from '@/components/search/Highlight';
+import { DictionarySuggest } from '@/components/dictionary/DictionarySuggest';
 
 type Params = Promise<{ locale: string }>;
 type SP = Promise<{ q?: string; offset?: string }>;
@@ -15,6 +16,21 @@ export async function generateMetadata({ params }: { params: Params }) {
 }
 
 const PAGE = 30;
+
+type Hit = { id: string; root?: string | null };
+/**
+ * Groups results by root, keeping the ranking: a group sits where its best word ranked, so an
+ * exact match ("ilm" → عِلْم) stays on top with the other words of its root under it.
+ */
+function groupByRoot<H extends Hit>(hits: H[]) {
+  const groups = new Map<string, { key: string; root: string | null; hits: H[] }>();
+  for (const h of hits) {
+    const key = h.root || `none`;
+    if (!groups.has(key)) groups.set(key, { key, root: h.root || null, hits: [] });
+    groups.get(key)!.hits.push(h);
+  }
+  return [...groups.values()];
+}
 
 export default async function DictionaryPage({
   params,
@@ -44,43 +60,60 @@ export default async function DictionaryPage({
         </p>
       </header>
       <Form action={L.dictionary()} className="search-form">
-        <SearchBar
-          name="q"
+        <DictionarySuggest
           defaultValue={q}
           label={t('dict.searchLabel')}
-          placeholder={t('dict.searchLabel')}
-          dir="auto"
+          wordHref={L.dictionary()}
           autoFocus={!q}
         />
       </Form>
       {res ? (
         res.hits.length ? (
           <>
-            <ul className="dict-results" aria-label={t('dict.title')}>
-              {res.hits.map((h) => (
-                <li key={h.id}>
-                  <Link href={L.dictionary(h.target.word ?? '')} className="dict-result">
-                    <span className="dict-result__word" lang="ar" dir="rtl">
-                      <Highlight
-                        text={h.title.ar ?? ''}
-                        start={res.marks.start}
-                        end={res.marks.end}
-                      />
-                    </span>
-                    {h.snippets.map((s, i) => (
-                      <span
-                        key={i}
-                        className="dict-result__gloss"
-                        lang={s.lang}
-                        dir={s.lang === 'en' ? 'ltr' : 'rtl'}
-                      >
-                        <Highlight text={s.text} start={res.marks.start} end={res.marks.end} />
+            {groupByRoot(res.hits).map((g) => (
+              <section key={g.key} className="dict-group">
+                <h2>
+                  {g.root ? (
+                    <>
+                      {t('dict.root')}{' '}
+                      <span lang="ar" dir="rtl">
+                        {g.root
+                          .split(' / ')
+                          .map((r) => [...r].join(' '))
+                          .join(' / ')}
                       </span>
-                    ))}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                    </>
+                  ) : (
+                    t('dict.otherWords')
+                  )}
+                </h2>
+                <ul className="dict-results" aria-label={g.root ?? t('dict.otherWords')}>
+                  {g.hits.map((h) => (
+                    <li key={h.id}>
+                      <Link href={L.dictionary(h.target.word ?? '')} className="dict-result">
+                        <span className="dict-result__word" lang="ar" dir="rtl">
+                          <Highlight
+                            text={h.title.ar ?? ''}
+                            start={res.marks.start}
+                            end={res.marks.end}
+                          />
+                        </span>
+                        {h.snippets.map((s, i) => (
+                          <span
+                            key={i}
+                            className="dict-result__gloss"
+                            lang={s.lang}
+                            dir={s.lang === 'en' ? 'ltr' : 'rtl'}
+                          >
+                            <Highlight text={s.text} start={res.marks.start} end={res.marks.end} />
+                          </span>
+                        ))}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
             <nav className="hl-cluster" aria-label={t('dict.title')}>
               {offset > 0 ? (
                 <Link

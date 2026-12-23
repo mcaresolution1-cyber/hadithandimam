@@ -88,7 +88,8 @@ const SPECIFIC: Record<Scope, Settings> = {
     ],
   },
   dictionary: {
-    searchableAttributes: ['ar', 'ar_norm', 'root', 'en', 'ur'],
+    // Transliteration first: "ilm" or "salah" should find علم and صلاة before English glosses.
+    searchableAttributes: ['translit', 'ar', 'ar_norm', 'root', 'en', 'ur'],
     filterableAttributes: ['pos', 'root'],
     sortableAttributes: ['freq'],
     displayedAttributes: ['*'],
@@ -129,6 +130,8 @@ export const SETTINGS = Object.fromEntries(
         disableOnAttributes: ARABIC_SCRIPT_FIELDS.filter((f) =>
           v.searchableAttributes?.includes(f),
         ),
+        // Dictionary words are short: one typo turned "salah" into "salad" and "salary".
+        ...(k === 'dictionary' ? { minWordSizeForTypos: { oneTypo: 6, twoTypos: 10 } } : {}),
       },
     },
   ]),

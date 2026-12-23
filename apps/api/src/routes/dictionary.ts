@@ -27,6 +27,11 @@ const Analysis = z
       ),
     glossEn: z.string().nullable(),
     glossUr: z.string().nullable(),
+    glossUrModel: z
+      .string()
+      .nullable()
+      .optional()
+      .describe('Model that machine-translated glossUr; null when there is no Urdu gloss'),
     number: z.string().nullable().describe('s, d or p; only for an exact form'),
     gender: z.string().nullable().describe('m or f; only for an exact form'),
     freq: z.number().describe('Uses in the indexed library'),
@@ -70,7 +75,9 @@ const Lookup = z
   .object({
     word: z.string(),
     form: z.string().describe('The word as looked up (one Arabic word, tatweel removed)'),
-    via: z.enum(['form', 'norm', 'clitics', 'none']).describe('How the analysis was found'),
+    via: z
+      .enum(['form', 'norm', 'clitics', 'translit', 'none'])
+      .describe('How the analysis was found (translit: a Latin transliteration such as "ilm")'),
     analyses: z.array(Analysis).describe('Most likely first'),
     lexicon: z.array(z.object({ root: z.string(), entries: z.array(LexiconEntry) })),
     related: z.array(Analysis),
@@ -154,7 +161,17 @@ export const dictionaryRoutes: FastifyPluginAsync<DictionaryDeps> = async (
           200: z.object({
             engine: z.enum(['meilisearch', 'postgres']),
             total: z.number(),
-            hits: z.array(SearchHit),
+            hits: z.array(
+              SearchHit.extend({
+                root: z
+                  .string()
+                  .nullable()
+                  .optional()
+                  .describe(
+                    'Root letters of the word, for grouping results ("صلو / صلي" when Lane lists two)',
+                  ),
+              }),
+            ),
             marks: z.object({ start: z.string(), end: z.string() }),
           }),
           ...errors,
@@ -162,6 +179,9 @@ export const dictionaryRoutes: FastifyPluginAsync<DictionaryDeps> = async (
       },
     },
     async (req, reply) => {
+      // Exact transliterations first ("ilm", "kitaab", "salah", "namaz"), then the engine's hits.
+      const exact =
+        req.query.offset === 0 ? await D.byTransliteration(db, env, req.query.q, 10) : [];
       const res = await search(
         { db, meili },
         {
@@ -177,10 +197,31 @@ export const dictionaryRoutes: FastifyPluginAsync<DictionaryDeps> = async (
       const g = res.groups[0];
       if (res.engine === 'meilisearch') publicCache(reply, { maxAge: 60, sMaxAge: 600 });
       else reply.header('cache-control', 'no-store');
+      const first = exact.map((a) => ({
+        id: `d${a.lemmaId}`,
+        scope: 'dictionary' as const,
+        kind: 'word',
+        title: { ar: a.lemma, en: null, ur: null },
+        snippets: [
+          ...(a.glossEn ? [{ lang: 'en' as const, text: a.glossEn }] : []),
+          ...(a.glossUr ? [{ lang: 'ur' as const, text: a.glossUr }] : []),
+        ],
+        book: null,
+        grade: [],
+        number: null,
+        target: { word: a.lemma },
+      }));
+      const ids = new Set(first.map((h) => h.id));
+      const rest = (g?.hits ?? []).filter((h) => !ids.has(h.id));
+      const hits = [...first, ...rest].slice(0, req.query.limit);
+      const roots = await D.rootsOf(
+        db,
+        hits.map((h) => h.id),
+      );
       return {
         engine: res.engine,
-        total: g?.total ?? 0,
-        hits: g?.hits ?? [],
+        total: (g?.total ?? 0) + first.filter((h) => !g?.hits.some((x) => x.id === h.id)).length,
+        hits: hits.map((h) => ({ ...h, root: roots.get(h.id) ?? null })),
         marks: { start: MARK_START, end: MARK_END },
       };
     },

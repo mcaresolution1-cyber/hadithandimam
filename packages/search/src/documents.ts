@@ -253,7 +253,7 @@ export async function* documents(
         // One document per CAMeL lemma; Lane articles are reached through the root.
         rows = await exec(
           db,
-          sql`select id, lemma, lemma_norm, root, pos, gloss_en, gloss_ur, freq from dictionary_entries
+          sql`select id, lemma, lemma_norm, root, pos, gloss_en, gloss_ur, translit, freq from dictionary_entries
               where lexicon = 'camel' and id > ${after} and pos not in ('noun_prop', 'punc', 'digit')
               order by id limit ${size}`,
         );
@@ -261,6 +261,7 @@ export async function* documents(
           id: `d${r.id}`,
           ar: r.lemma,
           ar_norm: r.lemma_norm,
+          translit: r.translit ? String(r.translit).split(' ') : [],
           root: r.root ? String(r.root).replace(/#/g, '') : null,
           pos: r.pos,
           en: r.gloss_en,

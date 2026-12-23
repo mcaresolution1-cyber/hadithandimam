@@ -28,7 +28,8 @@
     "tts": "pnpm --filter @hl/workers tts",
     "embed": "pnpm --filter @hl/workers embed",
     "ask:eval": "pnpm --filter @hl/api ask:eval",
-    "backup": "pnpm --filter @hl/workers backup"
+    "backup": "pnpm --filter @hl/workers backup",
+    "gloss:ur": "pnpm --filter @hl/workers gloss:ur"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

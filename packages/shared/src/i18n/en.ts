@@ -499,7 +499,7 @@ export const en = {
   'nav.dictionary': 'Dictionary',
   'dict.intro':
     'Tap any Arabic word in a hadith, dua or book page to see its root, meaning and the classical lexicon entry. Or search for a word, a root or an English meaning.',
-  'dict.searchLabel': 'Word, root or meaning',
+  'dict.searchLabel': 'Word, root, meaning or transliteration (ilm)',
   'dict.searchButton': 'Look up',
   'dict.noResults': 'No words found.',
   'dict.loading': 'Looking up…',
@@ -663,6 +663,9 @@ export const en = {
   'library.urduProgress':
     'Urdu translations are being prepared and reviewed; until then each hadith shows the English translation with a note.',
   'library.allBooks': 'See all books',
+  'dict.otherWords': 'Other words',
+  'dict.urMachine': 'Machine translated',
+  'dict.urSoon': 'Urdu meaning coming soon; the English meaning is shown.',
 } as const;
 
 export type MessageKey = keyof typeof en;

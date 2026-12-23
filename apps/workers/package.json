@@ -14,7 +14,8 @@
     "translate": "NODE_USE_ENV_PROXY=1 tsx --env-file-if-exists=../../.env src/cli/translate.ts",
     "tts": "NODE_USE_ENV_PROXY=1 tsx --env-file-if-exists=../../.env src/cli/tts.ts",
     "embed": "NODE_USE_ENV_PROXY=1 tsx --env-file-if-exists=../../.env src/cli/embed.ts",
-    "backup": "NODE_USE_ENV_PROXY=1 tsx --env-file-if-exists=../../.env src/cli/backup.ts"
+    "backup": "NODE_USE_ENV_PROXY=1 tsx --env-file-if-exists=../../.env src/cli/backup.ts",
+    "gloss:ur": "NODE_USE_ENV_PROXY=1 tsx --env-file-if-exists=../../.env src/cli/gloss-ur.ts"
   },
   "dependencies": {
     "@hl/ai": "workspace:*",
