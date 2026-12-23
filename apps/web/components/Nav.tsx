@@ -2,18 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  BookOpen,
-  Bookmark,
-  Compass,
-  Home,
-  MessageCircleQuestion,
-  Search,
-  Settings,
-  Shield,
-  User,
-  BookText,
-} from 'lucide-react';
+import { BookOpen, HandHeart, Search, Settings, Shield, Sunrise, User } from 'lucide-react';
 import { BottomNav, Rosette, Sidebar, type NavItem } from '@hl/ui';
 import { translator, type Locale } from '@hl/shared';
 import { useSession } from './Session';
@@ -21,10 +10,33 @@ import { LanguageSwitcher } from './nav/LanguageSwitcher';
 
 const icon = { size: 22, strokeWidth: 1.5, 'aria-hidden': true } as const;
 
+/** Routes that belong to each of the five tabs; the first one is the tab's own page. */
+export const TABS = {
+  today: ['', '/prayer', '/qibla', '/calendar', '/tasbih', '/welcome'],
+  library: ['/library', '/book', '/hadith', '/narrator', '/pdfs', '/pdf', '/sources', '/requests'],
+  worship: ['/quran', '/duas', '/amaal'],
+  search: ['/search', '/ask', '/dictionary'],
+  me: ['/me', '/settings', '/explore', '/admin'],
+} as const;
+export type Tab = keyof typeof TABS;
+
+/** The tab a path belongs to; Today when nothing else matches. */
+export function tabOf(path: string, base: string): Tab {
+  const rest = path.slice(base.length) || '';
+  for (const [tab, prefixes] of Object.entries(TABS) as [Tab, readonly string[]][]) {
+    for (const p of prefixes) {
+      if (p === '' ? rest === '' || rest === '/' : rest === p || rest.startsWith(`${p}/`))
+        return tab;
+    }
+  }
+  return 'today';
+}
+
 /**
- * Sidebar on desktop (with language, settings and admin at the foot), and on mobile a slim top
- * bar (brand, language, explore, settings) over the five-item bottom bar. Rendered once in the
- * locale layout, so it stays mounted while pages change.
+ * Five fixed tabs (Today, Library, Worship, Search, Me) in the sidebar on desktop and the bottom
+ * bar on phones; every other screen sits inside one of them, so the bar never changes. On phones
+ * a slim top bar holds the brand and the language switch. Rendered once in the locale layout, so
+ * it stays mounted while pages change.
  */
 export function Nav({ locale }: { locale: Locale }) {
   const t = translator(locale);
@@ -32,24 +44,22 @@ export function Nav({ locale }: { locale: Locale }) {
   const { user } = useSession();
   const isAdmin = user?.role === 'admin' || user?.role === 'reviewer';
   const base = `/${locale}`;
-  const item = (href: string, label: string, el: React.ReactNode): NavItem => ({
-    href: `${base}${href}`,
+  const current = tabOf(path, base);
+  const item = (tab: Tab, label: string, el: React.ReactNode): NavItem => ({
+    href: `${base}${TABS[tab][0]}`,
     label,
     icon: el,
-    current: href === '' ? path === base : path.startsWith(`${base}${href}`),
+    current: current === tab,
   });
-  const home = item('', t('nav.home'), <Home {...icon} />);
-  const library = item('/library', t('nav.library'), <BookOpen {...icon} />);
-  const quran = item('/quran', t('nav.quran'), <BookText {...icon} />);
-  const search = item('/search', t('nav.search'), <Search {...icon} />);
-  const ask = item('/ask', t('nav.ask'), <MessageCircleQuestion {...icon} />);
-  const explore = item('/explore', t('nav.explore'), <Compass {...icon} />);
-  const saved = item('/me/bookmarks', t('nav.saved'), <Bookmark {...icon} />);
-  const profile = item('/me', t('nav.profile'), <User {...icon} />);
-  if (saved.current) profile.current = false;
+  const tabs = [
+    item('today', t('nav.today'), <Sunrise {...icon} />),
+    item('library', t('nav.library'), <BookOpen {...icon} />),
+    item('worship', t('nav.worship'), <HandHeart {...icon} />),
+    item('search', t('nav.search'), <Search {...icon} />),
+    item('me', t('nav.me'), <User {...icon} />),
+  ];
   const settingsHref = `${base}/settings`;
   const settingsCurrent = path.startsWith(settingsHref) || path.startsWith(`${base}/me/settings`);
-  if (settingsCurrent) profile.current = false;
   const adminHref = `${base}/admin`;
 
   return (
@@ -59,27 +69,11 @@ export function Nav({ locale }: { locale: Locale }) {
           <Rosette width={28} height={28} style={{ opacity: 1 }} />
         </Link>
         <LanguageSwitcher locale={locale} label={t('nav.language')} compact />
-        <Link
-          href={explore.href}
-          className="app-topbar__btn"
-          aria-label={t('nav.explore')}
-          aria-current={explore.current ? 'page' : undefined}
-        >
-          <Compass size={20} strokeWidth={1.5} aria-hidden />
-        </Link>
-        <Link
-          href={settingsHref}
-          className="app-topbar__btn"
-          aria-label={t('nav.settings')}
-          aria-current={settingsCurrent ? 'page' : undefined}
-        >
-          <Settings size={20} strokeWidth={1.5} aria-hidden />
-        </Link>
       </header>
       <Sidebar
         label={t('nav.main')}
         brandHref={base}
-        items={[home, library, quran, search, ask, explore, saved, profile]}
+        items={tabs}
         footer={
           <>
             {isAdmin ? (
@@ -104,7 +98,7 @@ export function Nav({ locale }: { locale: Locale }) {
           </>
         }
       />
-      <BottomNav label={t('nav.main')} items={[home, library, search, ask, profile]} />
+      <BottomNav label={t('nav.main')} items={tabs} />
     </>
   );
 }

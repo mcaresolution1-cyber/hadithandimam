@@ -112,6 +112,8 @@ export default async function HadithPage({ params }: { params: Params }) {
         }
         progress={h.inChapter ? h.inChapter.position / h.inChapter.count : undefined}
         book={{ slug: h.book.slug, volume: h.volume.number, chapterId: h.chapter.id }}
+        prev={h.prev ? L.hadith(h.prev) : null}
+        next={h.next ? L.hadith(h.next) : null}
       />
       <header className="page-head">
         <div className="toolbar" style={{ justifyContent: 'space-between' }}>

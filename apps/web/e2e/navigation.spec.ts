@@ -20,7 +20,7 @@ async function expectSameDocument(page: Page, where: string) {
   expect(navs, `navigation re-created at ${where}`).toBeGreaterThan(0);
 }
 
-test('desktop: Home → Library → book → … → Settings without a reload', async ({
+test('desktop: Today → Library → book → … → Settings without a reload', async ({
   page,
   isMobile,
 }) => {
@@ -65,24 +65,38 @@ test('desktop: Home → Library → book → … → Settings without a reload',
   await page.getByRole('link', { name: /next/i }).first().click();
   await page.waitForURL((u) => u.href !== first && /\/en\/hadith\/\d+$/.test(u.pathname));
   await expectSameDocument(page, 'next hadith');
-  await step('quran', () => side.getByRole('link', { name: 'Quran' }).click(), /\/en\/quran$/);
-  await step('search', () => side.getByRole('link', { name: 'Search' }).click(), /\/en\/search$/);
-  await step('ask', () => side.getByRole('link', { name: 'Ask' }).click(), /\/en\/ask$/);
+  // Five fixed tabs; tabs with more than one screen switch with the section tabs.
+  const sections = page.getByRole('navigation', { name: 'Sections' });
+  await step('worship', () => side.getByRole('link', { name: 'Worship' }).click(), /\/en\/quran$/);
   await step(
-    'explore',
-    () => side.getByRole('link', { name: 'Explore' }).click(),
-    /\/en\/explore$/,
+    'duas',
+    () => sections.getByRole('link', { name: 'Duas & Ziyarat' }).click(),
+    /\/en\/duas$/,
   );
+  await step('amaal', () => sections.getByRole('link', { name: 'Amaal' }).click(), /\/en\/amaal$/);
+  await step('search', () => side.getByRole('link', { name: 'Search' }).click(), /\/en\/search$/);
+  await step('ask', () => sections.getByRole('link', { name: 'Ask' }).click(), /\/en\/ask$/);
   await step(
     'dictionary',
-    () =>
-      page
-        .getByRole('link', { name: /Dictionary/ })
-        .first()
-        .click(),
+    () => sections.getByRole('link', { name: 'Dictionary' }).click(),
     /\/en\/dictionary$/,
   );
-  await step('profile', () => side.getByRole('link', { name: 'Profile' }).click(), /\/en\/me$/);
+  await step('today', () => side.getByRole('link', { name: 'Today' }).click(), /\/en$/);
+  await step(
+    'prayer',
+    () => page.getByRole('link', { name: 'Prayer', exact: true }).first().click(),
+    /\/en\/prayer$/,
+  );
+  await step(
+    'tasbih',
+    () =>
+      page
+        .getByRole('navigation', { name: 'Sections' })
+        .getByRole('link', { name: 'Tasbih' })
+        .click(),
+    /\/en\/tasbih$/,
+  );
+  await step('me', () => side.getByRole('link', { name: 'Me' }).click(), /\/en\/me$/);
   await step(
     'settings',
     () => side.getByRole('link', { name: 'Settings' }).click(),
@@ -101,27 +115,38 @@ test('desktop: Home → Library → book → … → Settings without a reload',
   expect(loads).toBe(1);
 });
 
-test('phone: bottom bar and top bar navigate without a reload', async ({ page, isMobile }) => {
+test('phone: the five tabs navigate without a reload', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone layout');
   await page.goto('/en');
   await arm(page);
   const bottom = page.getByRole('navigation', { name: 'Main' }).last();
+  // The tab bar holds exactly the five tabs.
+  await expect(bottom.getByRole('link')).toHaveText([
+    'Today',
+    'Library',
+    'Worship',
+    'Search',
+    'Me',
+  ]);
   for (const [name, url] of [
     ['Library', /\/en\/library$/],
+    ['Worship', /\/en\/quran$/],
     ['Search', /\/en\/search$/],
-    ['Ask', /\/en\/ask$/],
-    ['Profile', /\/en\/me$/],
-    ['Home', /\/en$/],
+    ['Me', /\/en\/me$/],
+    ['Today', /\/en$/],
   ] as const) {
     await bottom.getByRole('link', { name }).click();
     await expect(page).toHaveURL(url);
     await expectSameDocument(page, name);
   }
-  await page.getByRole('banner').getByRole('link', { name: 'Explore' }).click();
+  // Language stays within reach in the top bar, and everything else is under Me.
+  await expect(page.getByRole('banner').getByRole('link', { name: 'اردو' })).toBeVisible();
+  await bottom.getByRole('link', { name: 'Me' }).click();
+  await page.locator('#main').getByRole('link', { name: 'All sections' }).click();
   await expect(page).toHaveURL(/\/en\/explore$/);
-  await page.getByRole('banner').getByRole('link', { name: 'Settings' }).click();
-  await expect(page).toHaveURL(/\/en\/settings$/);
-  await expectSameDocument(page, 'settings');
+  await expectSameDocument(page, 'explore');
+  // While on a screen that belongs to Me, the Me tab stays selected.
+  await expect(bottom.getByRole('link', { name: 'Me' })).toHaveAttribute('aria-current', 'page');
 });
 
 test('changing the Quran script re-renders without a reload', async ({ page }) => {

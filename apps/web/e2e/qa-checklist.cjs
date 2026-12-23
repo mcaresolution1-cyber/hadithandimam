@@ -70,8 +70,10 @@ const ok = (k, pass, evidence) => {
       steps.push({ name, url: page.url().replace(BASE, ''), ...same });
     };
     const navLink = (href) => page.locator(`nav a[href="${href}"]:visible`);
+    // Five fixed tabs: everything not on a tab is under Me › All sections.
     const viaExplore = async (name, href, re) => {
-      await click(`Explore`, navLink('/en/explore'), /\/en\/explore$/);
+      await click('Me', navLink('/en/me'), /\/en\/(me|sign-in)/);
+      await click('All sections', page.locator('main a[href="/en/explore"]'), /\/en\/explore$/);
       await click(name, page.locator(`main a[href="${href}"]`), re);
     };
     try {
@@ -94,11 +96,18 @@ const ok = (k, pass, evidence) => {
         page.locator('a[rel="next"]'),
         (u) => /\/en\/hadith\/\d+$/.test(u.href) && u.href !== from,
       );
-      await click('Quran', navLink('/en/quran'), /\/en\/quran/);
+      await click('Worship (Quran)', navLink('/en/quran'), /\/en\/quran/);
+      await click('Duas & Ziyarat', navLink('/en/duas'), /\/en\/duas/);
+      await click('Amaal', navLink('/en/amaal'), /\/en\/amaal/);
       await click('Search', navLink('/en/search'), /\/en\/search/);
-      await viaExplore('Dictionary', '/en/dictionary', /\/en\/dictionary/);
       await click('Ask', navLink('/en/ask'), /\/en\/ask/);
-      await click('Profile', navLink('/en/me'), /\/en\/(me|sign-in)/);
+      await click('Dictionary', navLink('/en/dictionary'), /\/en\/dictionary/);
+      await click('Today', navLink('/en'), /\/en$/);
+      await click('Prayer times', page.locator('main a[href="/en/prayer"]'), /\/en\/prayer$/);
+      await click('Qibla', navLink('/en/qibla'), /\/en\/qibla$/);
+      await click('Calendar', navLink('/en/calendar'), /\/en\/calendar$/);
+      await click('Tasbih', navLink('/en/tasbih'), /\/en\/tasbih$/);
+      await click('Me', navLink('/en/me'), /\/en\/(me|sign-in)/);
       await click('Settings', page.locator('a[href="/en/settings"]:visible'), /\/en\/settings/);
       await viaExplore('Duas', '/en/duas', /\/en\/duas/);
       await viaExplore('PDFs', '/en/pdfs', /\/en\/pdfs/);
@@ -149,6 +158,12 @@ const ok = (k, pass, evidence) => {
     // 404s and console errors over the main routes
     const routes = [
       '/en',
+      '/en/prayer',
+      '/en/qibla',
+      '/en/calendar',
+      '/en/tasbih',
+      '/en/amaal',
+      '/ur/calendar',
       '/en/library',
       '/en/book/al-kafi',
       '/en/book/al-kafi/1',

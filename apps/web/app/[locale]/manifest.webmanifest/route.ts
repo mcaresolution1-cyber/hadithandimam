@@ -32,9 +32,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ locale:
     categories: ['books', 'education', 'lifestyle'],
     icons,
     shortcuts: [
+      // Long-press shortcuts on the home-screen icon (Android shows up to four).
+      { name: t('prayer.title'), url: `/${locale}/prayer`, icons: [icons[0]!] },
+      { name: t('tasbih.title'), url: `/${locale}/tasbih`, icons: [icons[0]!] },
       { name: t('nav.search'), url: `/${locale}/search`, icons: [icons[0]!] },
       { name: t('nav.library'), url: `/${locale}/library`, icons: [icons[0]!] },
-      { name: t('me.downloads'), url: `/${locale}/me/downloads`, icons: [icons[0]!] },
     ],
   };
   return new Response(JSON.stringify(manifest), {

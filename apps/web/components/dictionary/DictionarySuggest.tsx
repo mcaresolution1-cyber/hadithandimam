@@ -53,6 +53,8 @@ export function DictionarySuggest({
           (d: {
             hits: { id: string; target: { word?: string }; snippets: { text: string }[] }[];
           }) => {
+            // The search was submitted meanwhile: don't open the list over the results.
+            if (!typed.current) return;
             setItems(
               d.hits
                 .filter((h) => h.target.word)
@@ -101,6 +103,12 @@ export function DictionarySuggest({
         onBlur={() => setTimeout(() => setOpen(false), 120)}
         onFocus={() => items.length && setOpen(true)}
         onKeyDown={(e) => {
+          if (e.key === 'Enter' && !(shown && active >= 0)) {
+            // Submitting for the full results: close the list and drop late suggestions.
+            typed.current = false;
+            setOpen(false);
+            return;
+          }
           if (!shown) return;
           if (e.key === 'ArrowDown') {
             e.preventDefault();

@@ -162,6 +162,9 @@ importers:
       '@serwist/next':
         specifier: ^9.6.0
         version: 9.6.0(next@15.5.31(@playwright/test@1.63.0)(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      adhan:
+        specifier: ^4.4.6
+        version: 4.4.6
       idb:
         specifier: ^8.0.4
         version: 8.0.4
@@ -205,6 +208,9 @@ importers:
       serwist:
         specifier: ^9.6.0
         version: 9.6.0(browserslist@4.30.0)(typescript@5.9.3)
+      vitest:
+        specifier: ^3.2.7
+        version: 3.2.7(@types/node@22.20.8)(terser@5.46.0)(tsx@4.23.16)(yaml@2.9.1)
       wrangler:
         specifier: 4.170.0
         version: 4.170.0(@types/node@22.20.8)(vitest@3.2.7(@types/node@22.20.8)(terser@5.46.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -2676,6 +2682,9 @@ packages:
     resolution: {integrity: sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==}
     engines: {node: '>=0.4.0'}
     hasBin: true
+
+  adhan@4.4.6:
+    resolution: {integrity: sha512-cpLLcr6qxx+mLc6jgSXJwAAHxDFrhXhVLuzRbZPrpQKIEpJw+0LcfG6u9WEjq66kcTX/2sCkI3VztgRoUXBnFg==}
 
   agent-base@7.1.4:
     resolution: {integrity: sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ==}
@@ -7345,6 +7354,8 @@ snapshots:
       acorn: 8.19.2
 
   acorn@8.19.2: {}
+
+  adhan@4.4.6: {}
 
   agent-base@7.1.4: {}
 

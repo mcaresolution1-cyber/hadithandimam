@@ -122,6 +122,32 @@ export function ReadingSettings({ locale, quran = false }: { locale: Locale; qur
           onChange={(leading) => set({ leading })}
         />
       </details>
+      {quran ? null : (
+        <>
+          <h3>{t('reader.isnad')}</h3>
+          <Segmented
+            label={t('reader.isnad')}
+            value={[prefs.isnad]}
+            onChange={([isnad]) => set({ isnad: isnad! })}
+            options={[
+              { value: 'collapsed', label: t('reader.isnadTap') },
+              { value: 'open', label: t('reader.isnadOpen') },
+              { value: 'hidden', label: t('reader.isnadHidden') },
+            ]}
+          />
+        </>
+      )}
+      <label className="toggle-row">
+        <input
+          type="checkbox"
+          checked={prefs.translit}
+          onChange={(e) => set({ translit: e.target.checked })}
+        />
+        <span>{t('reader.translit')}</span>
+      </label>
+      <p className="hl-muted" style={{ margin: 0, fontSize: 13 }}>
+        {t('reader.translationHint')}
+      </p>
       <h3>{t('settings.urduFont')}</h3>
       <Segmented
         label={t('settings.urduFont')}

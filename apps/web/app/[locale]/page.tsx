@@ -8,24 +8,32 @@ import { links } from '@/lib/links';
 import { HadithBlock } from '@/components/reader/HadithBlock';
 import { ContinueReading } from '@/components/ContinueReading';
 import { WelcomeHint } from '@/components/Onboarding';
+import { TodayPanel } from '@/components/worship/TodayPanel';
+import { loadAmaal } from '@/lib/amaal';
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = await localeFrom(params);
   const { t } = i18n(locale);
   const L = links(locale);
-  const home = await load(
-    api.GET('/v1/home', { params: { query: { locale, langs: READER_LANGS } } }),
-  );
+  const [home, amaal] = await Promise.all([
+    load(api.GET('/v1/home', { params: { query: { locale, langs: READER_LANGS } } })),
+    loadAmaal(locale),
+  ]);
   const h = home.hadithOfTheDay;
   return (
     <div className="hl-column hl-column--wide">
       <HeaderBand />
       <WelcomeHint locale={locale} />
+      <TodayPanel
+        locale={locale}
+        amaal={{ byMonth: amaal.byMonth, everyMonth: amaal.everyMonth }}
+      />
+
+      <ContinueReading locale={locale} />
+
       <Form action={L.search()} className="section" style={{ marginTop: 24 }}>
         <SearchBar name="q" label={t('search.placeholder')} placeholder={t('search.placeholder')} />
       </Form>
-
-      <ContinueReading locale={locale} />
 
       {h ? (
         <section className="section" aria-labelledby="hotd">

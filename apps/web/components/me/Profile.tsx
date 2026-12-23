@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import { StreakCard } from '../worship/StreakCard';
 import { useRouter } from 'next/navigation';
 import {
   Bell,
@@ -14,6 +15,7 @@ import {
   PencilLine,
   Settings,
   ShieldCheck,
+  LayoutGrid,
 } from 'lucide-react';
 import { unwrap } from '@hl/api-client';
 import { Button, ButtonLink, Card, EmptyState, Field, Input, ListRow, Skeleton } from '@hl/ui';
@@ -22,6 +24,8 @@ import { translator, type Locale } from '@hl/shared';
 import { browserApi, errorOf } from '@/lib/browser-api';
 import { listBookmarks } from '@/lib/personal';
 import { useSession } from '../Session';
+import { LanguageSwitcher } from '../nav/LanguageSwitcher';
+import { ThemeSwitch } from '../ThemeSwitch';
 
 const icon = { size: 20, strokeWidth: 1.5, 'aria-hidden': true } as const;
 
@@ -64,6 +68,11 @@ function Sections({ locale, counts }: { locale: Locale; counts?: { bookmarks: nu
           href={`/${locale}/requests`}
           leading={<BookPlus {...icon} />}
           title={t('req.title')}
+        />
+        <ListRow
+          href={`/${locale}/explore`}
+          leading={<LayoutGrid {...icon} />}
+          title={t('me.allSections')}
         />
         {role === 'reviewer' || role === 'admin' ? (
           <ListRow
@@ -120,6 +129,20 @@ export function Profile({ locale }: { locale: Locale }) {
       ) : !user.emailVerified ? (
         <VerifyBanner locale={locale} email={user.email} />
       ) : null}
+      <section className="section">
+        <Card>
+          <StreakCard locale={locale} editable />
+        </Card>
+      </section>
+      <section className="section">
+        <Card>
+          <h2 style={{ marginTop: 0, fontSize: 16 }}>{t('me.quick')}</h2>
+          <div className="hl-stack">
+            <LanguageSwitcher locale={locale} label={t('nav.language')} />
+            <ThemeSwitch locale={locale} />
+          </div>
+        </Card>
+      </section>
       <section className="section">
         <Sections locale={locale} counts={count === undefined ? undefined : { bookmarks: count }} />
       </section>

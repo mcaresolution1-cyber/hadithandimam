@@ -2,6 +2,7 @@ import { ChipLink, EmptyState, HeaderBand, ListRow } from '@hl/ui';
 import { api, load } from '@/lib/api';
 import { i18n, localeFrom, pickTitle } from '@/lib/i18n';
 import { links } from '@/lib/links';
+import { SectionTabs } from '@/components/nav/SectionTabs';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   return { title: i18n(await localeFrom(params)).t('duas.title') };
@@ -22,6 +23,7 @@ export default async function DuasPage({
   const { items } = await load(api.GET('/v1/duas', { params: { query: { category } } }));
   return (
     <div className="hl-column hl-column--wide">
+      <SectionTabs locale={locale} group="worship" />
       <HeaderBand />
       <header className="page-head">
         <h1>{t('duas.title')}</h1>

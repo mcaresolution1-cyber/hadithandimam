@@ -1,4 +1,8 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+/** The reader's tools: in the top bar on wide screens, in the bottom toolbar on phones. */
+const readerTools = (page: Page) =>
+  page.locator('.reader-bar__tools:visible, .reader-toolbar:visible');
 
 /*
  * The reader bar: where you are, how far you have read, the contents drawer, scroll memory per
@@ -20,7 +24,7 @@ test.describe('reader bar', () => {
 
   test('the contents drawer lists chapters, filters, and opens one', async ({ page }) => {
     await page.goto('/en/hadith/1500');
-    await page.locator('.reader-bar').getByRole('button', { name: 'Contents' }).click();
+    await readerTools(page).getByRole('button', { name: 'Contents' }).click();
     const drawer = page.getByRole('dialog', { name: 'Contents' });
     await expect(drawer.locator('[aria-current="page"]')).toContainText('Purely Sincere');
     await drawer.getByRole('searchbox').fill('clay');
@@ -43,7 +47,7 @@ test.describe('reader bar', () => {
 
   test('text sizes per language and line spacing apply at once', async ({ page }) => {
     await page.goto('/en/hadith/1500');
-    await page.locator('.reader-bar').getByRole('button', { name: 'View' }).click();
+    await readerTools(page).getByRole('button', { name: 'View' }).click();
     await page.getByText('Size per language, line spacing').click();
     const en = page.getByLabel('English', { exact: true });
     await en.fill('1.4');

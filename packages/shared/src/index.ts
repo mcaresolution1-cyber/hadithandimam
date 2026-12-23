@@ -8,3 +8,5 @@ export * from './speech.js';
 export * from './ask.js';
 export * from './translit.js';
 export * from './chain.js';
+export * from './hijri.js';
+export * from './occasions.js';

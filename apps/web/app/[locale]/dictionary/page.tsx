@@ -6,6 +6,7 @@ import { i18n, localeFrom } from '@/lib/i18n';
 import { links } from '@/lib/links';
 import { Highlight } from '@/components/search/Highlight';
 import { DictionarySuggest } from '@/components/dictionary/DictionarySuggest';
+import { SectionTabs } from '@/components/nav/SectionTabs';
 
 type Params = Promise<{ locale: string }>;
 type SP = Promise<{ q?: string; offset?: string }>;
@@ -52,6 +53,7 @@ export default async function DictionaryPage({
     : null;
   return (
     <div className="hl-column hl-column--wide">
+      <SectionTabs locale={locale} group="search" />
       <HeaderBand />
       <header className="page-head">
         <h1>{t('dict.title')}</h1>

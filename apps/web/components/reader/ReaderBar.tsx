@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ListTree } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, ListTree } from 'lucide-react';
 import { translator, type Locale } from '@hl/shared';
 import { ReaderControls } from '@/components/ReaderControls';
 import { JumpDrawer } from './JumpDrawer';
@@ -29,6 +29,8 @@ export function ReaderBar({
   backHref,
   book,
   rememberKey,
+  prev,
+  next,
 }: {
   locale: Locale;
   crumbs: Crumb[];
@@ -38,6 +40,9 @@ export function ReaderBar({
   backHref: string;
   book: { slug: string; volume: number; chapterId: number | null };
   rememberKey?: string;
+  /** Previous and next chapter, for the phone toolbar. */
+  prev?: string | null;
+  next?: string | null;
 }) {
   const t = translator(locale);
   const router = useRouter();
@@ -73,6 +78,30 @@ export function ReaderBar({
       clearTimeout(saveTimer);
     };
   }, [rememberKey]);
+
+  // Immersive reading: a tap on the page (not on a link, a control, or Arabic text, which opens
+  // the dictionary) hides the bars; the next tap brings them back.
+  useEffect(() => {
+    const html = document.documentElement;
+    const onClick = (e: MouseEvent) => {
+      const el = e.target as HTMLElement;
+      if (!el.closest('#main')) return;
+      if (
+        el.closest(
+          'a, button, input, select, textarea, summary, label, [role="button"], [role="dialog"], [lang="ar"], .hl-ar, .reader-bar, .reader-toolbar',
+        )
+      )
+        return;
+      if (window.getSelection()?.toString()) return;
+      if (html.hasAttribute('data-immersive')) html.removeAttribute('data-immersive');
+      else html.setAttribute('data-immersive', '');
+    };
+    document.addEventListener('click', onClick);
+    return () => {
+      document.removeEventListener('click', onClick);
+      html.removeAttribute('data-immersive');
+    };
+  }, []);
 
   const value = progress ?? scrolled;
   return (
@@ -114,15 +143,17 @@ export function ReaderBar({
             ))}
           </nav>
           {status ? <span className="reader-bar__status">{status}</span> : null}
-          <button
-            type="button"
-            className="hl-btn hl-btn--ghost hl-btn--icon"
-            aria-label={t('book.contents')}
-            onClick={() => setJump(true)}
-          >
-            <ListTree size={20} strokeWidth={1.5} aria-hidden />
-          </button>
-          <ReaderControls locale={locale} />
+          <span className="reader-bar__tools">
+            <button
+              type="button"
+              className="hl-btn hl-btn--ghost hl-btn--icon"
+              aria-label={t('book.contents')}
+              onClick={() => setJump(true)}
+            >
+              <ListTree size={20} strokeWidth={1.5} aria-hidden />
+            </button>
+            <ReaderControls locale={locale} />
+          </span>
         </div>
         <div
           className="reader-bar__progress"
@@ -135,6 +166,41 @@ export function ReaderBar({
           <span style={{ inlineSize: `${value * 100}%` }} />
         </div>
       </div>
+      <nav className="reader-toolbar" aria-label={t('reader.tools')}>
+        {prev ? (
+          <Link
+            href={prev}
+            rel="prev"
+            className="hl-btn hl-btn--ghost hl-btn--icon"
+            aria-label={t('common.prev')}
+          >
+            <ChevronLeft size={22} strokeWidth={1.5} aria-hidden className="hl-mirror" />
+          </Link>
+        ) : (
+          <span className="reader-toolbar__gap" />
+        )}
+        <button
+          type="button"
+          className="hl-btn hl-btn--ghost hl-btn--icon"
+          aria-label={t('book.contents')}
+          onClick={() => setJump(true)}
+        >
+          <ListTree size={22} strokeWidth={1.5} aria-hidden />
+        </button>
+        <ReaderControls locale={locale} />
+        {next ? (
+          <Link
+            href={next}
+            rel="next"
+            className="hl-btn hl-btn--ghost hl-btn--icon"
+            aria-label={t('common.next')}
+          >
+            <ChevronRight size={22} strokeWidth={1.5} aria-hidden className="hl-mirror" />
+          </Link>
+        ) : (
+          <span className="reader-toolbar__gap" />
+        )}
+      </nav>
       <JumpDrawer
         open={jump}
         onClose={() => setJump(false)}

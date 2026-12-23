@@ -1,11 +1,12 @@
 import { notFound } from 'next/navigation';
-import { ButtonLink, Divider } from '@hl/ui';
+import { Divider } from '@hl/ui';
 import { formatCitation } from '@hl/shared';
 import { api, load, READER_LANGS } from '@/lib/api';
 import { i18n, localeFrom, pickTitle } from '@/lib/i18n';
 import { links } from '@/lib/links';
 import { HadithBlock } from '@/components/reader/HadithBlock';
 import { ReaderBar } from '@/components/reader/ReaderBar';
+import { EndOfChapter } from '@/components/reader/EndOfChapter';
 import { ReadingTracker } from '@/components/ReadingTracker';
 import { SwipeNav } from '@/components/SwipeNav';
 
@@ -83,6 +84,8 @@ export default async function ChapterPage({ params }: { params: Params }) {
         status={t('reader.hadithCount', { n: c.hadith.length })}
         book={{ slug: c.book.slug, volume: c.volume.number, chapterId: c.id }}
         rememberKey={`chapter:${c.id}`}
+        prev={prev}
+        next={next}
       />
       <header className="page-head">
         <h1 lang={title.lang} style={{ margin: 0 }}>
@@ -115,26 +118,19 @@ export default async function ChapterPage({ params }: { params: Params }) {
         })}
       </div>
       <Divider />
-      <nav className="pager" aria-label={t('book.chapters')}>
-        {prev ? (
-          <ButtonLink href={prev} rel="prev">
-            <span className="hl-mirror" aria-hidden>
-              ←
-            </span>{' '}
-            {t('common.prev')}
-          </ButtonLink>
-        ) : (
-          <span />
-        )}
-        {next ? (
-          <ButtonLink href={next} rel="next" variant="primary">
-            {t('common.next')}{' '}
-            <span className="hl-mirror" aria-hidden>
-              →
-            </span>
-          </ButtonLink>
-        ) : null}
-      </nav>
+      <EndOfChapter
+        locale={locale}
+        prev={prev}
+        next={
+          next && c.next
+            ? {
+                href: next,
+                title: pickTitle(c.next.title, locale).text,
+                lang: pickTitle(c.next.title, locale).lang,
+              }
+            : null
+        }
+      />
     </div>
   );
 }

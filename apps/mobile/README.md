@@ -6,7 +6,9 @@ with no schema changes.
 Plan:
 
 1. **First Play Store listing: TWA** (Bubblewrap / PWABuilder) wrapping the installed PWA.
-   Needs `/.well-known/assetlinks.json` (Digital Asset Links) served by the web app.
+   The web app serves `/.well-known/assetlinks.json` (Digital Asset Links) once
+   `ANDROID_PACKAGE` and `ANDROID_CERT_SHA256` are set (404 until then). The manifest already
+   meets the TWA requirements; see `docs/mobile-ux.md`.
 2. **v3 proper: Capacitor** around the same web build, adding push notifications,
    background audio and native share. Uses `packages/api-client` with Bearer + refresh tokens.
 3. **Flutter** only if native performance becomes a blocker.

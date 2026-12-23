@@ -77,4 +77,5 @@ See [docs/data-import.md](docs/data-import.md) for importer details and [docs/ap
 
 ## Status
 
-See [docs/milestones.md](docs/milestones.md).
+See [docs/milestones.md](docs/milestones.md), and [docs/mobile-ux.md](docs/mobile-ux.md) for the
+mobile-first blueprint (five tabs, worship tools, reader rules) item by item.

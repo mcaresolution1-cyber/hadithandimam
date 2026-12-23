@@ -20,6 +20,10 @@ export const prefsSchema = z.object({
   leading: z.number().min(0.85).max(1.4).catch(1),
   urduFont: z.enum(['nastaliq', 'naskh']).catch('nastaliq'),
   script: z.enum(['uthmani', 'indopak']).catch('uthmani'),
+  /** The chain of narrators: behind "show chain" (default), always open, or not shown. */
+  isnad: z.enum(['collapsed', 'open', 'hidden']).catch('collapsed'),
+  /** Transliteration under duas, ziyarat and Quran words. */
+  translit: z.boolean().catch(true),
 });
 export type Prefs = z.infer<typeof prefsSchema>;
 export const DEFAULT_PREFS: Prefs = prefsSchema.parse({});
@@ -43,6 +47,8 @@ export function htmlPrefs(p: Prefs) {
     'data-urdu-font': p.urduFont,
     'data-langs': p.langs.join(' '),
     'data-view': p.view,
+    'data-isnad': p.isnad,
+    'data-translit': p.translit ? 'on' : 'off',
     style: readingVars(p),
   };
 }

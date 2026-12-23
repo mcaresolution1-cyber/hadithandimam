@@ -2,6 +2,7 @@ import { HeaderBand, ListRow } from '@hl/ui';
 import { api, load } from '@/lib/api';
 import { i18n, localeFrom } from '@/lib/i18n';
 import { links } from '@/lib/links';
+import { SectionTabs } from '@/components/nav/SectionTabs';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   return { title: i18n(await localeFrom(params)).t('nav.quran') };
@@ -14,6 +15,7 @@ export default async function QuranPage({ params }: { params: Promise<{ locale: 
   const { items } = await load(api.GET('/v1/quran/surahs'));
   return (
     <div className="hl-column hl-column--wide">
+      <SectionTabs locale={locale} group="worship" />
       <HeaderBand />
       <header className="page-head">
         <h1>{t('quran.surahs')}</h1>

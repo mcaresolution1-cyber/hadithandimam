@@ -5,6 +5,7 @@ import { api, load } from '@/lib/api';
 import { i18n, localeFrom } from '@/lib/i18n';
 import { getPrefs } from '@/lib/prefs';
 import { links } from '@/lib/links';
+import { AyahJump } from '@/components/quran/AyahJump';
 import { ReaderControls } from '@/components/ReaderControls';
 import { SwipeNav } from '@/components/SwipeNav';
 import { ListenButton } from '@/components/audio/Player';
@@ -78,6 +79,7 @@ export default async function SurahPage({
           ) : null}
           <ReaderControls locale={locale} quran />
         </div>
+        <AyahJump locale={locale} count={s.ayahCount} />
       </header>
       <ol style={{ listStyle: 'none', padding: 0, margin: 0 }} className="hl-stack">
         {s.ayahs.map((a) => (

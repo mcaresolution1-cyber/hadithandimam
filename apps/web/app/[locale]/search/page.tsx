@@ -8,6 +8,7 @@ import { i18n, localeFrom, pickTitle } from '@/lib/i18n';
 import { hrefOf, links } from '@/lib/links';
 import { Highlight } from '@/components/search/Highlight';
 import { RecentSearches, RememberSearch } from '@/components/search/Recent';
+import { SectionTabs } from '@/components/nav/SectionTabs';
 
 type Result = ApiResponse<'search'>;
 type Scope = Result['groups'][number]['scope'];
@@ -96,6 +97,7 @@ export default async function SearchPage({
 
   return (
     <div className="hl-column hl-column--wide">
+      <SectionTabs locale={locale} group="search" />
       <HeaderBand />
       <header className="page-head">
         <h1>{t('search.title')}</h1>

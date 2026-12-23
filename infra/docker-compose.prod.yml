@@ -92,6 +92,8 @@ services:
     environment:
       API_URL: http://api:4000
       WEB_URL: ${WEB_URL}
+      ANDROID_PACKAGE: ${ANDROID_PACKAGE:-}
+      ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
     ports: !reset []
     restart: unless-stopped
     profiles: !override [web-on-vps]

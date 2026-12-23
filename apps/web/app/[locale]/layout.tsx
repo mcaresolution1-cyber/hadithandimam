@@ -14,11 +14,12 @@ import './app.css';
 import { LOCALES, appName } from '@hl/shared';
 import { ToastProvider } from '@hl/ui/client';
 import { Nav } from '@/components/Nav';
-import { PrefsProvider } from '@/components/Prefs';
+import { IsnadOpener, PrefsProvider } from '@/components/Prefs';
 import { DictionaryTap } from '@/components/dictionary/DictionaryTap';
 import { SessionProvider } from '@/components/Session';
 import { AudioProvider } from '@/components/audio/AudioProvider';
 import { MiniPlayer } from '@/components/audio/Player';
+import { AlertScheduler } from '@/components/worship/Alerts';
 import { SettingsSync } from '@/components/SettingsSync';
 import { PwaChrome } from '@/components/pwa/PwaChrome';
 import { i18n, localeFrom } from '@/lib/i18n';
@@ -93,6 +94,8 @@ export default async function LocaleLayout({
                   </main>
                   <DictionaryTap locale={locale} />
                   <MiniPlayer locale={locale} />
+                  <AlertScheduler locale={locale} />
+                  <IsnadOpener />
                 </div>
               </AudioProvider>
             </SessionProvider>
