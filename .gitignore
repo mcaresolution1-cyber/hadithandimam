@@ -25,3 +25,4 @@ data/storage/
 
 # CAMeL Tools virtualenv (data/python/setup.sh)
 data/.venv/
+qa-out/
