@@ -2776,6 +2776,12 @@
               "ziyarat"
             ]
           },
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "For audio: /v1/audio/dua/{id}"
+          },
           "segments": {
             "type": "array",
             "items": {
@@ -2867,6 +2873,7 @@
           "slug",
           "title",
           "category",
+          "id",
           "segments",
           "translations"
         ]
@@ -4274,7 +4281,7 @@
           },
           "dev": {
             "type": "boolean",
-            "description": "Answered by the labelled dev fallback (no AI key)"
+            "description": "A source-grounded synthesis: passages quoted verbatim, no AI model (no AI key)"
           },
           "model": {
             "type": [
@@ -8420,6 +8427,12 @@
               "ziyarat"
             ]
           },
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "For audio: /v1/audio/dua/{id}"
+          },
           "segments": {
             "type": "array",
             "items": {
@@ -8513,6 +8526,7 @@
           "slug",
           "title",
           "category",
+          "id",
           "segments",
           "translations"
         ],
@@ -9952,7 +9966,7 @@
           },
           "dev": {
             "type": "boolean",
-            "description": "Answered by the labelled dev fallback (no AI key)"
+            "description": "A source-grounded synthesis: passages quoted verbatim, no AI model (no AI key)"
           },
           "model": {
             "type": [
@@ -20479,6 +20493,42 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "voices": {
+                          "description": "Voices that can be asked for, per language (the first is the default)",
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "enum": [
+                              "ar",
+                              "ur",
+                              "en"
+                            ]
+                          },
+                          "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "label"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "ar",
+                            "ur",
+                            "en"
+                          ]
                         }
                       },
                       "required": [
@@ -20617,11 +20667,11 @@
     "/v1/audio/{entityType}/{id}/tts": {
       "post": {
         "operationId": "requestTts",
-        "summary": "Generate synthetic speech for a hadith (guests too, rate-limited)",
+        "summary": "Synthetic speech for a hadith or dua (guests too, rate-limited)",
         "tags": [
           "audio"
         ],
-        "description": "Returns the track when it exists or can be made at once (201), or queues it for the workers (202). Guests are limited to 12 an hour per address, signed-in readers to 30. 503 when TTS is off or today’s AI budget is spent.",
+        "description": "Returns the track when it exists or can be made at once (201), or queues it for the workers (202, paid voices). When no server voice can read it, answers 200 with `fallback: \"browser_tts\"` and the text, so the reader’s device can read it instead; it never fails with 500. 30 requests a minute per address.",
         "requestBody": {
           "required": true,
           "content": {
@@ -20636,6 +20686,11 @@
                       "ur",
                       "en"
                     ]
+                  },
+                  "voice": {
+                    "description": "A voice id from `tts.voices`",
+                    "type": "string",
+                    "maxLength": 60
                   }
                 },
                 "required": [
@@ -20680,6 +20735,43 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "fallback"
+                      ]
+                    },
+                    "fallback": {
+                      "type": "string",
+                      "enum": [
+                        "browser_tts"
+                      ]
+                    },
+                    "lang": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "fallback",
+                    "lang",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
           "201": {
             "description": "Default Response",
             "content": {
@@ -24067,7 +24159,7 @@
         "tags": [
           "ask"
         ],
-        "description": "Hybrid retrieval (keyword + semantic) over hadith and PDF pages, then an answer written only from those passages. Citations the model makes to passages it was not given are removed; with no relevant passage, or no valid citation, `noSource` is true and there is no answer. Without an AI key (`dev: true`) the answer quotes the best-matching sentence of each top passage verbatim instead. Questions asking for a ruling get sources and the no-fatwa notice. Guests may ask (rate-limited per IP); signed-in readers keep history.",
+        "description": "Hybrid retrieval (keyword + semantic) over hadith and PDF pages, then an answer written only from those passages. Citations the model makes to passages it was not given are removed; with no relevant passage, or no valid citation, `noSource` is true and there is no answer. Without an AI key (`dev: true`, a Source-Grounded Synthesis) the answer quotes the best-matching sentence of each top passage verbatim instead. Questions asking for a ruling get sources and the no-fatwa notice. Guests may ask (rate-limited per IP); signed-in readers keep history.",
         "requestBody": {
           "required": true,
           "content": {

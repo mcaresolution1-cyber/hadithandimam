@@ -56,6 +56,7 @@ export const DuaSummary = z
   .meta({ id: 'DuaSummary' });
 
 export const DuaDetail = DuaSummary.extend({
+  id: z.number().int().describe('For audio: /v1/audio/dua/{id}'),
   segments: z.array(
     z.object({ ar: z.string(), translit: z.string().optional(), note: z.string().optional() }),
   ),

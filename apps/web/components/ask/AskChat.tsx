@@ -62,6 +62,8 @@ function AnswerText({ locale, a }: { locale: Locale; a: Answer }) {
         {a.answer
           // The label is shown as a tag above, in the reader's language.
           .replace(/^\[DEV FALLBACK[^\]]*\]\s*/, '')
+          // The heading line is shown as the tag above.
+          .replace(/^[^\n]*\n(?=\n)/, '')
           .split(/\n{2,}/)
           .map((para) => para.trim())
           .filter(Boolean)

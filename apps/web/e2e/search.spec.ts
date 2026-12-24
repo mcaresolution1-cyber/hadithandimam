@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { pick } from './pick';
 
 test.describe('search', () => {
   test('search from home, open a hit, scope and filter, recent searches', async ({ page }) => {
@@ -20,7 +21,7 @@ test.describe('search', () => {
 
     // Grade filter.
     await page.getByText('Filters').click();
-    await page.getByLabel('Grade').selectOption('sahih');
+    await pick(page, 'Grade', 'Sahih');
     await page.getByRole('button', { name: 'Search' }).click();
     await expect(page).toHaveURL(/grade=sahih/);
     const badges = page.locator('.search-hit .hl-badge');

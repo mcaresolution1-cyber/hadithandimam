@@ -1,7 +1,8 @@
-import { HeaderBand } from '@hl/ui';
 import { i18n, localeFrom } from '@/lib/i18n';
 import { SectionTabs } from '@/components/nav/SectionTabs';
-import { PrayerTimesView } from '@/components/worship/PrayerTimesView';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { CityPill } from '@/components/worship/PlacePicker';
+import { MethodButton, PrayerTimesView } from '@/components/worship/PrayerTimesView';
 
 type Params = Promise<{ locale: string }>;
 
@@ -16,13 +17,15 @@ export default async function Page({ params }: { params: Params }) {
   return (
     <div className="hl-column">
       <SectionTabs locale={locale} group="today" />
-      <HeaderBand />
-      <header className="page-head">
-        <h1>{t('prayer.title')}</h1>
-        <p className="hl-muted" style={{ margin: 0 }}>
-          {t('prayer.intro')}
-        </p>
-      </header>
+      <ScreenHeader
+        title={t('prayer.short')}
+        actions={
+          <>
+            <CityPill locale={locale} />
+            <MethodButton locale={locale} />
+          </>
+        }
+      />
       <PrayerTimesView locale={locale} />
     </div>
   );

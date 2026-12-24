@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button, EmptyState, Field, Input, Skeleton } from '@hl/ui';
-import { Segmented, useToast } from '@hl/ui/client';
+import { Picker, Segmented, useToast } from '@hl/ui/client';
 import type { ApiResponse } from '@hl/api-client';
 import { translator, type Locale } from '@hl/shared';
 import { browserApi, errorOf, postMultipart } from '@/lib/browser-api';
@@ -183,24 +183,28 @@ function UploadForm({ locale, onDone }: { locale: Locale; onDone: () => void }) 
           <input id="pdf-file" name="file" type="file" accept="application/pdf,.pdf" required />
         </Field>
         <Field label={t('pdf.language')} htmlFor="pdf-language">
-          <select id="pdf-language" name="language" className="hl-input" defaultValue="ar">
-            {LANGS.map((l) => (
-              <option key={l} value={l}>
-                {t(`lang.${l}`)}
-              </option>
-            ))}
-          </select>
+          <Picker
+            id="pdf-language"
+            name="language"
+            label={t('pdf.language')}
+            defaultValue="ar"
+            options={LANGS.map((l) => ({ value: l, label: t(`lang.${l}`) }))}
+          />
         </Field>
         {mode === 'existing' ? (
           <Field label={t('admin.pdf.existingBook')} htmlFor="pdf-bookId">
-            <select id="pdf-bookId" name="bookId" className="hl-input" required>
-              <option value="" />
-              {books.data?.items.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.titleEn ?? b.titleAr ?? b.slug} ({b.status})
-                </option>
-              ))}
-            </select>
+            <Picker
+              id="pdf-bookId"
+              name="bookId"
+              required
+              label={t('admin.pdf.existingBook')}
+              placeholder="—"
+              options={(books.data?.items ?? []).map((b) => ({
+                value: String(b.id),
+                label: b.titleEn ?? b.titleAr ?? b.slug,
+                detail: b.status,
+              }))}
+            />
           </Field>
         ) : (
           <>
@@ -211,15 +215,18 @@ function UploadForm({ locale, onDone }: { locale: Locale; onDone: () => void }) 
               <Input id="pdf-titleEn" name="titleEn" />
             </Field>
             <Field label={t('admin.pdf.source')} htmlFor="pdf-sourceId">
-              <select id="pdf-sourceId" name="sourceId" className="hl-input" required>
-                <option value="" />
-                {sources.data?.items.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name} · {s.permissionStatus}
-                    {s.license ? ` · ${s.license}` : ''}
-                  </option>
-                ))}
-              </select>
+              <Picker
+                id="pdf-sourceId"
+                name="sourceId"
+                required
+                label={t('admin.pdf.source')}
+                placeholder="—"
+                options={(sources.data?.items ?? []).map((s) => ({
+                  value: String(s.id),
+                  label: s.name,
+                  detail: [s.permissionStatus, s.license].filter(Boolean).join(' · '),
+                }))}
+              />
             </Field>
           </>
         )}

@@ -6,7 +6,7 @@ import { i18n, localeFrom } from '@/lib/i18n';
 import { getPrefs } from '@/lib/prefs';
 import { links } from '@/lib/links';
 import { AyahJump } from '@/components/quran/AyahJump';
-import { ReaderControls } from '@/components/ReaderControls';
+import { ReadingPill } from '@/components/reader/ReadingPill';
 import { SwipeNav } from '@/components/SwipeNav';
 import { ListenButton } from '@/components/audio/Player';
 
@@ -55,6 +55,36 @@ export default async function SurahPage({
   return (
     <div className="hl-column">
       <SwipeNav prev={n > 1 ? L.quran(n - 1) : null} next={n < 114 ? L.quran(n + 1) : null} />
+      <ReadingPill
+        locale={locale}
+        quran
+        prev={n > 1 ? L.quran(n - 1) : null}
+        next={n < 114 ? L.quran(n + 1) : null}
+        indexHref={L.quran()}
+        listen={
+          s.ayahs[0]
+            ? {
+                entity: 'ayah',
+                id: s.ayahs[0].id,
+                title: `${s.name.en ?? s.name.ar} ${s.ayahs[0].verseKey}`,
+                href: `${L.quran(n)}#ayah-1`,
+                prev: null,
+                next: s.ayahs[1]?.id ?? null,
+                recite: {
+                  surah: n,
+                  ayah: s.ayahs[0].ayahNo,
+                  count: s.ayahCount,
+                  name: s.name.en ?? s.name.ar ?? `Surah ${n}`,
+                  href: L.quran(n),
+                },
+                texts: {
+                  en: s.ayahs[0].translations.find((x) => x.lang === 'en')?.text,
+                  ur: s.ayahs[0].translations.find((x) => x.lang === 'ur')?.text,
+                },
+              }
+            : null
+        }
+      />
       <HeaderBand />
       <header className="page-head" style={{ textAlign: 'center', justifyItems: 'center' }}>
         <span className="page-head__eyebrow">
@@ -77,7 +107,6 @@ export default async function SurahPage({
               {t('quran.words')}
             </Link>
           ) : null}
-          <ReaderControls locale={locale} quran />
         </div>
         <AyahJump locale={locale} count={s.ayahCount} />
       </header>
@@ -95,8 +124,15 @@ export default async function SurahPage({
                   href: `${L.quran(n)}#ayah-${a.ayahNo}`,
                   prev: null,
                   next: null,
-                  // The Quran itself is never machine-read: without a human recitation, the
-                  // device voice reads the translation only.
+                  // A human Qari recites from this ayah on. The Quran itself is never
+                  // machine-read: the device voice only ever reads the translation.
+                  recite: {
+                    surah: n,
+                    ayah: a.ayahNo,
+                    count: s.ayahCount,
+                    name: s.name.en ?? s.name.ar ?? `Surah ${n}`,
+                    href: L.quran(n),
+                  },
                   texts: {
                     en: a.translations.find((x) => x.lang === 'en')?.text,
                     ur: a.translations.find((x) => x.lang === 'ur')?.text,

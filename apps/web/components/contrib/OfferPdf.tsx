@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { Button, Field, Input, Textarea } from '@hl/ui';
-import { useToast } from '@hl/ui/client';
+import { Picker, useToast } from '@hl/ui/client';
 import { translator, type Locale } from '@hl/shared';
 import { errorOf, postMultipart } from '@/lib/browser-api';
 import { useSession } from '../Session';
@@ -58,13 +58,13 @@ export function OfferPdf({ locale }: { locale: Locale }) {
           <Input id="op-author" name="author" maxLength={300} dir="auto" />
         </Field>
         <Field label={t('pdf.language')} htmlFor="op-lang">
-          <select id="op-lang" name="language" className="hl-input" defaultValue="ar">
-            {LANGS.map((l) => (
-              <option key={l} value={l}>
-                {t(`lang.${l}`)}
-              </option>
-            ))}
-          </select>
+          <Picker
+            id="op-lang"
+            name="language"
+            label={t('pdf.language')}
+            defaultValue="ar"
+            options={LANGS.map((l) => ({ value: l, label: t(`lang.${l}`) }))}
+          />
         </Field>
         <Field label={t('pdf.permission')} htmlFor="op-perm">
           <Textarea

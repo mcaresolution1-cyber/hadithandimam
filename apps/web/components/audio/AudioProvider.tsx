@@ -13,14 +13,28 @@ import {
 import type { ApiResponse } from '@hl/api-client';
 import { unwrap } from '@hl/api-client';
 import { browserApi, errorOf } from '@/lib/browser-api';
+import { QARIS, qariById, recitationUrls } from '@/lib/qari';
 import { deviceVoices, speak, speechSupported, voiceFor, type Speaking } from './speech';
 
 export type Track = ApiResponse<'listAudio'>['tracks'][number];
 export type Lang = 'ar' | 'ur' | 'en';
 
-/** What is playing: one hadith (or ayah), with its neighbours for next/previous. */
+export type Voice = { id: string; label: string };
+
+/** Where a Quran recitation is: surah, ayah, and how many ayahs the surah has. */
+export interface Recite {
+  surah: number;
+  ayah: number;
+  count: number;
+  /** Surah name for the title ("Al-Baqarah"). */
+  name: string;
+  /** The surah page, without a fragment. */
+  href: string;
+}
+
+/** What is playing: one hadith, dua or ayah, with its neighbours for next/previous. */
 export interface AudioItem {
-  entity: 'hadith' | 'ayah';
+  entity: 'hadith' | 'ayah' | 'dua';
   id: number;
   title: string;
   href: string;
@@ -28,6 +42,8 @@ export interface AudioItem {
   next: number | null;
   /** The text on the page, for the device's own voice when there is no recording. */
   texts?: Partial<Record<Lang, string>>;
+  /** For an ayah: recite it with a human Qari, then carry on through the surah. */
+  recite?: Recite;
 }
 
 /** Rejects after `ms`: no audio request may leave the player waiting for ever. */
@@ -55,6 +71,14 @@ interface Ctx {
   tracks: Track[];
   track: Track | null;
   ttsLangs: Lang[];
+  /** Server voices per language (first is the default); empty when the server has no choice. */
+  voices: Partial<Record<Lang, Voice[]>>;
+  voiceOf(lang: Lang): string | undefined;
+  /** Chooses a voice and, when that language is playing, reads it again in the new voice. */
+  setVoice(lang: Lang, id: string): void;
+  /** The chosen Qari (see lib/qari). */
+  qari: string;
+  setQari(id: string): void;
   /** Reading with the device's own voice (no recording, no server speech). */
   device: { lang: Lang; voice: string } | null;
   /** Languages the device can read this passage in. */
@@ -115,7 +139,40 @@ const store = {
   },
 };
 
-const srcOf = (t: Track) => `/api${t.url}`;
+const srcOf = (t: Track) => (/^https?:/.test(t.url) ? t.url : `/api${t.url}`);
+
+/** A Qari's recitation of one ayah, shaped like a track so the player treats it the same. */
+function recitationTrack(r: Recite, qari: string, url: string): Track {
+  const q = qariById(qari);
+  return {
+    id: -(r.surah * 1000 + r.ayah),
+    lang: 'ar',
+    kind: 'human',
+    narrator: q.style ? `${q.name} (${q.style})` : q.name,
+    voice: q.id,
+    dev: false,
+    durationS: null,
+    mime: 'audio/mpeg',
+    sizeBytes: null,
+    url,
+    timings: [],
+    textHash: null,
+    license: url.includes('everyayah.com')
+      ? 'Recitation: EveryAyah.com'
+      : 'Recitation: Islamic Network CDN (alquran.cloud)',
+  };
+}
+
+/** Marks the ayah being recited and brings it into view, when it is on this page. */
+function markAyah(n: number | null) {
+  for (const el of document.querySelectorAll('.is-reciting')) el.classList.remove('is-reciting');
+  if (n == null) return;
+  const el = document.getElementById(`ayah-${n}`);
+  if (!el) return;
+  el.classList.add('is-reciting');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+}
 
 async function sha256(text: string) {
   // crypto.subtle exists only in secure contexts (HTTPS or localhost): without it, no follow-along.
@@ -162,6 +219,11 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   const [tracks, setTracks] = useState<Track[]>([]);
   const [trackId, setTrackId] = useState<number | null>(null);
   const [ttsLangs, setTtsLangs] = useState<Lang[]>([]);
+  const [voices, setVoices] = useState<Partial<Record<Lang, Voice[]>>>({});
+  const [qari, setQariState] = useState('alafasy');
+  /** The recitation in progress: which URL of the ayah is playing, and the next one preloaded. */
+  const recite = useRef<{ r: Recite; urls: string[]; at: number } | null>(null);
+  const preload = useRef<HTMLAudioElement[]>([]);
   const [status, setStatus] = useState<AudioStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -197,6 +259,8 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const r = Number(store.get('rate'));
     if (RATES.includes(r as never)) setRateState(r);
+    const q = store.get('qari');
+    if (q && QARIS.some((x) => x.id === q)) setQariState(q);
   }, []);
 
   const load = useCallback(async (it: AudioItem) => {
@@ -210,6 +274,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     );
     setTracks(res.tracks);
     setTtsLangs(res.tts.available ? (res.tts.langs as Lang[]) : []);
+    setVoices((res.tts.voices ?? {}) as Partial<Record<Lang, Voice[]>>);
     return res;
   }, []);
 
@@ -229,8 +294,12 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     );
   };
 
-  const start = useCallback((t: Track | null) => {
+  const start = useCallback((t: Track | null, keepRecitation = false) => {
     stopDevice();
+    if (!keepRecitation) {
+      recite.current = null;
+      markAyah(null);
+    }
     setTrackId(t?.id ?? null);
     passage.current = null;
     highlight(null);
@@ -337,12 +406,18 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         const res = await within(
           browserApi().POST('/v1/audio/{entityType}/{id}/tts', {
             params: { path: { entityType: it.entity, id: it.id } },
-            body: { lang },
+            body: { lang, voice: store.get(`voice.${lang}`) ?? undefined },
           }),
           TTS_MS,
         );
         if (res.error)
           throw Object.assign(new Error(), { status: res.response.status, body: res.error });
+        if (res.response.status === 200) {
+          // No server voice could read it: the device reads it instead.
+          if (await speakDevice(lang, it)) return;
+          setStatus('none');
+          return;
+        }
         if (res.response.status === 202) {
           // Queued for the workers: check back until the track appears (about two minutes).
           for (let i = 0; i < 40; i++) {
@@ -370,9 +445,59 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     [item, load, start, speakDevice],
   );
 
+  /** Recites one ayah with the chosen Qari, preloading the next so the change is seamless. */
+  const reciteAt = useCallback(
+    (r: Recite, which = qari, urlIndex = 0) => {
+      const urls = recitationUrls(qariById(which), r.surah, r.ayah);
+      const url = urls[urlIndex];
+      if (!url) {
+        recite.current = null;
+        setStatus('error');
+        setError(null);
+        return;
+      }
+      setItem({
+        entity: 'ayah',
+        id: r.surah * 1000 + r.ayah,
+        title: `${r.name} ${r.surah}:${r.ayah}`,
+        href: `${r.href}#ayah-${r.ayah}`,
+        prev: r.ayah > 1 ? r.ayah - 1 : null,
+        next: r.ayah < r.count ? r.ayah + 1 : null,
+        recite: r,
+      });
+      const t = recitationTrack(r, which, url);
+      setTracks([t]);
+      setTtsLangs([]);
+      setVoices({});
+      setStatus('ready');
+      setError(null);
+      recite.current = { r, urls, at: urlIndex };
+      start(t, true);
+      markAyah(r.ayah);
+      if (r.ayah < r.count && typeof Audio !== 'undefined') {
+        const n = recitationUrls(qariById(which), r.surah, r.ayah + 1)[0]!;
+        if (!preload.current.some((x) => x.src === n)) {
+          const next = new Audio();
+          next.preload = 'auto';
+          next.src = n;
+          // Kept, not replaced: dropping an element mid-download cancels a request the player
+          // may be sharing for the same file.
+          preload.current = [...preload.current.slice(-2), next];
+        }
+      }
+    },
+    [qari, start],
+  );
+
   const play = useCallback<Ctx['play']>(
     async (it, opts) => {
       if (opts) ctx.current = opts;
+      if (it.recite) {
+        stopDevice();
+        clearWatchdog();
+        setFull(false);
+        return reciteAt(it.recite);
+      }
       stopDevice();
       clearWatchdog();
       setItem(it);
@@ -410,7 +535,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         setError(errorOf(e).message);
       }
     },
-    [load, start, generate, speakDevice],
+    [load, start, generate, speakDevice, reciteAt],
   );
 
   const goto = useCallback(
@@ -439,8 +564,16 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     [play],
   );
 
-  const next = useCallback(() => void goto(item?.next ?? null), [goto, item]);
-  const prev = useCallback(() => void goto(item?.prev ?? null), [goto, item]);
+  const next = useCallback(() => {
+    const r = recite.current?.r;
+    if (r) return r.ayah < r.count ? reciteAt({ ...r, ayah: r.ayah + 1 }) : undefined;
+    void goto(item?.next ?? null);
+  }, [goto, item, reciteAt]);
+  const prev = useCallback(() => {
+    const r = recite.current?.r;
+    if (r) return r.ayah > 1 ? reciteAt({ ...r, ayah: r.ayah - 1 }) : undefined;
+    void goto(item?.prev ?? null);
+  }, [goto, item, reciteAt]);
 
   const close = useCallback(() => {
     stopDevice();
@@ -448,6 +581,9 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     audio.current?.pause();
     if (audio.current) audio.current.removeAttribute('src');
     highlight(null);
+    recite.current = null;
+    preload.current = [];
+    markAyah(null);
     setItem(null);
     setTracks([]);
     setTrackId(null);
@@ -469,6 +605,9 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         // The file could not be fetched or decoded.
         if (!el.getAttribute('src')) return;
         clearWatchdog();
+        // A recitation file failed: try the same ayah from the fallback CDN.
+        const rc = recite.current;
+        if (rc && rc.at + 1 < rc.urls.length) return reciteAt(rc.r, qari, rc.at + 1);
         setPlaying(false);
         setStatus('error');
         setError(null);
@@ -479,6 +618,14 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       ended: () => {
         setPlaying(false);
         highlight(null);
+        const rc = recite.current;
+        // A surah recites to its end ("end of chapter" included), then stops.
+        if (rc) {
+          if (rc.r.ayah < rc.r.count) return reciteAt({ ...rc.r, ayah: rc.r.ayah + 1 });
+          markAyah(null);
+          if (sleep === 'end') setSleepState('off');
+          return;
+        }
         if (sleep === 'end') return setSleepState('off');
         if (item?.next && item.entity === 'hadith') next();
       },
@@ -487,7 +634,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     return () => {
       for (const [k, f] of Object.entries(on)) el.removeEventListener(k, f);
     };
-  }, [item, next, sleep]);
+  }, [item, next, sleep, qari, reciteAt]);
 
   // Follow-along: highlight the segment being read when the passage is on this page.
   useEffect(() => {
@@ -576,6 +723,20 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       tracks,
       track,
       ttsLangs,
+      voices,
+      voiceOf: (l) => store.get(`voice.${l}`) ?? voices[l]?.[0]?.id,
+      setVoice: (l, id) => {
+        store.set(`voice.${l}`, id);
+        if (track?.kind === 'tts' && track.lang === l && track.voice !== id) void generate(l);
+        else setVoices((v) => ({ ...v }));
+      },
+      qari,
+      setQari: (id) => {
+        setQariState(id);
+        store.set('qari', id);
+        const rc = recite.current;
+        if (rc) reciteAt(rc.r, id);
+      },
       device,
       deviceLangs,
       status,
@@ -656,6 +817,9 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       tracks,
       track,
       ttsLangs,
+      voices,
+      qari,
+      reciteAt,
       device,
       deviceLangs,
       status,

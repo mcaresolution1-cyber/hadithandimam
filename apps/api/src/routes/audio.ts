@@ -138,6 +138,8 @@ export interface AudioRouteOptions {
   db: Db;
   storage: Storage;
   tts: TtsProvider | null;
+  /** A local engine (Piper, or eSpeak in development) tried when the main voice fails. */
+  ttsFallback?: TtsProvider | null;
   jobs: JobQueue | null;
   env: Record<string, string | undefined>;
   aiDailyBudget: number;
@@ -170,9 +172,9 @@ export const audioRoutes: FastifyPluginAsync<AudioRouteOptions> = async (app, o)
 
   const currentHashes = async (type: AudioEntity, id: number) => {
     const out = new Map<string, string>();
-    if (type !== 'hadith') return out;
+    if (type !== 'hadith' && type !== 'dua') return out;
     for (const lang of LANGS) {
-      const t = await passageText(db, 'hadith', id, lang);
+      const t = await passageText(db, type, id, lang);
       if (t) out.set(lang, textSha256(t));
     }
     return out;
@@ -198,6 +200,10 @@ export const audioRoutes: FastifyPluginAsync<AudioRouteOptions> = async (app, o)
                 .array(z.enum(LANGS))
                 .describe('Languages with text and no current synthetic track'),
               voice: z.string().nullable(),
+              voices: z
+                .record(z.enum(LANGS), z.array(z.object({ id: z.string(), label: z.string() })))
+                .optional()
+                .describe('Voices that can be asked for, per language (the first is the default)'),
             }),
           }),
           ...errors,
@@ -228,7 +234,17 @@ export const audioRoutes: FastifyPluginAsync<AudioRouteOptions> = async (app, o)
       reply.header('cache-control', 'no-cache');
       return {
         tracks: tracks.map(toTrack),
-        tts: { available: !!o.tts && entityType === 'hadith', langs: o.tts ? langs : [], voice },
+        tts: {
+          available: !!o.tts && (entityType === 'hadith' || entityType === 'dua'),
+          langs: o.tts ? langs : [],
+          voice,
+          voices: o.tts?.voices
+            ? (Object.fromEntries(LANGS.map((l) => [l, o.tts!.voices!(l)])) as Record<
+                TtsLang,
+                { id: string; label: string }[]
+              >)
+            : undefined,
+        },
       };
     },
   );
@@ -273,27 +289,34 @@ export const audioRoutes: FastifyPluginAsync<AudioRouteOptions> = async (app, o)
     },
   );
 
+  /** BCP-47 tags the browser's own voices use, for the last-resort fallback. */
+  const BROWSER_LANG = { ar: 'ar-SA', ur: 'ur-PK', en: 'en-GB' } as const;
+
   r.post(
     '/audio/:entityType/:id/tts',
     {
-      // Guests (keyed by address) may generate too, more sparingly. Generated audio is cached
-      // per passage, language, voice and text hash, so a repeat request makes nothing new.
-      config: {
-        rateLimit: {
-          max: (_req: unknown, key: string) => (key.startsWith('ip:') ? 12 : 30),
-          timeWindow: '1 hour',
-        },
-      },
+      // Guests (keyed by address) may generate too. Generated audio is cached per passage,
+      // language, voice and text hash, so a repeat request makes nothing new.
+      config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
       schema: {
         tags: ['audio'],
         operationId: 'requestTts',
-        summary: 'Generate synthetic speech for a hadith (guests too, rate-limited)',
+        summary: 'Synthetic speech for a hadith or dua (guests too, rate-limited)',
         description:
-          'Returns the track when it exists or can be made at once (201), or queues it for the workers (202). Guests are limited to 12 an hour per address, signed-in readers to 30. 503 when TTS is off or today’s AI budget is spent.',
+          'Returns the track when it exists or can be made at once (201), or queues it for the workers (202, paid voices). When no server voice can read it, answers 200 with `fallback: "browser_tts"` and the text, so the reader’s device can read it instead; it never fails with 500. 30 requests a minute per address.',
         security,
         params: Entity,
-        body: z.object({ lang: z.enum(LANGS) }),
+        body: z.object({
+          lang: z.enum(LANGS),
+          voice: z.string().max(60).optional().describe('A voice id from `tts.voices`'),
+        }),
         response: {
+          200: z.object({
+            status: z.literal('fallback'),
+            fallback: z.literal('browser_tts'),
+            lang: z.string(),
+            text: z.string(),
+          }),
           201: z.object({ status: z.literal('ready'), track: Track }),
           202: z.object({ status: z.literal('queued') }),
           ...errors,
@@ -303,16 +326,24 @@ export const audioRoutes: FastifyPluginAsync<AudioRouteOptions> = async (app, o)
     async (req, reply) => {
       const user = req.user;
       const { entityType, id } = req.params;
-      const { lang } = req.body;
-      if (entityType !== 'hadith') throw badRequest('Synthetic speech is offered for hadith only');
+      const { lang, voice } = req.body;
+      if (entityType !== 'hadith' && entityType !== 'dua')
+        throw badRequest('Synthetic speech is offered for hadith and duas only');
       if (!(await visible(entityType, id))) throw notFound('Passage');
-      if (!o.tts) throw new ApiError(503, 'unavailable', 'Text-to-speech is not available');
-      if (!(await passageText(db, 'hadith', id, lang)))
+      const text = await passageText(db, entityType, id, lang);
+      if (!text)
         throw new ApiError(409, 'conflict', 'There is no approved text in that language to read');
-      if (!o.tts.dev && (await aiSpentToday(db)) >= o.aiDailyBudget)
-        throw new ApiError(503, 'unavailable', 'Today’s AI budget is used up; try again tomorrow');
-      // The dev voice is instant, so it runs here; real voices go to the workers when they run.
-      if (o.jobs && !o.tts.dev) {
+      const browser = () =>
+        reply.code(200).send({
+          status: 'fallback' as const,
+          fallback: 'browser_tts' as const,
+          lang: BROWSER_LANG[lang],
+          text,
+        });
+      const paid = o.tts && !o.tts.free && !o.tts.dev;
+      if (paid && (await aiSpentToday(db)) >= o.aiDailyBudget) return browser();
+      // Paid voices go to the workers when they run; free ones are quick and made here.
+      if (paid && o.jobs && entityType === 'hadith') {
         await o.jobs.add(
           'tts',
           'passage',
@@ -321,16 +352,30 @@ export const audioRoutes: FastifyPluginAsync<AudioRouteOptions> = async (app, o)
         );
         return reply.code(202).send({ status: 'queued' as const });
       }
-      const res = await speakPassage(db, storage, o.tts, {
-        entity: 'hadith',
-        id,
-        lang,
-        createdBy: user?.id ?? null,
-      });
-      if (!res)
-        throw new ApiError(409, 'conflict', 'There is no approved text in that language to read');
-      const t = await one<TrackRow>(db, sql`select * from audio_tracks where id = ${res.trackId}`);
-      return reply.code(201).send({ status: 'ready' as const, track: toTrack(t!) });
+      for (const engine of [o.tts, o.ttsFallback]) {
+        if (!engine) continue;
+        try {
+          const res = await speakPassage(db, storage, engine, {
+            entity: entityType,
+            id,
+            lang,
+            voice,
+            createdBy: user?.id ?? null,
+          });
+          if (!res) break;
+          const t = await one<TrackRow>(
+            db,
+            sql`select * from audio_tracks where id = ${res.trackId}`,
+          );
+          return reply.code(201).send({ status: 'ready' as const, track: toTrack(t!) });
+        } catch (err) {
+          req.log.warn(
+            { err, engine: engine.kind },
+            'speech synthesis failed; trying the next engine',
+          );
+        }
+      }
+      return browser();
     },
   );
 

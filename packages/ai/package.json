@@ -18,6 +18,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@hl/shared": "workspace:*"
+    "@hl/shared": "workspace:*",
+    "https-proxy-agent": "^7.0.6",
+    "msedge-tts": "2.1.1"
   }
 }

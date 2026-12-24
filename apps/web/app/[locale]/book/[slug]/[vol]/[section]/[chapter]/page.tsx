@@ -86,6 +86,19 @@ export default async function ChapterPage({ params }: { params: Params }) {
         rememberKey={`chapter:${c.id}`}
         prev={prev}
         next={next}
+        listen={
+          c.hadith[0]
+            ? {
+                entity: 'hadith',
+                id: c.hadith[0].id,
+                title: `${bookTitle} #${c.hadith[0].number}`,
+                href: L.hadith(c.hadith[0].id),
+                // The player continues through the chapter, then into the next one.
+                prev: null,
+                next: c.hadith[1]?.id ?? null,
+              }
+            : null
+        }
       />
       <header className="page-head">
         <h1 lang={title.lang} style={{ margin: 0 }}>

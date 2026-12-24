@@ -1,6 +1,6 @@
-import { HeaderBand } from '@hl/ui';
 import { i18n, localeFrom } from '@/lib/i18n';
 import { SectionTabs } from '@/components/nav/SectionTabs';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { CalendarView } from '@/components/worship/CalendarView';
 
 type Params = Promise<{ locale: string }>;
@@ -16,13 +16,7 @@ export default async function Page({ params }: { params: Params }) {
   return (
     <div className="hl-column">
       <SectionTabs locale={locale} group="today" />
-      <HeaderBand />
-      <header className="page-head">
-        <h1>{t('cal.title')}</h1>
-        <p className="hl-muted" style={{ margin: 0 }}>
-          {t('cal.intro')}
-        </p>
-      </header>
+      <ScreenHeader title={t('cal.short')} />
       <CalendarView locale={locale} />
     </div>
   );

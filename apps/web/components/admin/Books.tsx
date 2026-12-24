@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Button, Input, Skeleton, UiLink } from '@hl/ui';
+import { Picker } from '@hl/ui/client';
 import type { ApiResponse } from '@hl/api-client';
 import { translator, type Locale } from '@hl/shared';
 import { browserApi } from '@/lib/browser-api';
@@ -78,18 +79,16 @@ export function BooksAdmin({ locale }: { locale: Locale }) {
                 </td>
                 <td>{b.license ?? b.source?.license ?? <span className="admin-warn">—</span>}</td>
                 <td>
-                  <select
-                    className="hl-input"
-                    aria-label={`${t('admin.col.status')}: ${b.titleEn ?? b.slug}`}
+                  <Picker
+                    label={`${t('admin.col.status')} · ${b.titleEn ?? b.slug}`}
                     value={b.status}
-                    onChange={(e) => void setStatus(b.id, e.target.value as 'draft')}
-                  >
-                    {(['draft', 'review', 'published'] as const).map((s) => (
-                      <option key={s} value={s} disabled={s === 'published' && !b.publishable}>
-                        {t(`admin.status.${s}`)}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(v) => void setStatus(b.id, v as 'draft')}
+                    options={(['draft', 'review', 'published'] as const).map((s) => ({
+                      value: s,
+                      label: t(`admin.status.${s}`),
+                      disabled: s === 'published' && !b.publishable,
+                    }))}
+                  />
                   {!b.publishable ? (
                     <div className="admin-warn">{t('admin.notPublishable')}</div>
                   ) : null}
@@ -147,18 +146,15 @@ function SourceRow({ locale, s, onSaved }: { locale: Locale; s: Source; onSaved:
         value={license}
         onChange={(e) => setLicense(e.target.value)}
       />
-      <select
-        className="hl-input"
-        aria-label={`${t('admin.permission')}: ${s.name}`}
+      <Picker
+        label={`${t('admin.permission')} · ${s.name}`}
         value={permission}
-        onChange={(e) => setPermission(e.target.value as 'cleared')}
-      >
-        {(['cleared', 'pending', 'denied'] as const).map((p) => (
-          <option key={p} value={p}>
-            {t(`admin.permission.${p}`)}
-          </option>
-        ))}
-      </select>
+        onChange={(v) => setPermission(v as 'cleared')}
+        options={(['cleared', 'pending', 'denied'] as const).map((p) => ({
+          value: p,
+          label: t(`admin.permission.${p}`),
+        }))}
+      />
       <label className="admin-check">
         <input
           type="checkbox"

@@ -2,7 +2,7 @@ import { HeaderBand, TranslationBadge } from '@hl/ui';
 import { api, load } from '@/lib/api';
 import { i18n, localeFrom, pickTitle } from '@/lib/i18n';
 import Link from 'next/link';
-import { ReaderControls } from '@/components/ReaderControls';
+import { ReadingPill } from '@/components/reader/ReadingPill';
 import { links } from '@/lib/links';
 
 type Params = Promise<{ locale: string; slug: string }>;
@@ -27,14 +27,24 @@ export default async function DuaPage({ params }: { params: Params }) {
   const book = d.book ? pickTitle(d.book.title, locale) : null;
   return (
     <div className="hl-column">
+      <ReadingPill
+        locale={locale}
+        indexHref={L.duas()}
+        listen={{
+          entity: 'dua',
+          id: d.id,
+          title: title.text,
+          href: L.duas(d.slug),
+          prev: null,
+          next: null,
+          texts: { ar: d.segments.map((x) => x.ar).join(' ') },
+        }}
+      />
       <HeaderBand />
       <header className="page-head">
-        <div className="toolbar" style={{ justifyContent: 'space-between' }}>
-          <h1 lang={title.lang} style={{ margin: 0 }}>
-            {title.text}
-          </h1>
-          <ReaderControls locale={locale} />
-        </div>
+        <h1 lang={title.lang} style={{ margin: 0 }}>
+          {title.text}
+        </h1>
         {title.lang !== 'ar' && d.title.ar ? (
           <p lang="ar" dir="rtl" className="hl-muted" style={{ margin: 0 }}>
             {d.title.ar}

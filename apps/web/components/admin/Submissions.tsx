@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Button, EmptyState, Input, Skeleton, Textarea, UiLink } from '@hl/ui';
-import { Segmented } from '@hl/ui/client';
+import { Picker, Segmented } from '@hl/ui/client';
 import type { ApiResponse } from '@hl/api-client';
 import { translator, type Locale } from '@hl/shared';
 import { browserApi } from '@/lib/browser-api';
@@ -124,20 +124,18 @@ function SubmissionCard({ locale, s, onDone }: { locale: Locale; s: Item; onDone
               <label className="admin-check" htmlFor={`src-${s.id}`}>
                 {t('admin.sub.chooseSource')}
               </label>
-              <select
+              <Picker
                 id={`src-${s.id}`}
-                className="hl-input"
+                label={t('admin.sub.chooseSource')}
+                placeholder="—"
                 value={sourceId}
-                onChange={(e) => setSourceId(e.target.value)}
-              >
-                <option value="" />
-                {sources.data?.items.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.name} · {x.permissionStatus}
-                    {x.license ? ` · ${x.license}` : ''}
-                  </option>
-                ))}
-              </select>
+                onChange={setSourceId}
+                options={(sources.data?.items ?? []).map((x) => ({
+                  value: String(x.id),
+                  label: x.name,
+                  detail: [x.permissionStatus, x.license].filter(Boolean).join(' · '),
+                }))}
+              />
               <p className="hl-muted">{t('admin.sub.pdfNeedsSource')}</p>
             </>
           ) : null}

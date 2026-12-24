@@ -1,5 +1,6 @@
 'use client';
 
+import type React from 'react';
 import {
   createContext,
   useCallback,
@@ -27,8 +28,17 @@ export function Segmented<T extends string>({
   label: string;
   multiple?: boolean;
 }) {
+  const index = multiple ? -1 : options.findIndex((o) => value.includes(o.value));
   return (
-    <div className="hl-segmented" role="group" aria-label={label}>
+    <div
+      className={multiple ? 'hl-segmented' : 'hl-segmented hl-segmented--slide'}
+      role="group"
+      aria-label={label}
+      style={
+        multiple ? undefined : ({ '--n': options.length, '--i': index } as React.CSSProperties)
+      }
+    >
+      {index >= 0 ? <span className="hl-segmented__thumb" aria-hidden /> : null}
       {options.map((o) => {
         const on = value.includes(o.value);
         return (
@@ -177,7 +187,7 @@ export function BottomSheet({
   if (!open || typeof document === 'undefined') return null;
   return createPortal(
     <>
-      <div className="hl-scrim" onClick={onClose} />
+      <div className="hl-scrim hl-scrim--sheet" onClick={onClose} />
       <div
         ref={ref}
         className="hl-sheet"

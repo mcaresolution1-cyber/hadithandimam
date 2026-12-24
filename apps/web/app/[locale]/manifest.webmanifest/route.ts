@@ -27,7 +27,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ locale:
     scope: '/',
     display: 'standalone',
     orientation: 'any',
-    background_color: '#F7F1E3',
+    background_color: '#FAF7F0',
     theme_color: '#0F5B4F',
     categories: ['books', 'education', 'lifestyle'],
     icons,

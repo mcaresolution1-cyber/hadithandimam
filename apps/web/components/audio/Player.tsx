@@ -15,10 +15,11 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@hl/ui';
-import { BottomSheet, Segmented, useToast } from '@hl/ui/client';
+import { BottomSheet, Picker, Segmented, Slider, useToast } from '@hl/ui/client';
 import { translator, type Locale } from '@hl/shared';
 import { useSession } from '../Session';
-import { RATES, SLEEP, useAudio, type AudioItem, type Sleep } from './AudioProvider';
+import { QARIS } from '@/lib/qari';
+import { RATES, SLEEP, useAudio, type AudioItem, type Lang, type Sleep } from './AudioProvider';
 
 const icon = { size: 18, strokeWidth: 1.5, 'aria-hidden': true } as const;
 const big = { size: 26, strokeWidth: 1.5, 'aria-hidden': true } as const;
@@ -36,7 +37,11 @@ export function ListenButton({ locale, item }: { locale: Locale; item: AudioItem
   const t = translator(locale);
   const a = useAudio();
   const { user } = useSession();
-  const current = a.item?.entity === item.entity && a.item.id === item.id;
+  const current =
+    a.item?.entity === item.entity &&
+    (item.recite
+      ? a.item.recite?.surah === item.recite.surah && a.item.recite.ayah === item.recite.ayah
+      : a.item.id === item.id);
   return (
     <Button
       variant="ghost"
@@ -77,11 +82,13 @@ export function MiniPlayer({ locale }: { locale: Locale }) {
         <button type="button" className="hl-mini__info" onClick={() => a.setFull(true)}>
           <span className="hl-mini__title">{a.item.title}</span>
           <span className="hl-mini__sub hl-muted" role="status">
-            {a.track
-              ? `${clock(a.time)} / ${clock(a.duration || a.track.durationS || 0)} · ${a.track.narrator ?? ''}`
-              : a.device
-                ? `${t('audio.deviceVoice')} · ${LANG_NAME[a.device.lang]}`
-                : statusText(t, a.status, a.error)}
+            {a.status === 'error'
+              ? statusText(t, a.status, a.error)
+              : a.track
+                ? `${clock(a.time)} / ${clock(a.duration || a.track.durationS || 0)} · ${a.track.narrator ?? ''}`
+                : a.device
+                  ? `${t('audio.deviceVoice')} · ${LANG_NAME[a.device.lang]}`
+                  : statusText(t, a.status, a.error)}
           </span>
         </button>
         {a.status === 'error' ? (
@@ -164,16 +171,14 @@ function FullPlayer({ locale }: { locale: Locale }) {
         )}
 
         <div className="hl-player__seek">
-          <input
-            type="range"
+          <Slider
             min={0}
             max={Math.max(1, dur)}
             step={0.1}
             value={Math.min(a.time, dur)}
-            disabled={!a.track}
-            aria-label={t('audio.position')}
-            aria-valuetext={`${clock(a.time)} / ${clock(dur)}`}
-            onChange={(e) => a.seek(Number(e.target.value))}
+            label={t('audio.position')}
+            valueText={`${clock(a.time)} / ${clock(dur)}`}
+            onChange={(v) => a.track && a.seek(v)}
           />
           <div className="hl-player__times hl-muted">
             <span>{clock(a.time)}</span>
@@ -225,22 +230,50 @@ function FullPlayer({ locale }: { locale: Locale }) {
           </Button>
         </div>
 
+        {a.item.recite ? (
+          <div className="hl-player__row">
+            <span>{t('audio.qari')}</span>
+            <Picker
+              label={t('audio.qari')}
+              value={a.qari}
+              onChange={(v) => a.setQari(v)}
+              options={QARIS.map((q) => ({ value: q.id, label: q.name, detail: q.style }))}
+            />
+          </div>
+        ) : null}
+
+        {a.track?.kind === 'tts' && (a.voices[a.track.lang as Lang]?.length ?? 0) > 1 ? (
+          <div className="hl-player__row">
+            <span>{t('audio.voice')}</span>
+            <Picker
+              label={t('audio.voice')}
+              value={a.voiceOf(a.track.lang as Lang) ?? ''}
+              onChange={(v) => a.setVoice(a.track!.lang as Lang, v)}
+              options={a.voices[a.track.lang as Lang]!.map((v) => ({
+                value: v.id,
+                label: v.label.split(' · ')[0]!,
+                detail: v.label.split(' · ')[1],
+              }))}
+            />
+          </div>
+        ) : null}
+
         {a.tracks.length > 1 ? (
-          <label className="hl-player__row">
+          <div className="hl-player__row">
             <span>{t('audio.narrator')}</span>
-            <select
-              className="hl-input"
-              value={a.track?.id ?? ''}
-              onChange={(e) => a.choose(Number(e.target.value))}
-            >
-              {a.tracks.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {LANG_NAME[x.lang as keyof typeof LANG_NAME] ?? x.lang} · {x.narrator}
-                  {x.kind === 'tts' ? ` (${t('audio.synthetic')})` : ''}
-                </option>
-              ))}
-            </select>
-          </label>
+            <Picker
+              label={t('audio.narrator')}
+              value={String(a.track?.id ?? '')}
+              onChange={(v) => a.choose(Number(v))}
+              options={a.tracks.map((x) => ({
+                value: String(x.id),
+                label: x.narrator,
+                detail: `${LANG_NAME[x.lang as keyof typeof LANG_NAME] ?? x.lang}${
+                  x.kind === 'tts' ? ` · ${t('audio.synthetic')}` : ''
+                }`,
+              }))}
+            />
+          </div>
         ) : null}
 
         {a.device && a.deviceLangs.length > 1 ? (
@@ -283,25 +316,26 @@ function FullPlayer({ locale }: { locale: Locale }) {
           />
         </div>
 
-        <label className="hl-player__row">
+        <div className="hl-player__row">
           <span>{t('audio.sleep')}</span>
-          <select
-            className="hl-input"
+          <Picker
+            label={t('audio.sleep')}
             value={a.sleep}
-            onChange={(e) => a.setSleep(e.target.value as Sleep)}
-          >
-            {SLEEP.map((s) => (
-              <option key={s} value={s}>
-                {s === 'off'
+            onChange={(v) => a.setSleep(v as Sleep)}
+            options={SLEEP.map((s) => ({
+              value: s,
+              label:
+                s === 'off'
                   ? t('audio.sleepOff')
                   : s === 'end'
                     ? t('audio.sleepEnd')
-                    : t('audio.minutes', { n: s })}
-              </option>
-            ))}
-          </select>
-          {a.sleepLeft != null ? <span className="hl-muted">{clock(a.sleepLeft)}</span> : null}
-        </label>
+                    : t('audio.minutes', { n: s }),
+            }))}
+          />
+          {a.sleepLeft != null ? (
+            <span className="hl-muted hl-tabular">{clock(a.sleepLeft)}</span>
+          ) : null}
+        </div>
 
         <div className="hl-cluster">
           <Button variant="ghost" disabled={!a.track} onClick={() => void offline()}>

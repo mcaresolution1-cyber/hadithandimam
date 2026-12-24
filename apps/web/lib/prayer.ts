@@ -87,15 +87,85 @@ export function nextPrayer(
   lng: number,
   method: PrayerMethod,
 ): { prayer: Prayer; at: Date } {
+  return nextOf(ADHAN_PRAYERS, now, lat, lng, method) ?? { prayer: 'fajr', at: now };
+}
+
+/** The next of `which` after `now`, today's or tomorrow's; null when `which` is empty. */
+export function nextOf(
+  which: readonly Prayer[],
+  now: Date,
+  lat: number,
+  lng: number,
+  method: PrayerMethod,
+): { prayer: Prayer; at: Date } | null {
+  if (!which.length) return null;
+  const order = PRAYERS.filter((p) => which.includes(p));
   const today = prayerTimes(now, lat, lng, method);
-  for (const p of ADHAN_PRAYERS) if (today[p] > now) return { prayer: p, at: today[p] };
+  for (const p of order) if (today[p] > now) return { prayer: p, at: today[p] };
   const tomorrow = prayerTimes(
     new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1),
     lat,
     lng,
     method,
   );
-  return { prayer: 'fajr', at: tomorrow.fajr };
+  return { prayer: order[0]!, at: tomorrow[order[0]!] };
+}
+
+/** The six times shown as rows on the prayer screen (sunset and midnight are a footer line). */
+export const LISTED: readonly Prayer[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+
+/** Arabic names, shown under the English or Urdu one whatever the interface language. */
+export const PRAYER_AR: Record<Prayer, string> = {
+  fajr: 'الفجر',
+  sunrise: 'الشروق',
+  dhuhr: 'الظهر',
+  asr: 'العصر',
+  sunset: 'الغروب',
+  maghrib: 'المغرب',
+  isha: 'العشاء',
+  midnight: 'منتصف الليل',
+};
+
+/** Part of the day, for the hero card's tint. */
+export type DayPart = 'dawn' | 'day' | 'golden' | 'dusk' | 'night';
+export function dayPart(now: Date, t: DayTimes): DayPart {
+  if (now < t.fajr || now >= t.isha) return 'night';
+  if (now < t.sunrise) return 'dawn';
+  if (now < t.asr) return 'day';
+  if (now < t.sunset) return 'golden';
+  return 'dusk';
+}
+
+/**
+ * Where the sun (by day) or the night (after sunset) has got to, 0 to 1, for the arc on the
+ * prayer screen: sunrise to sunset by day, sunset to the next sunrise by night.
+ */
+export function arcProgress(
+  now: Date,
+  lat: number,
+  lng: number,
+  method: PrayerMethod,
+): { night: boolean; f: number } {
+  const t = prayerTimes(now, lat, lng, method);
+  const span = (a: Date, b: Date) =>
+    Math.min(1, Math.max(0, (now.getTime() - a.getTime()) / (b.getTime() - a.getTime())));
+  if (now >= t.sunrise && now < t.sunset) return { night: false, f: span(t.sunrise, t.sunset) };
+  if (now >= t.sunset) {
+    const next = prayerTimes(
+      new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1),
+      lat,
+      lng,
+      method,
+    );
+    return { night: true, f: span(t.sunset, next.sunrise) };
+  }
+  const prev = prayerTimes(
+    new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1),
+    lat,
+    lng,
+    method,
+  );
+  return { night: true, f: span(prev.sunset, t.sunrise) };
 }
 
 /** Holy places the Qibla page points to, besides the Kaaba. */

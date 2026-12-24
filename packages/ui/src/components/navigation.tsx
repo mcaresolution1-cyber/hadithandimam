@@ -14,6 +14,9 @@ function Item({ item }: { item: NavItem }) {
     <UiLink
       className="hl-navitem"
       href={item.href}
+      // The tabs are prefetched in full (not only their loading state) as soon as the bar is
+      // shown, so a tap opens the page from memory instead of waiting for the server.
+      prefetch
       aria-current={item.current ? 'page' : undefined}
     >
       {item.icon}

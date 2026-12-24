@@ -23,6 +23,17 @@ const LOCALES = ['en', 'ur', 'ar'];
 const localeOf = (url: URL) =>
   LOCALES.find((l) => url.pathname === `/${l}` || url.pathname.startsWith(`/${l}/`)) ?? 'en';
 
+/**
+ * Qari recitations stream straight from their CDNs, untouched by this worker. They come back
+ * opaque (no CORS mode on <audio>), and the default rule for .mp3 would cache them and answer
+ * Range requests from that copy, which fails for opaque responses. Registered before Serwist's
+ * own listener and stopping it, so the browser fetches these natively (its HTTP cache keeps them).
+ */
+const QARI_HOSTS = new Set(['everyayah.com', 'cdn.islamic.network']);
+self.addEventListener('fetch', (event) => {
+  if (QARI_HOSTS.has(new URL(event.request.url).hostname)) event.stopImmediatePropagation();
+});
+
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
   skipWaiting: false,

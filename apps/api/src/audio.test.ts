@@ -240,10 +240,130 @@ describe('synthetic speech', () => {
     await db.execute(
       sql`insert into ai_jobs (kind, model, status, cost_usd) values ('tts', 'stub', 'succeeded', 0.5)`,
     );
-    expect(
-      (await call('POST', `/audio/hadith/${hadithId}/tts`, reader, { lang: 'en' }, broke))
-        .statusCode,
-    ).toBe(503);
+    // Over budget: no paid voice, and no error either; the device reads it.
+    const over = await call('POST', `/audio/hadith/${hadithId}/tts`, reader, { lang: 'en' }, broke);
+    expect(over.statusCode).toBe(200);
+    expect(over.json()).toMatchObject({ fallback: 'browser_tts', lang: 'en-GB' });
+  });
+
+  it('never fails with 500: a failing voice falls back to the next engine, then the device', async () => {
+    const fails: TtsProvider = {
+      ...stubTts(false),
+      kind: 'edge',
+      free: true,
+      voice: (l) => ({ id: `failing-${l}`, label: 'Failing voice [TEST]' }),
+      synthesize: async () => {
+        throw new Error('network down');
+      },
+    };
+    const toDevice = await buildApp({
+      env: loadEnv(base),
+      db,
+      logger: false,
+      storage,
+      tts: fails,
+      ttsFallback: null,
+      jobs: null,
+      meili: null,
+    });
+    const toLocal = await buildApp({
+      env: loadEnv(base),
+      db,
+      logger: false,
+      storage,
+      tts: fails,
+      ttsFallback: {
+        ...stubTts(true),
+        voice: (l) => ({ id: `local-${l}`, label: 'Local voice [TEST]' }),
+      },
+      jobs: null,
+      meili: null,
+    });
+    try {
+      const dev = await call(
+        'POST',
+        `/audio/hadith/${hadithId}/tts`,
+        undefined,
+        { lang: 'ar' },
+        toDevice,
+      );
+      expect(dev.statusCode).toBe(200);
+      expect(dev.json()).toMatchObject({
+        status: 'fallback',
+        fallback: 'browser_tts',
+        lang: 'ar-SA',
+      });
+      expect(dev.json().text).toBe(await matn());
+      const loc = await call(
+        'POST',
+        `/audio/hadith/${hadithId}/tts`,
+        undefined,
+        { lang: 'en' },
+        toLocal,
+      );
+      expect(loc.statusCode).toBe(201);
+      expect(loc.json().track.narrator).toBe('Local voice [TEST]');
+    } finally {
+      await toDevice.close();
+      await toLocal.close();
+      await db.execute(sql`delete from audio_tracks where voice like 'local-%'`);
+    }
+  });
+
+  it('reads with the voice asked for, offers the voice list, and reads duas', async () => {
+    const voices = ['v-one', 'v-two'];
+    const many: TtsProvider = {
+      ...stubTts(false),
+      kind: 'edge',
+      free: true,
+      voice: (_l, id) => ({
+        id: voices.includes(id ?? '') ? id! : 'v-one',
+        label: `Voice ${id ?? 'v-one'}`,
+      }),
+      voices: () => voices.map((id) => ({ id, label: `Voice ${id}` })),
+    };
+    const a = await buildApp({
+      env: loadEnv(base),
+      db,
+      logger: false,
+      storage,
+      tts: many,
+      ttsFallback: null,
+      jobs: null,
+      meili: null,
+    });
+    try {
+      const list = (await call('GET', `/audio/hadith/${hadithId}`, undefined, undefined, a)).json();
+      expect(list.tts.voices.ar.map((v: { id: string }) => v.id)).toEqual(voices);
+      const two = await call(
+        'POST',
+        `/audio/hadith/${hadithId}/tts`,
+        undefined,
+        { lang: 'ar', voice: 'v-two' },
+        a,
+      );
+      expect(two.statusCode).toBe(201);
+      expect(two.json().track.voice).toBe('v-two');
+      // The same request again is served from the cache.
+      const again = await call(
+        'POST',
+        `/audio/hadith/${hadithId}/tts`,
+        undefined,
+        { lang: 'ar', voice: 'v-two' },
+        a,
+      );
+      expect(again.json().track.id).toBe(two.json().track.id);
+      const [d] = (await db.execute(sql`select id from duas order by id limit 1`)) as unknown as {
+        id: number;
+      }[];
+      if (d) {
+        const dua = await call('POST', `/audio/dua/${d.id}/tts`, undefined, { lang: 'ar' }, a);
+        expect([201, 404]).toContain(dua.statusCode);
+      }
+    } finally {
+      await a.close();
+      await db.execute(sql`delete from audio_tracks where voice like 'v-%'`);
+    }
   });
 
   it('hides audio of a book that is not published', async () => {

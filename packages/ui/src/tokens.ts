@@ -23,6 +23,19 @@ export interface ThemeColors {
   focus: string;
   ornamentOpacity: string;
   shadow: string;
+  /** Floating pills and sheets. */
+  shadowFloat: string;
+  /** Inset grouped rows, pill tracks, segmented controls. */
+  surfaceMuted: string;
+  /** Frosted bars and sheets (used with backdrop blur). */
+  glass: string;
+  /** Third-level text: captions under captions. Decorative or large text only. */
+  inkTertiary: string;
+  primarySoft: string;
+  accentSoft: string;
+  borderGold: string;
+  /** Shahadat and mourning marks in the calendar. */
+  shahadat: string;
   /** Grading chip backgrounds and text, colour-blind safe and always paired with a label. */
   grade: Record<
     'sahih' | 'muwaththaq' | 'hasan' | 'daif' | 'majhul' | 'mursal' | 'other',
@@ -33,23 +46,31 @@ export interface ThemeColors {
 
 export const THEMES: Record<ThemeName, ThemeColors> = {
   light: {
-    paper: '#F7F1E3',
-    surface: '#FBF7EE',
-    surfaceRaised: '#FFFDF8',
-    ink: '#1F1A14',
-    inkMuted: '#5B5246',
-    hairline: '#E3D9C4',
-    primary: '#0F5B4F',
-    onPrimary: '#FBF7EE',
-    accent: '#B08A3E',
+    paper: '#FAF7F0',
+    surface: '#FFFFFF',
+    surfaceRaised: '#FFFFFF',
+    ink: '#1A1916',
+    inkMuted: '#5C564C',
+    hairline: '#E7E2D7',
+    primary: '#0E5A52',
+    onPrimary: '#FFFFFF',
+    accent: '#B88A44',
     lapis: '#1E3A6B',
     madder: '#8E2C22',
     olive: '#5E6B2F',
     success: '#4F5B26',
     error: '#8E2C22',
-    focus: '#0F5B4F',
+    focus: '#0E5A52',
     ornamentOpacity: '0.10',
-    shadow: '0 1px 2px rgba(31, 26, 20, 0.06)',
+    shadow: '0 1px 2px rgba(26, 25, 22, 0.04), 0 8px 24px rgba(26, 25, 22, 0.04)',
+    shadowFloat: '0 10px 32px rgba(26, 25, 22, 0.14), 0 2px 8px rgba(26, 25, 22, 0.06)',
+    surfaceMuted: '#F3EEE4',
+    glass: 'rgba(250, 247, 240, 0.78)',
+    inkTertiary: '#7A7367',
+    primarySoft: 'rgba(14, 90, 82, 0.10)',
+    accentSoft: 'rgba(184, 138, 68, 0.14)',
+    borderGold: 'rgba(184, 138, 68, 0.35)',
+    shahadat: '#8C3B3B',
     grade: {
       sahih: { bg: '#E6EAD6', fg: '#3F4A1C' },
       muwaththaq: { bg: '#DCE7EE', fg: '#1E3A6B' },
@@ -62,23 +83,31 @@ export const THEMES: Record<ThemeName, ThemeColors> = {
     highlight: { gold: '#F3E2B3', green: '#D5E7D7', blue: '#D7E1F0', rose: '#F2D9D6' },
   },
   sepia: {
-    paper: '#EFE3C8',
-    surface: '#F4EAD3',
-    surfaceRaised: '#F8F0DD',
-    ink: '#2B2117',
-    inkMuted: '#5A4A37',
-    hairline: '#D9C9A6',
-    primary: '#0E5247',
+    paper: '#F3E9D8',
+    surface: '#FBF4E8',
+    surfaceRaised: '#FFF9EF',
+    ink: '#2B2118',
+    inkMuted: '#5E4E3E',
+    hairline: '#E0D3BE',
+    primary: '#0D544C',
     onPrimary: '#F8F0DD',
-    accent: '#9C7631',
+    accent: '#A87B36',
     lapis: '#1E3A6B',
     madder: '#842A20',
     olive: '#525E27',
     success: '#4A5524',
     error: '#842A20',
-    focus: '#0E5247',
+    focus: '#0D544C',
     ornamentOpacity: '0.12',
     shadow: '0 1px 2px rgba(43, 33, 23, 0.07)',
+    shadowFloat: '0 10px 32px rgba(62, 47, 30, 0.16), 0 2px 8px rgba(62, 47, 30, 0.07)',
+    surfaceMuted: '#E9DEC9',
+    glass: 'rgba(243, 233, 216, 0.82)',
+    inkTertiary: '#7B6956',
+    primarySoft: 'rgba(13, 84, 76, 0.10)',
+    accentSoft: 'rgba(168, 123, 54, 0.15)',
+    borderGold: 'rgba(168, 123, 54, 0.35)',
+    shahadat: '#86362F',
     grade: {
       sahih: { bg: '#DFE0C4', fg: '#3A441A' },
       muwaththaq: { bg: '#D6DDE0', fg: '#1E3A6B' },
@@ -91,23 +120,31 @@ export const THEMES: Record<ThemeName, ThemeColors> = {
     highlight: { gold: '#EAD39A', green: '#CFDDC4', blue: '#CFD8E2', rose: '#E9CFC5' },
   },
   dark: {
-    paper: '#12110F',
-    surface: '#1B1A17',
-    surfaceRaised: '#24221E',
-    ink: '#ECE4D3',
-    inkMuted: '#A89F8E',
-    hairline: '#34312B',
-    primary: '#5FB3A1',
-    onPrimary: '#0E1412',
-    accent: '#CBA65A',
+    paper: '#0B100F',
+    surface: '#131B19',
+    surfaceRaised: '#1B2623',
+    ink: '#F2EDE4',
+    inkMuted: '#A9A295',
+    hairline: '#252D2A',
+    primary: '#2FA89B',
+    onPrimary: '#06110F',
+    accent: '#D4A85F',
     lapis: '#8FAEDB',
     madder: '#E08A7E',
     olive: '#B3C17A',
     success: '#B3C17A',
     error: '#E08A7E',
-    focus: '#5FB3A1',
+    focus: '#2FA89B',
     ornamentOpacity: '0.07',
-    shadow: 'none',
+    shadow: '0 2px 12px rgba(0, 0, 0, 0.35)',
+    shadowFloat: '0 12px 36px rgba(0, 0, 0, 0.55)',
+    surfaceMuted: '#1B2623',
+    glass: 'rgba(11, 16, 15, 0.78)',
+    inkTertiary: '#7F7A70',
+    primarySoft: 'rgba(47, 168, 155, 0.15)',
+    accentSoft: 'rgba(212, 168, 95, 0.16)',
+    borderGold: 'rgba(212, 168, 95, 0.30)',
+    shahadat: '#D16B6B',
     grade: {
       sahih: { bg: '#2C3120', fg: '#C9D59A' },
       muwaththaq: { bg: '#1F2A38', fg: '#A9C2E6' },
@@ -205,6 +242,23 @@ function themeVars(t: ThemeColors): string {
     '  --hl-text-primary: var(--hl-ink);',
     '  --hl-text-muted: var(--hl-ink-muted);',
     '  --hl-border: var(--hl-hairline);',
+    // The names used in the visual design brief.
+    '  --bg-canvas: var(--hl-paper);',
+    '  --bg-surface: var(--hl-surface);',
+    '  --bg-surface-muted: var(--hl-surface-muted);',
+    '  --bg-glass: var(--hl-glass);',
+    '  --border-hairline: var(--hl-hairline);',
+    '  --border-gold: var(--hl-border-gold);',
+    '  --ink-primary: var(--hl-ink);',
+    '  --ink-secondary: var(--hl-ink-muted);',
+    '  --ink-tertiary: var(--hl-ink-tertiary);',
+    '  --accent-primary: var(--hl-primary);',
+    '  --accent-primary-soft: var(--hl-primary-soft);',
+    '  --accent-gold: var(--hl-accent);',
+    '  --accent-gold-soft: var(--hl-accent-soft);',
+    '  --status-shahadat: var(--hl-shahadat);',
+    '  --shadow-card: var(--hl-shadow);',
+    '  --shadow-float: var(--hl-shadow-float);',
   );
   return lines.join('\n');
 }

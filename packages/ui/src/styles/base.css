@@ -174,3 +174,23 @@ h3 {
   width: 64px;
   height: 64px;
 }
+
+/* Fine archival-paper grain over the page: barely visible, never intercepts a tap. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--hl-grain);
+  opacity: 0.025;
+}
+[data-theme='dark'] body::before {
+  opacity: 0.04;
+  mix-blend-mode: screen;
+}
+@media print {
+  body::before {
+    display: none;
+  }
+}

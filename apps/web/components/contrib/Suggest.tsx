@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { PencilLine } from 'lucide-react';
 import { Button, ButtonLink, Field, Textarea } from '@hl/ui';
-import { Modal, Segmented, useToast } from '@hl/ui/client';
+import { Modal, Picker, Segmented, useToast } from '@hl/ui/client';
 import { translator, type Locale } from '@hl/shared';
 import { unwrap } from '@hl/api-client';
 import { browserApi, errorOf } from '@/lib/browser-api';
@@ -132,49 +132,44 @@ export function SuggestButton({
           {kind === 'correction' ? (
             <>
               <Field label={t('contrib.field')} htmlFor="sg-field">
-                <select
+                <Picker
                   id="sg-field"
-                  className="hl-input"
+                  label={t('contrib.field')}
                   value={field}
-                  onChange={(e) => setField(e.target.value as Field)}
-                >
-                  {FIELDS.map((f) => (
-                    <option key={f} value={f}>
-                      {t(`contrib.field.${f}`)}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => setField(v as Field)}
+                  options={FIELDS.map((f) => ({ value: f, label: t(`contrib.field.${f}`) }))}
+                />
               </Field>
               {field === 'translation' && translations.length > 1 ? (
                 <Field label={t('contrib.kind.translation')} htmlFor="sg-target">
-                  <select
+                  <Picker
                     id="sg-target"
-                    className="hl-input"
-                    value={target}
-                    onChange={(e) => setTarget(Number(e.target.value))}
-                  >
-                    {translations.map((x) => (
-                      <option key={x.id} value={x.id}>
-                        {x.lang.toUpperCase()} ·{' '}
-                        {x.translator ??
-                          t(`tr.${x.origin === 'machine' ? 'machine_pending' : x.origin}`)}
-                      </option>
-                    ))}
-                  </select>
+                    label={t('contrib.kind.translation')}
+                    value={String(target)}
+                    onChange={(v) => setTarget(Number(v))}
+                    options={translations.map((x) => ({
+                      value: String(x.id),
+                      label: `${x.lang.toUpperCase()} · ${
+                        x.translator ??
+                        t(`tr.${x.origin === 'machine' ? 'machine_pending' : x.origin}`)
+                      }`,
+                    }))}
+                  />
                 </Field>
               ) : null}
             </>
           ) : (
             <Field label={t('contrib.language')} htmlFor="sg-lang">
-              <select
+              <Picker
                 id="sg-lang"
-                className="hl-input"
+                label={t('contrib.language')}
                 value={lang}
-                onChange={(e) => setLang(e.target.value as 'ur' | 'en')}
-              >
-                <option value="ur">اردو</option>
-                <option value="en">English</option>
-              </select>
+                onChange={(v) => setLang(v as 'ur' | 'en')}
+                options={[
+                  { value: 'ur', label: 'اردو', lang: 'ur' },
+                  { value: 'en', label: 'English', lang: 'en' },
+                ]}
+              />
             </Field>
           )}
           <Field

@@ -79,3 +79,30 @@ describe('Qibla and shrine bearings', () => {
     expect(Math.round(b.km / 10) * 10).toBe(4790);
   });
 });
+
+describe('next of a chosen set, day part and arc', () => {
+  const QUM = { lat: 34.6416, lng: 50.8788 };
+  it('finds the next chosen prayer, rolling over to tomorrow', async () => {
+    const { nextOf, prayerTimes } = await import('./prayer');
+    const day = new Date(2026, 5, 21, 12, 0);
+    const t = prayerTimes(day, QUM.lat, QUM.lng, 'leva');
+    const late = new Date(t.isha.getTime() + 60_000);
+    const n = nextOf(['isha', 'fajr'], late, QUM.lat, QUM.lng, 'leva')!;
+    expect(n.prayer).toBe('fajr');
+    const tomorrow = prayerTimes(new Date(2026, 5, 22, 12, 0), QUM.lat, QUM.lng, 'leva');
+    expect(n.at.getTime()).toBe(tomorrow.fajr.getTime());
+    expect(nextOf([], day, QUM.lat, QUM.lng, 'leva')).toBeNull();
+  });
+  it('tints by part of day and tracks the sun across the arc', async () => {
+    const { dayPart, arcProgress, prayerTimes } = await import('./prayer');
+    const day = new Date(2026, 5, 21, 12, 0);
+    const t = prayerTimes(day, QUM.lat, QUM.lng, 'leva');
+    expect(dayPart(new Date(t.fajr.getTime() + 60_000), t)).toBe('dawn');
+    expect(dayPart(new Date(t.dhuhr.getTime() + 60_000), t)).toBe('day');
+    expect(dayPart(new Date(t.isha.getTime() + 60_000), t)).toBe('night');
+    const noon = arcProgress(t.dhuhr, QUM.lat, QUM.lng, 'leva');
+    expect(noon.night).toBe(false);
+    expect(noon.f).toBeGreaterThan(0.45);
+    expect(noon.f).toBeLessThan(0.55);
+  });
+});

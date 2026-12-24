@@ -19,19 +19,22 @@ import {
 } from '../schemas/library.js';
 import * as lib from '../services/library.js';
 import * as N from '../services/narrators.js';
-import { publicCache } from '../lib/cache.js';
+import { publicCache, responseCache, type ResponseCache } from '../lib/cache.js';
 import { notFound } from '../lib/errors.js';
 
 export interface RouteDeps {
   db: Db;
   cfg: lib.ServiceConfig;
+  /** Server cache for costly public reads (book detail). */
+  cache?: ResponseCache;
 }
 
 const Locale = z.enum(LOCALES).default('en');
 const errors = { 400: ErrorBody, 404: ErrorBody };
 const boolish = z.enum(['true', 'false']).transform((v) => v === 'true');
 
-export const libraryRoutes: FastifyPluginAsync<RouteDeps> = async (app, { db, cfg }) => {
+export const libraryRoutes: FastifyPluginAsync<RouteDeps> = async (app, o) => {
+  const { db, cfg } = o;
   const r = app.withTypeProvider<ZodTypeProvider>();
 
   r.get(
@@ -83,7 +86,9 @@ export const libraryRoutes: FastifyPluginAsync<RouteDeps> = async (app, { db, cf
       },
     },
     async (req, reply) => {
-      const b = await lib.getBook(db, req.params.slug, cfg);
+      const b = await (o.cache ?? responseCache()).wrap(`book:${req.params.slug}`, 3600, () =>
+        lib.getBook(db, req.params.slug, cfg),
+      );
       if (!b) throw notFound('Book');
       publicCache(reply);
       return b;

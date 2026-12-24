@@ -218,7 +218,8 @@ const ok = (k, pass, evidence) => {
     await page.evaluate(() => (window.__m = 1));
     await page.evaluate(() => window.scrollTo({ top: 0 }));
     await page.waitForTimeout(300);
-    await page.locator('.reader-bar').getByRole('button', { name: 'Contents' }).click();
+    // The reading pill's Index (labelled Contents) opens the chapter list.
+    await page.getByRole('button', { name: 'Contents' }).first().click();
     await page.getByRole('dialog', { name: 'Contents' }).locator('.jump__item').nth(2).click();
     await page.waitForLoadState('networkidle').catch(() => {});
     const jumped = await page.evaluate(() => window.__m === 1);
@@ -238,13 +239,17 @@ const ok = (k, pass, evidence) => {
 
     // Controls persist after reload
     await page.goto(`${BASE}/en/hadith/1500`);
-    await page.locator('.reader-bar').getByRole('button', { name: 'View' }).click();
+    await page.getByRole('button', { name: 'View' }).first().click();
     const dlg = page.getByRole('dialog');
     await dlg.getByRole('button', { name: 'Urdu' }).first().click();
     await dlg.getByRole('button', { name: 'Parallel' }).click();
     await dlg.getByRole('button', { name: 'Naskh' }).click();
     await page.getByText('Size per language, line spacing').click();
-    await page.getByLabel('Arabic', { exact: true }).fill('1.2');
+    // iOS-style slider: keyboard steps of 0.05 from 0.7 up to 1.2.
+    const ar = page.getByRole('slider', { name: 'Arabic', exact: true });
+    await ar.focus();
+    await ar.press('Home');
+    for (let i = 0; i < 10; i++) await ar.press('ArrowRight');
     await dlg.getByRole('button', { name: 'Sepia' }).click();
     const read = () =>
       page.evaluate(() => {

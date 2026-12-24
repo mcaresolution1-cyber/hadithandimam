@@ -104,8 +104,10 @@ test('desktop: Today → Library → book → … → Settings without a reload'
   );
   // The search form submits client-side too.
   await side.getByRole('link', { name: 'Search' }).click();
-  await page.getByRole('searchbox').first().fill('prayer');
-  await page.getByRole('searchbox').first().press('Enter');
+  // The search page streams in after its skeleton: type into its own box once it is there.
+  const box = page.locator('main').getByRole('searchbox').first();
+  await box.fill('prayer');
+  await box.press('Enter');
   await expect(page).toHaveURL(/\/en\/search\?q=prayer/);
   await expectSameDocument(page, 'search submit');
   // Switching language keeps the page.

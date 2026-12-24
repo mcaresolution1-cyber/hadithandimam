@@ -1212,8 +1212,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Generate synthetic speech for a hadith (guests too, rate-limited)
-         * @description Returns the track when it exists or can be made at once (201), or queues it for the workers (202). Guests are limited to 12 an hour per address, signed-in readers to 30. 503 when TTS is off or today’s AI budget is spent.
+         * Synthetic speech for a hadith or dua (guests too, rate-limited)
+         * @description Returns the track when it exists or can be made at once (201), or queues it for the workers (202, paid voices). When no server voice can read it, answers 200 with `fallback: "browser_tts"` and the text, so the reader’s device can read it instead; it never fails with 500. 30 requests a minute per address.
          */
         post: operations["requestTts"];
         delete?: never;
@@ -1825,7 +1825,7 @@ export interface paths {
         put?: never;
         /**
          * Ask the library: an answer only from retrieved passages, with citations
-         * @description Hybrid retrieval (keyword + semantic) over hadith and PDF pages, then an answer written only from those passages. Citations the model makes to passages it was not given are removed; with no relevant passage, or no valid citation, `noSource` is true and there is no answer. Without an AI key (`dev: true`) the answer quotes the best-matching sentence of each top passage verbatim instead. Questions asking for a ruling get sources and the no-fatwa notice. Guests may ask (rate-limited per IP); signed-in readers keep history.
+         * @description Hybrid retrieval (keyword + semantic) over hadith and PDF pages, then an answer written only from those passages. Citations the model makes to passages it was not given are removed; with no relevant passage, or no valid citation, `noSource` is true and there is no answer. Without an AI key (`dev: true`, a Source-Grounded Synthesis) the answer quotes the best-matching sentence of each top passage verbatim instead. Questions asking for a ruling get sources and the no-fatwa notice. Guests may ask (rate-limited per IP); signed-in readers keep history.
          */
         post: operations["ask"];
         delete?: never;
@@ -2457,6 +2457,8 @@ export interface components {
             title: components["schemas"]["TitlesInput"];
             /** @enum {string} */
             category: "dua" | "ziyarat";
+            /** @description For audio: /v1/audio/dua/{id} */
+            id: number;
             segments: {
                 ar: string;
                 translit?: string;
@@ -2774,7 +2776,7 @@ export interface components {
             noSource: boolean;
             /** @description The question asks for a ruling: show the no-fatwa notice */
             ruling: boolean;
-            /** @description Answered by the labelled dev fallback (no AI key) */
+            /** @description A source-grounded synthesis: passages quoted verbatim, no AI model (no AI key) */
             dev: boolean;
             model: string | null;
             cached: boolean;
@@ -3627,6 +3629,8 @@ export interface components {
             title: components["schemas"]["Titles"];
             /** @enum {string} */
             category: "dua" | "ziyarat";
+            /** @description For audio: /v1/audio/dua/{id} */
+            id: number;
             segments: {
                 ar: string;
                 translit?: string;
@@ -3944,7 +3948,7 @@ export interface components {
             noSource: boolean;
             /** @description The question asks for a ruling: show the no-fatwa notice */
             ruling: boolean;
-            /** @description Answered by the labelled dev fallback (no AI key) */
+            /** @description A source-grounded synthesis: passages quoted verbatim, no AI model (no AI key) */
             dev: boolean;
             model: string | null;
             cached: boolean;
@@ -9784,6 +9788,13 @@ export interface operations {
                             /** @description Languages with text and no current synthetic track */
                             langs: ("ar" | "ur" | "en")[];
                             voice: string | null;
+                            /** @description Voices that can be asked for, per language (the first is the default) */
+                            voices?: {
+                                [key: string]: {
+                                    id: string;
+                                    label: string;
+                                }[];
+                            };
                         };
                     };
                 };
@@ -9899,10 +9910,28 @@ export interface operations {
                 "application/json": {
                     /** @enum {string} */
                     lang: "ar" | "ur" | "en";
+                    /** @description A voice id from `tts.voices` */
+                    voice?: string;
                 };
             };
         };
         responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "fallback";
+                        /** @enum {string} */
+                        fallback: "browser_tts";
+                        lang: string;
+                        text: string;
+                    };
+                };
+            };
             /** @description Default Response */
             201: {
                 headers: {

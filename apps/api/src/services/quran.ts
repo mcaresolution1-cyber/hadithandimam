@@ -171,6 +171,7 @@ export async function getDua(db: Db, slug: string, langs: string[] | null) {
   const page = (d.external_ids as Record<string, unknown>)?.page;
   const tr = await translationsFor(db, 'dua', [Number(d.id)], langs);
   return {
+    id: Number(d.id),
     slug: d.slug as string,
     title: {
       ar: (d.title_ar as string) ?? null,

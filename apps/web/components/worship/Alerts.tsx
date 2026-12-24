@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { translator, toHijri, upcomingOccasions, type Locale } from '@hl/shared';
-import { readWorship, useWorship } from '@/lib/place';
-import { formatTime } from '@/lib/place';
-import { nextPrayer } from '@/lib/prayer';
+import { alertPrayers, formatTime, readWorship, useWorship } from '@/lib/place';
+import { nextOf } from '@/lib/prayer';
 
 /*
  * Adhan and occasion alerts while the app is open (a tab or the installed app). They use the
@@ -68,9 +67,10 @@ export function AlertScheduler({ locale }: { locale: Locale }) {
     const timers: ReturnType<typeof setTimeout>[] = [];
     const scheduleAdhan = () => {
       const s = readWorship();
-      if (!s.adhanAlerts || !s.place) return;
+      if (!s.place) return;
       const place = s.place;
-      const next = nextPrayer(new Date(), place.lat, place.lng, s.method);
+      const next = nextOf(alertPrayers(s), new Date(), place.lat, place.lng, s.method);
+      if (!next) return;
       const wait = next.at.getTime() - Date.now();
       // Timers longer than ~24 days overflow; the next prayer is always within a day.
       timers.push(
@@ -90,13 +90,15 @@ export function AlertScheduler({ locale }: { locale: Locale }) {
     };
     const checkOccasion = () => {
       const s = readWorship();
-      if (!s.occasionAlerts) return;
+      const bells = new Set(s.occasionBells ?? []);
+      if (!s.occasionAlerts && !bells.size) return;
       const today = new Date();
       const key = `hl:occasion-notified:${today.toDateString()}`;
       if (localStorage.getItem(key)) return;
       const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
       const up = upcomingOccasions(tomorrow, s.hijriOffset, 3, toHijri).filter(
-        (u) => u.date.getTime() === tomorrow.getTime(),
+        (u) =>
+          u.date.getTime() === tomorrow.getTime() && (s.occasionAlerts || bells.has(u.occasion.id)),
       );
       if (!up.length) return;
       localStorage.setItem(key, '1');

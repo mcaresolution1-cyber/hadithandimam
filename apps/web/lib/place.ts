@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import type { PrayerMethod } from './prayer';
+import { ADHAN_PRAYERS, type Prayer, type PrayerMethod } from './prayer';
 
 /*
  * Where the reader is, and their worship settings, kept on this device only (no account, no
@@ -21,7 +21,17 @@ export interface WorshipSettings {
   method: PrayerMethod;
   hijriOffset: number;
   adhanAlerts: boolean;
+  /** Which times ring, chosen per row on the prayer screen. Unset: the three adhan times. */
+  adhanFor?: Prayer[];
   occasionAlerts: boolean;
+  /** Occasion ids with a day-before reminder (the bell in the calendar). */
+  occasionBells?: string[];
+}
+
+/** The prayers that alert, honouring the older all-or-nothing switch. */
+export function alertPrayers(s: WorshipSettings): Prayer[] {
+  if (s.adhanFor) return s.adhanFor;
+  return s.adhanAlerts ? [...ADHAN_PRAYERS] : [];
 }
 
 const KEY = 'hl:worship';

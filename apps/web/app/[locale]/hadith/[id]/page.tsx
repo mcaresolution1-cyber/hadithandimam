@@ -8,7 +8,6 @@ import { i18n, localeFrom, pickTitle } from '@/lib/i18n';
 import { links } from '@/lib/links';
 import { GradeExplain } from '@/components/GradeExplain';
 import { Annotations } from '@/components/Annotations';
-import { ListenButton } from '@/components/audio/Player';
 import { HadithActions } from '@/components/HadithActions';
 import { ReaderBar } from '@/components/reader/ReaderBar';
 import { ReadingTracker } from '@/components/ReadingTracker';
@@ -111,6 +110,14 @@ export default async function HadithPage({ params }: { params: Params }) {
             : undefined
         }
         progress={h.inChapter ? h.inChapter.position / h.inChapter.count : undefined}
+        listen={{
+          entity: 'hadith',
+          id: h.id,
+          title: `${bookTitle} #${h.number}`,
+          href: L.hadith(h.id),
+          prev: h.prev ?? null,
+          next: h.next ?? null,
+        }}
         book={{ slug: h.book.slug, volume: h.volume.number, chapterId: h.chapter.id }}
         prev={h.prev ? L.hadith(h.prev) : null}
         next={h.next ? L.hadith(h.next) : null}
@@ -187,17 +194,6 @@ export default async function HadithPage({ params }: { params: Params }) {
             text={h.matnAr ?? h.textAr}
             citation={h.citation}
             translation={shareTr}
-          />
-          <ListenButton
-            locale={locale}
-            item={{
-              entity: 'hadith',
-              id: h.id,
-              title: `${bookTitle} #${h.number}`,
-              href: L.hadith(h.id),
-              prev: h.prev ?? null,
-              next: h.next ?? null,
-            }}
           />
         </footer>
       </article>

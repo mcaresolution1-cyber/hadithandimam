@@ -38,6 +38,7 @@ test.describe('reader bar', () => {
 
   test('a chapter remembers where you were', async ({ page }) => {
     await page.goto('/en/book/al-kafi/1/2/1');
+    await expect(page.locator('main .hl-hadith-card').nth(3)).toBeVisible();
     await page.evaluate(() => window.scrollTo({ top: 1500 }));
     await page.waitForTimeout(400);
     await page.goto('/en/library');
@@ -49,9 +50,15 @@ test.describe('reader bar', () => {
     await page.goto('/en/hadith/1500');
     await readerTools(page).getByRole('button', { name: 'View' }).click();
     await page.getByText('Size per language, line spacing').click();
-    const en = page.getByLabel('English', { exact: true });
-    await en.fill('1.4');
-    await page.getByLabel('Line spacing').fill('1.3');
+    // iOS-style sliders: keyboard steps of 0.05 from the minimum.
+    const setTo = async (name: string, steps: number) => {
+      const s = page.getByRole('slider', { name, exact: true });
+      await s.focus();
+      await s.press('Home');
+      for (let i = 0; i < steps; i++) await s.press('ArrowRight');
+    };
+    await setTo('English', 14); // 0.7 → 1.4
+    await setTo('Line spacing', 9); // 0.85 → 1.3
     const vars = await page.evaluate(() => {
       const s = document.documentElement.style;
       return [s.getPropertyValue('--hl-scale-en'), s.getPropertyValue('--hl-leading')];

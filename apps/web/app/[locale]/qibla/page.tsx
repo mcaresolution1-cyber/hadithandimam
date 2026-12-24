@@ -1,6 +1,7 @@
-import { HeaderBand } from '@hl/ui';
 import { i18n, localeFrom } from '@/lib/i18n';
 import { SectionTabs } from '@/components/nav/SectionTabs';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { CityPill } from '@/components/worship/PlacePicker';
 import { QiblaView } from '@/components/worship/QiblaView';
 
 type Params = Promise<{ locale: string }>;
@@ -16,13 +17,7 @@ export default async function Page({ params }: { params: Params }) {
   return (
     <div className="hl-column">
       <SectionTabs locale={locale} group="today" />
-      <HeaderBand />
-      <header className="page-head">
-        <h1>{t('qibla.title')}</h1>
-        <p className="hl-muted" style={{ margin: 0 }}>
-          {t('qibla.intro')}
-        </p>
-      </header>
+      <ScreenHeader title={t('qibla.title')} actions={<CityPill locale={locale} />} />
       <QiblaView locale={locale} />
     </div>
   );

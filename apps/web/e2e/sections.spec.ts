@@ -8,7 +8,7 @@ test.describe('duas, PDFs and narrators', () => {
   test('duas list in book order and a dua opens with its source', async ({ page }) => {
     await page.goto('/en/duas');
     const rows = page.locator('main .hl-row');
-    expect(await rows.count()).toBeGreaterThan(30);
+    await expect(rows.nth(30)).toBeVisible();
     await page.getByRole('link', { name: /Dua al-Sabah/ }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dua al-Sabah');
     await expect(page.locator('main p[lang="ar"]').first()).toContainText('دعاء الصباح');

@@ -54,25 +54,26 @@ git clone https://github.com/<owner>/<repo>.git hadith-library && cd hadith-libr
 
 Create `.env.production` in the repository root. It is git-ignored; never commit it.
 
-| Variable                                                               | Value                                                                                       |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `APP_NAME`                                                             | Display name, e.g. `Hadith Library`                                                         |
-| `WEB_URL`                                                              | `https://example.org` (the Workers domain)                                                  |
-| `API_URL`                                                              | `https://api.example.org`                                                                   |
-| `API_DOMAIN`                                                           | `api.example.org` (Caddy requests its TLS certificate)                                      |
-| `ACME_EMAIL`                                                           | Contact address for Let's Encrypt                                                           |
-| `CORS_ORIGINS`                                                         | Leave empty: the browser reaches the API through the web origin                             |
-| `POSTGRES_PASSWORD`                                                    | `openssl rand -hex 24`                                                                      |
-| `MEILI_MASTER_KEY`                                                     | `openssl rand -hex 24`                                                                      |
-| `AUTH_SECRET`                                                          | `openssl rand -base64 48`                                                                   |
-| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | From step 1                                                                                 |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`        | Transactional mail for verification and reset codes                                         |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                             | Optional; authorised redirect URI `https://api.example.org/v1/auth/google/callback`         |
-| `GEMINI_API_KEY`                                                       | Translation, Ask and embeddings. Without it those features show their labelled dev fallback |
-| `AI_DAILY_BUDGET`                                                      | US dollars per day across translate, Ask and TTS (default 1)                                |
-| `TTS_PROVIDER`                                                         | `off` (default in production), `espeak` or `gemini`                                         |
-| `BACKUP_RETENTION_DAYS`                                                | Default 30                                                                                  |
-| `ADMIN_EMAIL`                                                          | The account that `pnpm seed` creates or promotes to admin                                   |
+| Variable                                                               | Value                                                                                                  |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `APP_NAME`                                                             | Display name, e.g. `Hadith Library`                                                                    |
+| `WEB_URL`                                                              | `https://example.org` (the Workers domain)                                                             |
+| `API_URL`                                                              | `https://api.example.org`                                                                              |
+| `API_DOMAIN`                                                           | `api.example.org` (Caddy requests its TLS certificate)                                                 |
+| `ACME_EMAIL`                                                           | Contact address for Let's Encrypt                                                                      |
+| `CORS_ORIGINS`                                                         | Leave empty: the browser reaches the API through the web origin                                        |
+| `POSTGRES_PASSWORD`                                                    | `openssl rand -hex 24`                                                                                 |
+| `MEILI_MASTER_KEY`                                                     | `openssl rand -hex 24`                                                                                 |
+| `AUTH_SECRET`                                                          | `openssl rand -base64 48`                                                                              |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | From step 1                                                                                            |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`        | Transactional mail for verification and reset codes                                                    |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                             | Optional; authorised redirect URI `https://api.example.org/v1/auth/google/callback`                    |
+| `GEMINI_API_KEY`                                                       | Translation, Ask and embeddings. Without it those features show their labelled dev fallback            |
+| `AI_DAILY_BUDGET`                                                      | US dollars per day across translate, Ask and TTS (default 1)                                           |
+| `TTS_PROVIDER`                                                         | `edge` (default in production: free Microsoft Edge neural voices, no key), `gemini`, `espeak` or `off` |
+| `PIPER_BIN`, `PIPER_VOICE_AR`, `PIPER_VOICE_UR`, `PIPER_VOICE_EN`      | Optional offline fallback voice (Piper binary and one `.onnx` model per language)                      |
+| `BACKUP_RETENTION_DAYS`                                                | Default 30                                                                                             |
+| `ADMIN_EMAIL`                                                          | The account that `pnpm seed` creates or promotes to admin                                              |
 
 Start the stack. The `${VAR:?}` checks refuse to start if a required secret is missing.
 
@@ -357,3 +358,18 @@ The API is already platform-neutral:
 - Offline packs: IndexedDB works in the WebView unchanged. For very large packs, move to the
   Capacitor Filesystem API behind the existing `local-db` interface.
 - Deep links: the same `assetlinks.json` serves App Links for the Capacitor app.
+
+## Free audio (no paid keys)
+
+- **Hadith and dua narration** uses Microsoft Edge "Read aloud" neural voices (`TTS_PROVIDER=edge`):
+  Arabic (Hamed, Shakir, Bassel, Zariyah), Urdu (Asad, Uzma) and English (Ryan, Guy, Sonia, Aria).
+  The API server must reach `speech.platform.bing.com` (WebSocket over 443). This is the service
+  the Edge browser uses; it has no published terms for server use and may change without notice,
+  so every failure falls through: Edge → Piper (when configured) → `200 {fallback: "browser_tts"}`,
+  and the reader's device reads the text. The endpoint never answers 500.
+- Each passage is made once per language and voice and kept in storage (R2 or `STORAGE_DIR`);
+  repeat requests are served from that copy (`Cache-Control: immutable`). Guests may listen;
+  generation is limited to 30 requests a minute per address.
+- **Quran recitation** streams in the reader's browser from EveryAyah.com, falling back to the
+  Islamic Network CDN (`cdn.islamic.network`); nothing goes through the server. The CSP allows
+  both in `media-src`, and the service worker leaves those requests to the browser's own cache.

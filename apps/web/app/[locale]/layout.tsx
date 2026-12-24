@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import '@fontsource/amiri/400.css';
 import '@fontsource/amiri/700.css';
 import '@fontsource/amiri-quran/400.css';
@@ -19,6 +19,7 @@ import { DictionaryTap } from '@/components/dictionary/DictionaryTap';
 import { SessionProvider } from '@/components/Session';
 import { AudioProvider } from '@/components/audio/AudioProvider';
 import { MiniPlayer } from '@/components/audio/Player';
+import { NavProgress } from '@/components/NavProgress';
 import { AlertScheduler } from '@/components/worship/Alerts';
 import { SettingsSync } from '@/components/SettingsSync';
 import { PwaChrome } from '@/components/pwa/PwaChrome';
@@ -60,8 +61,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F7F1E3' },
-    { media: '(prefers-color-scheme: dark)', color: '#12110F' },
+    { media: '(prefers-color-scheme: light)', color: '#FAF7F0' },
+    { media: '(prefers-color-scheme: dark)', color: '#0B100F' },
   ],
 };
 
@@ -87,6 +88,9 @@ export default async function LocaleLayout({
               <AudioProvider>
                 <SettingsSync />
                 <PwaChrome locale={locale} />
+                <Suspense fallback={null}>
+                  <NavProgress />
+                </Suspense>
                 <div className="hl-shell">
                   <Nav locale={locale} />
                   <main id="main" className="hl-main" data-dict>

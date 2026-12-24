@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { Button, ChipLink, EmptyState, GradingBadge, HeaderBand, SearchBar } from '@hl/ui';
 import type { GradeCode } from '@hl/ui';
+import { Picker } from '@hl/ui/client';
 import { api, type ApiResponse } from '@/lib/api';
 import { i18n, localeFrom, pickTitle } from '@/lib/i18n';
 import { hrefOf, links } from '@/lib/links';
@@ -116,36 +117,47 @@ export default async function SearchPage({
         <details className="search-filters" open={!!(book || grade || lang || phrase)}>
           <summary>{t('search.filters')}</summary>
           <div className="search-filters__grid">
-            <label className="hl-field">
+            <div className="hl-field">
               <span className="hl-field__label">{t('search.book')}</span>
-              <select name="book" defaultValue={book ?? ''} className="hl-input">
-                <option value="">{t('search.any')}</option>
-                {books?.items.map((b) => (
-                  <option key={b.slug} value={b.slug}>
-                    {pickTitle(b.title, locale).text}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="hl-field">
+              <Picker
+                name="book"
+                label={t('search.book')}
+                searchLabel={t('search.placeholder')}
+                defaultValue={book ?? ''}
+                options={[
+                  { value: '', label: t('search.any') },
+                  ...(books?.items.map((b) => ({
+                    value: b.slug,
+                    label: pickTitle(b.title, locale).text,
+                  })) ?? []),
+                ]}
+              />
+            </div>
+            <div className="hl-field">
               <span className="hl-field__label">{t('search.grade')}</span>
-              <select name="grade" defaultValue={grade ?? ''} className="hl-input">
-                <option value="">{t('search.any')}</option>
-                {GRADES.map((g) => (
-                  <option key={g} value={g}>
-                    {t(`grade.${g}` as const)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="hl-field">
+              <Picker
+                name="grade"
+                label={t('search.grade')}
+                defaultValue={grade ?? ''}
+                options={[
+                  { value: '', label: t('search.any') },
+                  ...GRADES.map((g) => ({ value: g, label: t(`grade.${g}` as const) })),
+                ]}
+              />
+            </div>
+            <div className="hl-field">
               <span className="hl-field__label">{t('search.lang')}</span>
-              <select name="lang" defaultValue={lang ?? ''} className="hl-input">
-                <option value="">{t('search.any')}</option>
-                <option value="ur">اردو</option>
-                <option value="en">English</option>
-              </select>
-            </label>
+              <Picker
+                name="lang"
+                label={t('search.lang')}
+                defaultValue={lang ?? ''}
+                options={[
+                  { value: '', label: t('search.any') },
+                  { value: 'ur', label: 'اردو', lang: 'ur' },
+                  { value: 'en', label: 'English', lang: 'en' },
+                ]}
+              />
+            </div>
             <label className="search-check">
               <input type="checkbox" name="phrase" value="true" defaultChecked={phrase} />
               {t('search.phrase')}

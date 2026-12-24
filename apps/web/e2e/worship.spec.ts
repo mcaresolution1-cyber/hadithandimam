@@ -27,18 +27,25 @@ test.describe('worship tools', () => {
       ).toBeVisible();
   });
 
-  test('prayer times list eight times and switch method', async ({ page }) => {
+  test('prayer times list six times with a countdown, and switch method', async ({ page }) => {
     await page.goto('/en/prayer');
-    await expect(page.locator('.prayer-table tr')).toHaveCount(8);
-    const fajr = await page.locator('.prayer-table tr').first().locator('td').textContent();
-    await page.getByRole('button', { name: 'University of Tehran' }).click();
-    await expect(page.locator('.prayer-table tr').first().locator('td')).not.toHaveText(fajr!);
+    const rows = page.locator('.prayer-list .prayer-row');
+    await expect(rows).toHaveCount(6);
+    const fajr = await rows.first().locator('.prayer-row__time').textContent();
+    await expect(page.locator('.prayer-hero')).toContainText(/\d{2}:\d{2}:\d{2}/);
+    await page.getByRole('button', { name: 'Prayer settings' }).click();
+    await page.getByRole('option', { name: /University of Tehran/ }).click();
+    await expect(rows.first().locator('.prayer-row__time')).not.toHaveText(fajr!);
   });
 
   test('a place can be chosen from the city list', async ({ page }) => {
     await page.addInitScript(() => localStorage.removeItem('hl:worship'));
     await page.goto('/en/qibla');
-    await page.getByLabel('City').selectOption('Lucknow');
+    // With no place yet, the city list is on the page itself.
+    const main = page.locator('#main');
+    await main.getByRole('searchbox', { name: 'City' }).fill('Luck');
+    await main.getByRole('option', { name: /Lucknow/ }).click();
+    await expect(page.getByRole('button', { name: 'City: Lucknow' })).toBeVisible();
     await expect(page.locator('.qibla-deg')).toHaveText(/° from true north/);
     await expect(page.getByText('Imam Husayn, Karbala')).toBeVisible();
   });
@@ -65,7 +72,7 @@ test.describe('worship tools', () => {
     await page.goto('/en/amaal');
     await expect(page.locator('.amaal-month')).toHaveCount(13);
     await expect(page.locator('.amaal-now')).toHaveCount(1);
-    await page.locator('#month-9 a').click();
+    await page.locator('#month-9').getByRole('link').first().click();
     await expect(page).toHaveURL(/\/en\/book\/zad-al-maad\/1\/1\/6$/);
   });
 });
@@ -87,10 +94,16 @@ test.describe('reader', () => {
   test('tapping a translation hides the bars, tapping again brings them back', async ({ page }) => {
     await page.goto('/en/book/al-kafi/1/2/1');
     const tr = page.locator('.hl-hadith-card [lang="en"]').first();
+    const html = page.locator('html');
+    // Bring it into view first: scrolling down hides the bars on its own.
+    await tr.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    const hidden = () => html.evaluate((h) => h.hasAttribute('data-immersive'));
+    const before = await hidden();
     await tr.click();
-    await expect(page.locator('html')).toHaveAttribute('data-immersive', '');
+    await expect.poll(hidden).toBe(!before);
     await tr.click();
-    await expect(page.locator('html')).not.toHaveAttribute('data-immersive', '');
+    await expect.poll(hidden).toBe(before);
   });
 
   test('Quran: go to an ayah', async ({ page }) => {

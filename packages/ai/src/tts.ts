@@ -65,12 +65,21 @@ export interface TtsVoice {
 }
 
 export interface TtsProvider {
-  kind: 'gemini' | 'espeak';
+  kind: 'gemini' | 'espeak' | 'edge' | 'piper';
   /** True for voices that are only for development and must be labelled as such. */
   dev: boolean;
-  voice(lang: TtsLang): TtsVoice;
+  /** Free and quick: the API makes speech at once instead of queueing a paid job. */
+  free?: boolean;
+  /** The voice to use: the one asked for when the provider has it, else the language default. */
+  voice(lang: TtsLang, id?: string): TtsVoice;
+  /** Every voice offered for a language (for the voice picker). */
+  voices?(lang: TtsLang): TtsVoice[];
   /** Speech for one segment, as PCM WAV, with its cost in USD (0 when free). */
-  synthesize(text: string, lang: TtsLang): Promise<{ wav: Buffer; costUsd: number }>;
+  synthesize(
+    text: string,
+    lang: TtsLang,
+    voiceId?: string,
+  ): Promise<{ wav: Buffer; costUsd: number }>;
 }
 
 /** eSpeak NG on this machine: free, offline, robotic. For development and tests only. */
@@ -168,12 +177,175 @@ export function geminiTtsProvider(o: GeminiTtsOptions): TtsProvider {
   };
 }
 
+/**
+ * Microsoft Edge "Read aloud" neural voices: free, no key. The service is the one the Edge browser
+ * uses; it has no published terms for server use, so it is opt-in by TTS_PROVIDER and every
+ * failure falls back (see the API's TTS route). The first voice per language is the default.
+ */
+export const EDGE_VOICES: Record<TtsLang, { id: string; label: string }[]> = {
+  ar: [
+    { id: 'ar-SA-HamedNeural', label: 'Hamed (Saudi Arabic, male)' },
+    { id: 'ar-EG-ShakirNeural', label: 'Shakir (Egyptian Arabic, male)' },
+    { id: 'ar-IQ-BasselNeural', label: 'Bassel (Iraqi Arabic, male)' },
+    { id: 'ar-SA-ZariyahNeural', label: 'Zariyah (Saudi Arabic, female)' },
+  ],
+  ur: [
+    { id: 'ur-PK-AsadNeural', label: 'Asad (Urdu, male)' },
+    { id: 'ur-PK-UzmaNeural', label: 'Uzma (Urdu, female)' },
+  ],
+  en: [
+    { id: 'en-GB-RyanNeural', label: 'Ryan (British English, male)' },
+    { id: 'en-US-GuyNeural', label: 'Guy (US English, male)' },
+    { id: 'en-GB-SoniaNeural', label: 'Sonia (British English, female)' },
+    { id: 'en-US-AriaNeural', label: 'Aria (US English, female)' },
+  ],
+};
+
+const xmlEscape = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** MP3 (or any audio) to 24 kHz mono 16-bit WAV with ffmpeg. */
+export function decodeToWav(audio: Buffer, bin = 'ffmpeg'): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(bin, [
+      '-v',
+      'error',
+      '-i',
+      'pipe:0',
+      '-ac',
+      '1',
+      '-ar',
+      '24000',
+      '-f',
+      'wav',
+      'pipe:1',
+    ]);
+    const out: Buffer[] = [];
+    let err = '';
+    child.stdout.on('data', (d: Buffer) => out.push(d));
+    child.stderr.on('data', (d: Buffer) => (err += d.toString()));
+    child.on('error', reject);
+    child.on('close', (code) =>
+      code === 0
+        ? resolve(Buffer.concat(out))
+        : reject(new Error(`ffmpeg exited ${code}: ${err.slice(0, 200)}`)),
+    );
+    child.stdin.on('error', () => {});
+    child.stdin.end(audio);
+  });
+}
+
+export interface EdgeTtsOptions {
+  /** An outbound proxy (HTTPS_PROXY), when the server reaches the internet through one. */
+  proxy?: string;
+  timeoutMs?: number;
+  /** Replaces the network call in tests: returns MP3 bytes. */
+  fetchMp3?: (ssmlText: string, voice: string) => Promise<Buffer>;
+}
+
+/** Edge neural voices; each segment is fetched as MP3 and decoded to WAV for the pipeline. */
+export function edgeTtsProvider(o: EdgeTtsOptions = {}): TtsProvider {
+  const pick = (lang: TtsLang, id?: string) => {
+    const bare = id?.replace(/^edge-/, '');
+    return EDGE_VOICES[lang].find((v) => v.id === bare) ?? EDGE_VOICES[lang][0]!;
+  };
+  const fetchMp3 =
+    o.fetchMp3 ??
+    (async (text: string, voice: string) => {
+      const { MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts');
+      let agent: import('node:http').Agent | undefined;
+      if (o.proxy) {
+        const { HttpsProxyAgent } = await import('https-proxy-agent');
+        agent = new HttpsProxyAgent(o.proxy);
+      }
+      const tts = new MsEdgeTTS(agent ? { agent } : {});
+      const timeout = o.timeoutMs ?? 30_000;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        return await Promise.race([
+          (async () => {
+            await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+            const { audioStream } = tts.toStream(text);
+            const chunks: Buffer[] = [];
+            for await (const c of audioStream) chunks.push(c as Buffer);
+            return Buffer.concat(chunks);
+          })(),
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(new Error('Edge TTS timed out')), timeout);
+          }),
+        ]);
+      } finally {
+        clearTimeout(timer);
+        tts.close();
+      }
+    });
+  return {
+    kind: 'edge',
+    dev: false,
+    free: true,
+    voice: (lang, id) => {
+      const v = pick(lang, id);
+      return { id: `edge-${v.id}`, label: `${v.label} · Microsoft neural voice` };
+    },
+    voices: (lang) =>
+      EDGE_VOICES[lang].map((v) => ({
+        id: `edge-${v.id}`,
+        label: `${v.label} · Microsoft neural voice`,
+      })),
+    async synthesize(text, lang, voiceId) {
+      const v = pick(lang, voiceId);
+      const mp3 = await fetchMp3(xmlEscape(text), v.id);
+      if (mp3.length < 200) throw new Error('Edge TTS returned no audio');
+      return { wav: await decodeToWav(mp3), costUsd: 0 };
+    },
+  };
+}
+
+/**
+ * Piper (offline neural TTS, MIT) when installed on the server: PIPER_BIN and a voice model per
+ * language (PIPER_VOICE_AR, PIPER_VOICE_UR, PIPER_VOICE_EN). Languages without a model are not
+ * offered.
+ */
+export function piperProvider(o: {
+  bin: string;
+  models: Partial<Record<TtsLang, string>>;
+}): TtsProvider {
+  return {
+    kind: 'piper',
+    dev: false,
+    free: true,
+    voice: (lang) => ({ id: `piper-${lang}`, label: 'Piper voice (offline)' }),
+    synthesize: (text, lang) =>
+      new Promise((resolve, reject) => {
+        const model = o.models[lang];
+        if (!model) return reject(new Error(`No Piper voice for ${lang}`));
+        const child = spawn(o.bin, ['--model', model, '--output_file', '-']);
+        const out: Buffer[] = [];
+        let err = '';
+        child.stdout.on('data', (d: Buffer) => out.push(d));
+        child.stderr.on('data', (d: Buffer) => (err += d.toString()));
+        child.on('error', reject);
+        child.on('close', (code) =>
+          code === 0
+            ? resolve({ wav: Buffer.concat(out), costUsd: 0 })
+            : reject(new Error(`piper exited ${code}: ${err.slice(0, 200)}`)),
+        );
+        child.stdin.end(text);
+      }),
+  };
+}
+
 export interface TtsEnv {
   NODE_ENV?: string;
   TTS_PROVIDER?: string;
   TTS_API_KEY?: string;
   GEMINI_API_KEY?: string;
   TTS_MODEL?: string;
+  HTTPS_PROXY?: string;
+  PIPER_BIN?: string;
+  PIPER_VOICE_AR?: string;
+  PIPER_VOICE_UR?: string;
+  PIPER_VOICE_EN?: string;
 }
 
 /**
@@ -191,7 +363,23 @@ export function createTtsProvider(env: TtsEnv, opts: { fetchImpl?: typeof fetch 
       fetchImpl: opts.fetchImpl,
     });
   }
+  if (kind === 'edge') return edgeTtsProvider({ proxy: env.HTTPS_PROXY });
   if (kind === 'espeak') return espeakProvider();
   if (kind === 'dev' && env.NODE_ENV !== 'production') return espeakProvider();
+  return null;
+}
+
+/**
+ * The local engine tried when the main voice fails: Piper when configured, else eSpeak NG outside
+ * production. Null when there is none (the browser's own voice is the last resort).
+ */
+export function createFallbackTts(env: TtsEnv): TtsProvider | null {
+  if (env.PIPER_BIN && (env.PIPER_VOICE_AR || env.PIPER_VOICE_UR || env.PIPER_VOICE_EN))
+    return piperProvider({
+      bin: env.PIPER_BIN,
+      models: { ar: env.PIPER_VOICE_AR, ur: env.PIPER_VOICE_UR, en: env.PIPER_VOICE_EN },
+    });
+  if (env.NODE_ENV !== 'production' && (env.TTS_PROVIDER ?? 'dev') !== 'espeak')
+    return espeakProvider();
   return null;
 }

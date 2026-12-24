@@ -1,9 +1,9 @@
-import { HeaderBand } from '@hl/ui';
 import { normalizeArabic } from '@hl/shared';
 import { api, load } from '@/lib/api';
 import { i18n, localeFrom } from '@/lib/i18n';
 import { links } from '@/lib/links';
 import { SectionTabs } from '@/components/nav/SectionTabs';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { TasbihView } from '@/components/worship/TasbihView';
 
 type Params = Promise<{ locale: string }>;
@@ -55,13 +55,7 @@ export default async function Page({ params }: { params: Params }) {
   return (
     <div className="hl-column">
       <SectionTabs locale={locale} group="today" />
-      <HeaderBand />
-      <header className="page-head">
-        <h1>{t('tasbih.title')}</h1>
-        <p className="hl-muted" style={{ margin: 0 }}>
-          {t('tasbih.intro')}
-        </p>
-      </header>
+      <ScreenHeader title={t('tasbih.title')} />
       <TasbihView locale={locale} source={source} />
     </div>
   );

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { Button, EmptyState, Field, Input, Skeleton } from '@hl/ui';
-import { useToast } from '@hl/ui/client';
+import { Picker, useToast } from '@hl/ui/client';
 import type { ApiResponse } from '@hl/api-client';
 import { translator, type Locale } from '@hl/shared';
 import { browserApi, errorOf, postMultipart } from '@/lib/browser-api';
@@ -110,13 +110,13 @@ function UploadForm({ locale, onDone }: { locale: Locale; onDone: () => void }) 
           <Input id="au-id" name="entityId" inputMode="numeric" pattern="[0-9]+" required />
         </Field>
         <Field label={t('adminAudio.lang')} htmlFor="au-lang">
-          <select id="au-lang" name="lang" className="hl-input" defaultValue="ar">
-            {LANGS.map((l) => (
-              <option key={l} value={l}>
-                {t(`lang.${l}`)}
-              </option>
-            ))}
-          </select>
+          <Picker
+            id="au-lang"
+            name="lang"
+            label={t('adminAudio.lang')}
+            defaultValue="ar"
+            options={LANGS.map((l) => ({ value: l, label: t(`lang.${l}`) }))}
+          />
         </Field>
         <Field label={t('adminAudio.narrator')} htmlFor="au-narrator">
           <Input id="au-narrator" name="narratorName" required maxLength={200} />
@@ -161,13 +161,13 @@ function TtsForm({ locale }: { locale: Locale }) {
           <Input id="tts-book" name="book" required defaultValue="al-kafi" />
         </Field>
         <Field label={t('adminAudio.lang')} htmlFor="tts-lang">
-          <select id="tts-lang" name="lang" className="hl-input" defaultValue="ar">
-            {LANGS.map((l) => (
-              <option key={l} value={l}>
-                {t(`lang.${l}`)}
-              </option>
-            ))}
-          </select>
+          <Picker
+            id="tts-lang"
+            name="lang"
+            label={t('adminAudio.lang')}
+            defaultValue="ar"
+            options={LANGS.map((l) => ({ value: l, label: t(`lang.${l}`) }))}
+          />
         </Field>
         <Field label={t('adminAudio.limit')} htmlFor="tts-limit">
           <Input id="tts-limit" name="limit" type="number" min={1} max={5000} defaultValue={100} />

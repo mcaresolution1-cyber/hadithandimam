@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { pick } from './pick';
 import postgres from 'postgres';
 
 /*
@@ -56,7 +59,7 @@ test.describe('audio', () => {
     await expect(sheet).toBeVisible();
     await sheet.getByRole('button', { name: '1.5×' }).click();
     expect((await audioState(page)).rate).toBe(1.5);
-    await sheet.getByLabel('Sleep timer').selectOption('15');
+    await pick(sheet, 'Sleep timer', '15 minutes');
     await expect(sheet.getByText(/^1[45]:\d\d$/)).toBeVisible();
     expect(errors).toEqual([]);
   });
@@ -85,12 +88,18 @@ test.describe('audio', () => {
     expect(rows.length).toBe(1);
     // Playback survives navigating to another page.
     await page.keyboard.press('Escape');
-    await page
-      .getByRole('navigation', { name: 'Main' })
-      .last()
-      .getByRole('link', { name: 'Library' })
-      .click();
-    await expect(page).toHaveURL(/\/en\/library$/);
+    if (info.project.name === 'phone') {
+      // The reader hides the tab bar on phones: leave by the reader's back link.
+      await page.locator('.reader-bar').getByRole('link', { name: 'Back' }).click();
+      await expect(page).not.toHaveURL(/\/hadith\//);
+    } else {
+      await page
+        .getByRole('navigation', { name: 'Main' })
+        .last()
+        .getByRole('link', { name: 'Library' })
+        .click();
+      await expect(page).toHaveURL(/\/en\/library$/);
+    }
     const before = (await audioState(page)).time;
     await expect.poll(async () => (await audioState(page)).time).toBeGreaterThan(before);
   });
@@ -118,53 +127,41 @@ test.describe('audio', () => {
     await expect(mini.getByRole('button', { name: 'Retry' })).toHaveCount(0, { timeout: 20_000 });
   });
 
-  test('an ayah’s translation (never the Arabic) is read by the device voice without a recitation', async ({
+  test('a Qari recites a surah ayah by ayah, highlighting each, with a reciter picker and a fallback CDN', async ({
     page,
   }) => {
-    // A device with Arabic and English voices (the test browser has none): record what it is asked to say.
-    await page.addInitScript(() => {
-      const said: string[] = [];
-      (window as unknown as { __said: string[] }).__said = said;
-      const voices = [
-        { name: 'Test Arabic', lang: 'ar-SA', localService: true, default: false },
-        { name: 'Test English', lang: 'en-GB', localService: true, default: true },
-      ];
-      const fake = {
-        speaking: false,
-        getVoices: () => voices,
-        addEventListener() {},
-        removeEventListener() {},
-        cancel() {},
-        pause() {},
-        resume() {},
-        speak(u: SpeechSynthesisUtterance) {
-          said.push(u.text);
-          setTimeout(() => u.onstart?.(new Event('start') as never), 10);
-        },
-      };
-      Object.defineProperty(window, 'speechSynthesis', { value: fake });
-      // A plain voice object cannot be set on the real utterance class.
-      class FakeUtterance {
-        text: string;
-        voice: unknown = null;
-        lang = '';
-        rate = 1;
-        onstart: ((e: Event) => void) | null = null;
-        onend: ((e: Event) => void) | null = null;
-        onerror: ((e: Event) => void) | null = null;
-        constructor(text: string) {
-          this.text = text;
-        }
-      }
-      Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: FakeUtterance });
+    // The CDNs stand in for a half-second of silence; EveryAyah fails for ayah 3 of the second
+    // reciter, so that ayah must come from the Islamic Network CDN.
+    const silence = readFileSync(join(__dirname, 'fixtures/silence.mp3'));
+    const asked: string[] = [];
+    await page.context().route(/everyayah\.com|cdn\.islamic\.network/, (route) => {
+      const url = route.request().url();
+      asked.push(url);
+      if (url.endsWith('Parhizgar_48kbps/112003.mp3')) return route.fulfill({ status: 404 });
+      return route.fulfill({
+        status: 200,
+        headers: { 'content-type': 'audio/mpeg', 'access-control-allow-origin': '*' },
+        body: silence,
+      });
     });
     await page.goto('/en/quran/112', { waitUntil: 'networkidle' });
     await page.locator('#ayah-1').getByRole('button', { name: 'Listen' }).click();
     const mini = page.getByRole('region', { name: 'Audio player' });
-    await expect(mini.getByText(/Device voice/)).toBeVisible({ timeout: 15_000 });
-    const said = await page.evaluate(() => (window as unknown as { __said: string[] }).__said);
-    expect(said.join(' ')).toMatch(/Allah/);
-    expect(said.join(' ')).not.toMatch(/[\u0600-\u06FF]/);
-    await expect(mini.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await expect(mini.getByText(/Mishary Rashid Alafasy/)).toBeVisible();
+    await expect(page.locator('#ayah-1')).toHaveClass(/is-reciting/);
+    // It carries on by itself.
+    await expect(page.locator('#ayah-2')).toHaveClass(/is-reciting/, { timeout: 10_000 });
+    expect(asked).toContain('https://everyayah.com/data/Alafasy_128kbps/112001.mp3');
+    // Another reciter, from the player sheet.
+    await mini.getByRole('button', { name: 'Open player' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Audio player' });
+    await pick(sheet, 'Reciter', 'Shahriar Parhizgar');
+    await expect(sheet.getByText('Shahriar Parhizgar').first()).toBeVisible();
+    await expect(page.locator('#ayah-3')).toHaveClass(/is-reciting/, { timeout: 10_000 });
+    await expect
+      .poll(() => asked)
+      .toContain('https://cdn.islamic.network/quran/audio/48/ar.parhizgar/6224.mp3');
+    // The Arabic of the Quran is never read by a synthetic voice.
+    expect(asked.some((u) => u.includes('/tts'))).toBe(false);
   });
 });

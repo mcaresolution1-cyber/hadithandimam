@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Button, Input, Skeleton } from '@hl/ui';
+import { Picker } from '@hl/ui/client';
 import { translator, type Locale } from '@hl/shared';
 import { browserApi } from '@/lib/browser-api';
 import { useSession } from '../Session';
@@ -62,19 +63,13 @@ export function UsersAdmin({ locale }: { locale: Locale }) {
                   <div className="hl-muted">{u.email}</div>
                 </td>
                 <td>
-                  <select
-                    className="hl-input"
-                    aria-label={`${t('admin.role')}: ${u.email}`}
+                  <Picker
+                    label={`${t('admin.role')} · ${u.email}`}
                     value={u.role}
                     disabled={u.id === me?.id}
-                    onChange={(e) => void update(u.id, { role: e.target.value as 'reader' })}
-                  >
-                    {ROLES.map((r) => (
-                      <option key={r} value={r}>
-                        {t(`role.${r}`)}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(v) => void update(u.id, { role: v as 'reader' })}
+                    options={ROLES.map((r) => ({ value: r, label: t(`role.${r}`) }))}
+                  />
                 </td>
                 <td>
                   {u.id === me?.id ? null : (

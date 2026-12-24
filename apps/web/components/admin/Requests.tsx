@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { EmptyState, Skeleton } from '@hl/ui';
-import { Segmented } from '@hl/ui/client';
+import { Picker, Segmented } from '@hl/ui/client';
 import { translator, type Locale } from '@hl/shared';
 import { browserApi } from '@/lib/browser-api';
 import { useAct, useLoad } from './use';
@@ -61,18 +61,12 @@ export function RequestsAdmin({ locale }: { locale: Locale }) {
                 </td>
                 <td>{t('req.votes', { n: r.votes })}</td>
                 <td>
-                  <select
-                    className="hl-input"
-                    aria-label={t('admin.col.status')}
+                  <Picker
+                    label={t('admin.col.status')}
                     value={r.status}
-                    onChange={(e) => void move(r.id, e.target.value as S)}
-                  >
-                    {STATUSES.map((s) => (
-                      <option key={s} value={s}>
-                        {t(`req.status.${s}`)}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(v) => void move(r.id, v as S)}
+                    options={STATUSES.map((s) => ({ value: s, label: t(`req.status.${s}`) }))}
+                  />
                 </td>
               </tr>
             ))}

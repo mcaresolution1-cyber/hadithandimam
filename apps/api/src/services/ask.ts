@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { Meilisearch } from 'meilisearch';
 import { sql, visibleBook, type Db } from '@hl/db';
-import { DEV_LABEL, costUsd, type AiProvider, type Usage } from '@hl/ai';
+import { costUsd, type AiProvider, type Usage } from '@hl/ai';
 import { search } from '@hl/search';
 import {
   askCacheKey,
@@ -389,10 +389,11 @@ export function promptFor(question: string, passages: Passage[], previous?: stri
   return `${previous ? `Earlier question in this conversation: ${previous}\n\n` : ''}Question: ${question}\n\nPassages:\n\n${blocks.join('\n\n')}`;
 }
 
-const DEV_LINE: Record<AskLang, string> = {
-  en: 'No AI model is configured, so nothing here is written by a model. The passages that best match your question, quoted as they are:',
-  ur: 'کوئی AI ماڈل ترتیب نہیں دیا گیا، اس لیے یہاں کچھ بھی ماڈل کا لکھا ہوا نہیں۔ آپ کے سوال سے سب سے زیادہ ملتے متون، جوں کے توں:',
-  ar: 'لم يُضبط نموذج ذكاء اصطناعي، فلا شيء هنا من كتابة نموذج. أقرب النصوص إلى سؤالك، كما هي:',
+/** Keyless answers: a source-grounded synthesis that quotes the passages, never a model's words. */
+const SYNTHESIS_LINE: Record<AskLang, string> = {
+  en: 'Source-Grounded Synthesis: the passages that best match your question, quoted exactly as they appear in the sources. No AI model wrote this.',
+  ur: 'ماخذ پر مبنی خلاصہ: آپ کے سوال سے سب سے زیادہ ملتے متون، جیسے ماخذ میں ہیں ویسے ہی نقل کیے گئے۔ یہ کسی AI ماڈل کا لکھا ہوا نہیں۔',
+  ar: 'خلاصة مستندة إلى المصادر: أقرب النصوص إلى سؤالك، منقولة كما هي في مصادرها. لم يكتب هذا أي نموذج ذكاء اصطناعي.',
 };
 
 export interface Answer {
@@ -438,7 +439,7 @@ export async function answer(
       })),
     );
     return {
-      text: `${DEV_LABEL}\n${DEV_LINE[lang]}\n\n${quotes.join('\n\n')}`,
+      text: `${SYNTHESIS_LINE[lang]}\n\n${quotes.join('\n\n')}`,
       cited,
       dropped: [],
       noSource: false,

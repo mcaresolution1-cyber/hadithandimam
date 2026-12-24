@@ -7,7 +7,7 @@ import type { Storage } from '@hl/storage';
 import { rows } from '../lib/db.js';
 
 /** Entities text-to-speech may read. The Quran is never synthesised: recitation is human only. */
-export const TTS_ENTITIES = ['hadith'] as const;
+export const TTS_ENTITIES = ['hadith', 'dua'] as const;
 export type TtsEntity = (typeof TTS_ENTITIES)[number];
 
 const GAP_MS = 350;
@@ -24,6 +24,22 @@ export async function passageText(
   id: number,
   lang: TtsLang,
 ): Promise<string | null> {
+  if (entity === 'dua') {
+    if (lang === 'ar') {
+      const [d] = await rows<{ t: string | null }>(
+        db,
+        sql`select string_agg(seg->>'ar', ' ' order by ord) as t
+            from duas, jsonb_array_elements(segments) with ordinality as x(seg, ord) where id = ${id}`,
+      );
+      return d?.t?.trim() || null;
+    }
+    const [t] = await rows<{ text: string }>(
+      db,
+      sql`select text from translations where entity_type = 'dua' and entity_id = ${id} and lang = ${lang}
+          and review_status = 'approved' order by (origin = 'published') desc, translator limit 1`,
+    );
+    return t?.text?.trim() || null;
+  }
   if (entity !== 'hadith') return null;
   if (lang === 'ar') {
     const [h] = await rows<{ t: string | null }>(
@@ -91,11 +107,18 @@ export async function speakPassage(
   db: Db,
   storage: Storage,
   tts: TtsProvider,
-  p: { entity: TtsEntity; id: number; lang: TtsLang; createdBy?: string | null },
+  p: {
+    entity: TtsEntity;
+    id: number;
+    lang: TtsLang;
+    createdBy?: string | null;
+    /** A voice the provider offers; its default for the language otherwise. */
+    voice?: string;
+  },
 ): Promise<SpeakResult | null> {
   const text = await passageText(db, p.entity, p.id, p.lang);
   if (!text) return null;
-  const voice = tts.voice(p.lang);
+  const voice = tts.voice(p.lang, p.voice);
   const textHash = textSha256(text);
   const [hit] = await rows<{ id: number; duration_s: number; timings: unknown[] }>(
     db,
@@ -118,7 +141,7 @@ export async function speakPassage(
   let ms = 0;
   let costUsd = 0;
   for (const [i, s] of segs.entries()) {
-    const out = await tts.synthesize(s.text, p.lang);
+    const out = await tts.synthesize(s.text, p.lang, voice.id);
     costUsd += out.costUsd;
     const w = parseWav(out.wav);
     fmt ??= w;
@@ -161,7 +184,7 @@ export async function speakPassage(
     })
     .onConflictDoNothing()
     .returning({ id: schema.audioTracks.id });
-  if (tts.kind !== 'espeak')
+  if (!tts.free && tts.kind !== 'espeak')
     await db.insert(schema.aiJobs).values({
       kind: 'tts',
       model: voice.id,

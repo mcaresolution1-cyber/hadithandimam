@@ -2,22 +2,43 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Settings2 } from 'lucide-react';
+import { Settings2, Type } from 'lucide-react';
 import { Button } from '@hl/ui';
-import { BottomSheet, Segmented } from '@hl/ui/client';
+import { BottomSheet, Segmented, Slider as IosSlider } from '@hl/ui/client';
 import { translator, type Locale } from '@hl/shared';
 import { usePrefs } from './Prefs';
 import { ThemeSwitch } from './ThemeSwitch';
 
 /** "Aa" button opening the reading settings: languages, view, size, theme. */
-export function ReaderControls({ locale, quran = false }: { locale: Locale; quran?: boolean }) {
+export function ReaderControls({
+  locale,
+  quran = false,
+  variant = 'icon',
+}: {
+  locale: Locale;
+  quran?: boolean;
+  /** `pill`: an "Aa" action with a label, for the reading pill. */
+  variant?: 'icon' | 'pill';
+}) {
   const t = translator(locale);
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button icon variant="ghost" aria-label={t('reader.view')} onClick={() => setOpen(true)}>
-        <Settings2 size={20} strokeWidth={1.5} aria-hidden />
-      </Button>
+      {variant === 'pill' ? (
+        <button
+          type="button"
+          className="pill-act"
+          aria-label={t('reader.view')}
+          onClick={() => setOpen(true)}
+        >
+          <Type size={20} strokeWidth={1.5} aria-hidden />
+          <span>Aa</span>
+        </button>
+      ) : (
+        <Button icon variant="ghost" aria-label={t('reader.view')} onClick={() => setOpen(true)}>
+          <Settings2 size={20} strokeWidth={1.5} aria-hidden />
+        </Button>
+      )}
       <BottomSheet open={open} onClose={() => setOpen(false)} title={t('reader.view')}>
         <ReadingSettings locale={locale} quran={quran} />
       </BottomSheet>
@@ -82,6 +103,7 @@ export function ReadingSettings({ locale, quran = false }: { locale: Locale; qur
       </h3>
       <Slider
         id="hl-size"
+        label={t('reader.textSize')}
         value={prefs.scale}
         min={0.7}
         max={1.6}
@@ -92,6 +114,7 @@ export function ReadingSettings({ locale, quran = false }: { locale: Locale; qur
         <label htmlFor="hl-size-ar">{t('lang.ar')}</label>
         <Slider
           id="hl-size-ar"
+          label={t('lang.ar')}
           value={prefs.scaleAr}
           min={0.7}
           max={1.6}
@@ -100,6 +123,7 @@ export function ReadingSettings({ locale, quran = false }: { locale: Locale; qur
         <label htmlFor="hl-size-ur">{t('lang.ur')}</label>
         <Slider
           id="hl-size-ur"
+          label={t('lang.ur')}
           value={prefs.scaleUr}
           min={0.7}
           max={1.6}
@@ -108,6 +132,7 @@ export function ReadingSettings({ locale, quran = false }: { locale: Locale; qur
         <label htmlFor="hl-size-en">{t('lang.en')}</label>
         <Slider
           id="hl-size-en"
+          label={t('lang.en')}
           value={prefs.scaleEn}
           min={0.7}
           max={1.6}
@@ -116,6 +141,7 @@ export function ReadingSettings({ locale, quran = false }: { locale: Locale; qur
         <label htmlFor="hl-leading">{t('reader.lineSpacing')}</label>
         <Slider
           id="hl-leading"
+          label={t('reader.lineSpacing')}
           value={prefs.leading}
           min={0.85}
           max={1.4}
@@ -164,29 +190,36 @@ export function ReadingSettings({ locale, quran = false }: { locale: Locale; qur
   );
 }
 
+/** Size slider with a live percentage pill beside it. */
 function Slider({
   id,
   value,
   min,
   max,
   onChange,
+  label,
 }: {
   id: string;
+  label: string;
   value: number;
   min: number;
   max: number;
   onChange: (v: number) => void;
 }) {
+  const pct = `${Math.round(value * 100)}%`;
   return (
-    <input
-      id={id}
-      type="range"
-      min={min}
-      max={max}
-      step={0.05}
-      value={value}
-      onChange={(e) => onChange(Number(e.target.value))}
-      style={{ width: '100%', accentColor: 'var(--hl-primary)' }}
-    />
+    <div className="hl-slider-row">
+      <IosSlider
+        id={id}
+        value={value}
+        min={min}
+        max={max}
+        step={0.05}
+        label={label}
+        valueText={pct}
+        onChange={onChange}
+      />
+      <span className="hl-slider-pill hl-tabular">{pct}</span>
+    </div>
   );
 }

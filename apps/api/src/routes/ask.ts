@@ -64,7 +64,9 @@ const AskAnswer = z
     sources: z.array(Source).describe('Every passage retrieved and given to the model'),
     noSource: z.boolean(),
     ruling: z.boolean().describe('The question asks for a ruling: show the no-fatwa notice'),
-    dev: z.boolean().describe('Answered by the labelled dev fallback (no AI key)'),
+    dev: z
+      .boolean()
+      .describe('A source-grounded synthesis: passages quoted verbatim, no AI model (no AI key)'),
     model: z.string().nullable(),
     cached: z.boolean(),
     feedback: z.number().nullable(),
@@ -162,7 +164,7 @@ export const askRoutes: FastifyPluginAsync<AskRouteOptions> = async (app, o) => 
         operationId: 'ask',
         summary: 'Ask the library: an answer only from retrieved passages, with citations',
         description:
-          'Hybrid retrieval (keyword + semantic) over hadith and PDF pages, then an answer written only from those passages. Citations the model makes to passages it was not given are removed; with no relevant passage, or no valid citation, `noSource` is true and there is no answer. Without an AI key (`dev: true`) the answer quotes the best-matching sentence of each top passage verbatim instead. Questions asking for a ruling get sources and the no-fatwa notice. Guests may ask (rate-limited per IP); signed-in readers keep history.',
+          'Hybrid retrieval (keyword + semantic) over hadith and PDF pages, then an answer written only from those passages. Citations the model makes to passages it was not given are removed; with no relevant passage, or no valid citation, `noSource` is true and there is no answer. Without an AI key (`dev: true`, a Source-Grounded Synthesis) the answer quotes the best-matching sentence of each top passage verbatim instead. Questions asking for a ruling get sources and the no-fatwa notice. Guests may ask (rate-limited per IP); signed-in readers keep history.',
         body: z.object({
           question: z.string().trim().min(3).max(500),
           conversationId: z.uuid().optional(),

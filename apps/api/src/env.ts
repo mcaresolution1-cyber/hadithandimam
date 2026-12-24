@@ -53,8 +53,18 @@ const envSchema = z.object({
   GEMINI_MODEL: z.string().optional(),
   EMBEDDING_MODEL: z.string().optional(),
   EMBEDDING_DIM: z.coerce.number().int().default(768),
-  /** Text-to-speech: gemini (TTS_API_KEY or GEMINI_API_KEY), espeak, or dev (eSpeak outside production). */
-  TTS_PROVIDER: z.enum(['gemini', 'espeak', 'dev', 'off']).default('dev'),
+  /**
+   * Text-to-speech: edge (free Microsoft neural voices, no key), gemini (TTS_API_KEY or
+   * GEMINI_API_KEY), espeak, or dev (eSpeak outside production). The Docker stack uses edge.
+   */
+  TTS_PROVIDER: z.enum(['edge', 'gemini', 'espeak', 'dev', 'off']).default('dev'),
+  /** Offline fallback voice: the piper binary and a voice model (.onnx) per language. */
+  PIPER_BIN: z.string().optional(),
+  PIPER_VOICE_AR: z.string().optional(),
+  PIPER_VOICE_UR: z.string().optional(),
+  PIPER_VOICE_EN: z.string().optional(),
+  /** Outbound proxy, if the server reaches the internet through one (used by Edge voices). */
+  HTTPS_PROXY: z.string().optional(),
   TTS_API_KEY: z.string().optional(),
   TTS_MODEL: z.string().optional(),
   /** USD per day across reader-triggered AI calls (page translation, speech, Ask). */

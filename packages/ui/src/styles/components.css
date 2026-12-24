@@ -211,6 +211,38 @@ textarea.hl-input {
   color: var(--hl-ink);
   box-shadow: var(--hl-shadow);
 }
+/* Single choice: equal segments and one thumb that slides to the chosen one. */
+.hl-segmented--slide {
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--hl-surface-muted);
+  border-color: transparent;
+}
+.hl-segmented--slide button {
+  position: relative;
+  z-index: 1;
+}
+.hl-segmented--slide button[aria-pressed='true'] {
+  background: transparent;
+  box-shadow: none;
+  font-weight: 600;
+}
+.hl-segmented__thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: calc((100% - 6px) / var(--n));
+  inset-inline-start: calc(3px + (100% - 6px) / var(--n) * var(--i));
+  border-radius: var(--hl-radius-pill);
+  background: var(--hl-surface-raised);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  transition: inset-inline-start 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-theme='dark'] .hl-segmented__thumb {
+  background: color-mix(in srgb, var(--hl-primary) 28%, var(--hl-surface-raised));
+}
 
 /* ---- Chips and badges ------------------------------------------------ */
 .hl-chip {
@@ -550,13 +582,27 @@ a.hl-row:hover {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   padding-bottom: env(safe-area-inset-bottom);
-  background: color-mix(in srgb, var(--hl-surface) 95%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--hl-glass);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
   border-top: 1px solid var(--hl-hairline);
+  transition: transform var(--hl-motion-slow) var(--hl-motion-ease);
 }
 .hl-bottomnav .hl-navitem {
   border-radius: 0;
-  min-height: 56px;
+  min-height: 60px;
+  gap: 3px;
+  font-size: 10px;
+  letter-spacing: 0.01em;
+}
+.hl-bottomnav .hl-navitem svg {
+  stroke-width: 1.5;
+}
+.hl-bottomnav .hl-navitem[aria-current='page'] {
+  color: var(--hl-primary);
+}
+.hl-bottomnav .hl-navitem[aria-current='page'] svg {
+  fill: var(--hl-primary-soft);
 }
 .hl-bottomnav .hl-navitem[aria-current='page'] {
   background: none;
@@ -567,28 +613,45 @@ a.hl-row:hover {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(18, 17, 15, 0.4);
+  background: rgba(10, 12, 11, 0.32);
   animation: hl-fade var(--hl-motion-base) var(--hl-motion-ease);
+}
+/* Sheets sit above modals, so a picker opened from a dialog shows on top of it. */
+.hl-scrim--sheet {
+  z-index: 52;
 }
 .hl-sheet {
   position: fixed;
   inset-inline: 0;
   bottom: 0;
-  z-index: 51;
+  z-index: 53;
   max-height: 85dvh;
   overflow: auto;
   padding: var(--hl-space-2) var(--hl-space-5) calc(var(--hl-space-5) + env(safe-area-inset-bottom));
-  background: var(--hl-surface);
-  border-radius: var(--hl-radius-lg) var(--hl-radius-lg) 0 0;
+  /* Frosted glass over the page, like an iOS sheet. */
+  background: var(--hl-glass);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border-radius: 22px 22px 0 0;
   border-top: 1px solid var(--hl-hairline);
+  box-shadow: var(--hl-shadow-float);
   animation: hl-rise var(--hl-motion-slow) var(--hl-motion-ease);
 }
 .hl-sheet__handle {
   width: 36px;
-  height: 4px;
-  margin: 0 auto var(--hl-space-4);
-  border-radius: 2px;
-  background: var(--hl-hairline);
+  height: 5px;
+  margin: 0 auto var(--hl-space-3);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--hl-ink) 22%, transparent);
+  touch-action: none;
+  cursor: grab;
+  /* A taller invisible grab area around the pill. */
+  box-shadow: 0 0 0 10px transparent;
+}
+.hl-sheet__title {
+  margin: 0 0 var(--hl-space-3);
+  font: 600 17px/1.3 var(--hl-font-ui);
+  text-align: center;
 }
 @media (min-width: 900px) {
   /* A slide-over panel at the inline end, full height. */
@@ -834,4 +897,212 @@ html[data-view='interlinear'] .hl-hadith-card__tr {
 }
 [dir='rtl'] .hl-sheet {
   --hl-slide-from: -24px;
+}
+
+/* ---- iOS-style controls ------------------------------------------------ */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.tabular,
+time,
+.hl-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Picker: a pill showing the choice; the list opens in a sheet. */
+.hl-picker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hl-space-2);
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 14px;
+  border: 1px solid var(--hl-hairline);
+  border-radius: 12px;
+  background: var(--hl-surface);
+  color: var(--hl-ink);
+  font: 500 15px var(--hl-font-ui);
+  cursor: pointer;
+  text-align: start;
+  transition: transform var(--hl-motion-fast) var(--hl-motion-ease);
+}
+.hl-picker:active {
+  transform: scale(0.985);
+}
+.hl-picker__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hl-picker__chev {
+  flex: none;
+  color: var(--hl-ink-muted);
+}
+.hl-picker__native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.hl-picker__search {
+  width: 100%;
+  margin-bottom: var(--hl-space-3);
+  border-radius: 12px;
+  background: var(--hl-surface-muted);
+  border-color: transparent;
+}
+.hl-picker__list {
+  max-height: 60dvh;
+  overflow: auto;
+}
+
+/* Inset grouped list: one rounded card, hairlines between rows. */
+.hl-grouped {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--hl-surface);
+  border-radius: 16px;
+  box-shadow: var(--hl-shadow);
+  overflow: hidden;
+}
+.hl-grouped > li + li {
+  border-top: 1px solid var(--hl-hairline);
+}
+.hl-grouped__row {
+  display: flex;
+  align-items: center;
+  gap: var(--hl-space-3);
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--hl-ink);
+  font: 400 16px var(--hl-font-ui);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--hl-motion-fast) var(--hl-motion-ease),
+    background var(--hl-motion-fast);
+}
+.hl-grouped__row:active {
+  transform: scale(0.985);
+  background: var(--hl-surface-muted);
+}
+.hl-grouped__main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.hl-grouped__main small {
+  color: var(--hl-ink-muted);
+  font-size: 13px;
+}
+.hl-grouped__chev {
+  flex: none;
+  color: var(--hl-ink-tertiary);
+}
+.hl-check {
+  flex: none;
+  color: var(--hl-primary);
+}
+
+/* Slider: 4px track, filled to the value, 22px thumb. */
+.hl-slider {
+  position: relative;
+  height: 28px;
+  min-width: 80px;
+  flex: 1;
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+}
+.hl-slider__track {
+  position: absolute;
+  inset-inline: 0;
+  top: 12px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--hl-surface-muted);
+  overflow: hidden;
+}
+.hl-slider__fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--pct);
+  background: var(--hl-primary);
+}
+.hl-slider__thumb {
+  position: absolute;
+  top: 3px;
+  inset-inline-start: clamp(0px, calc(var(--pct) - 11px), calc(100% - 22px));
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.2),
+    0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  transition: transform var(--hl-motion-fast);
+}
+.hl-slider.is-drag .hl-slider__thumb {
+  transform: scale(1.12);
+}
+.hl-slider:focus-visible .hl-slider__thumb {
+  box-shadow:
+    0 0 0 3px var(--hl-focus),
+    0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* Switch: 42 x 24, teal when on. */
+.hl-toggle {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--hl-ink) 18%, var(--hl-surface-muted));
+  cursor: pointer;
+  transition: background var(--hl-motion-base) var(--hl-motion-ease);
+}
+.hl-toggle[aria-checked='true'] {
+  background: var(--hl-primary);
+}
+.hl-toggle__knob {
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform var(--hl-motion-base) cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hl-toggle[aria-checked='true'] .hl-toggle__knob {
+  transform: translateX(18px);
+}
+[dir='rtl'] .hl-toggle[aria-checked='true'] .hl-toggle__knob {
+  transform: translateX(-18px);
+}
+.hl-toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.hl-picker:disabled,
+.hl-grouped__row:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

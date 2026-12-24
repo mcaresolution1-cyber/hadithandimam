@@ -2,6 +2,7 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import etag from '@fastify/etag';
+import { responseCache } from './lib/cache.js';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import swagger from '@fastify/swagger';
@@ -41,7 +42,13 @@ import { pdfRoutes } from './routes/pdf.js';
 import { pdfAdminRoutes } from './routes/pdf-admin.js';
 import multipart from '@fastify/multipart';
 import { createStorage, type Storage } from '@hl/storage';
-import { createAiProvider, createTtsProvider, type AiProvider, type TtsProvider } from '@hl/ai';
+import {
+  createAiProvider,
+  createFallbackTts,
+  createTtsProvider,
+  type AiProvider,
+  type TtsProvider,
+} from '@hl/ai';
 import type { JobQueue } from './lib/jobs.js';
 import { createPushSender, type PushSender } from './notify/push.js';
 import { Meilisearch } from 'meilisearch';
@@ -72,6 +79,8 @@ export interface AppDeps {
   ai?: AiProvider | null;
   /** Defaults to TTS_PROVIDER (eSpeak NG dev voice outside production; null when off). */
   tts?: TtsProvider | null;
+  /** The local engine tried when `tts` fails; defaults to Piper or eSpeak (see createFallbackTts). */
+  ttsFallback?: TtsProvider | null;
 }
 
 export function meiliFromEnv(env: Env): Meilisearch | null {
@@ -107,6 +116,7 @@ export async function buildApp({
   storage,
   ai,
   tts,
+  ttsFallback,
 }: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
     logger: logger ? { level: env.NODE_ENV === 'production' ? 'info' : 'debug' } : false,
@@ -319,6 +329,13 @@ export async function buildApp({
             NODE_ENV: env.NODE_ENV,
           },
         };
+        const rc = responseCache(redis);
+        // Any successful write by an editor or contributor may change what readers see: start a
+        // new cache generation so nothing stale is served.
+        v1.addHook('onResponse', async (req, reply) => {
+          if (req.method === 'GET' || req.method === 'HEAD' || reply.statusCode >= 400) return;
+          if (/^\/v1\/(admin|contrib)\//.test(req.url)) await rc.invalidate();
+        });
         await v1.register(authPlugin, { db, env, origins });
         await v1.register(authRoutes, {
           db,
@@ -355,6 +372,12 @@ export async function buildApp({
             db,
             storage: files,
             tts: tts === undefined ? createTtsProvider(env) : tts,
+            ttsFallback:
+              ttsFallback === undefined
+                ? tts === undefined
+                  ? createFallbackTts(env)
+                  : null
+                : ttsFallback,
             jobs: jobs ?? null,
             env: cfg.env,
             aiDailyBudget: env.AI_DAILY_BUDGET,
@@ -368,7 +391,7 @@ export async function buildApp({
             reviewThreshold,
           });
         }
-        await v1.register(libraryRoutes, { db, cfg });
+        await v1.register(libraryRoutes, { db, cfg, cache: rc });
         await v1.register(quranRoutes, { db, cfg });
         const searchEngine = meili === undefined ? meiliFromEnv(env) : meili;
         await v1.register(searchRoutes, {

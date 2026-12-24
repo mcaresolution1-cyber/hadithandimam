@@ -20,14 +20,16 @@ const withSerwist = withSerwistInit({
  * self-hosted, the API is proxied under /api), so the policy names no other host. Next's inline
  * bootstrap scripts need 'unsafe-inline' for script-src unless every page is rendered per request
  * with a nonce, which would end static caching; object-src, base-uri, form-action and
- * frame-ancestors are locked down instead. See docs/deployment.md.
+ * frame-ancestors are locked down instead. Quran recitations stream straight from the free
+ * EveryAyah and Islamic Network CDNs (media only). See docs/deployment.md.
  */
+const QARI_HOSTS = 'https://everyayah.com https://cdn.islamic.network';
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
-  "media-src 'self' blob:",
+  `media-src 'self' blob: ${QARI_HOSTS}`,
   "font-src 'self' data:",
   "connect-src 'self'",
   "worker-src 'self'",
@@ -44,7 +46,8 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   {
     key: 'Permissions-Policy',
-    value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+    // Geolocation for this site only (prayer times and Qibla ask before using it).
+    value: 'camera=(), microphone=(), geolocation=(self), payment=(), usb=(), interest-cohort=()',
   },
 ];
 /*
@@ -61,6 +64,12 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   transpilePackages: ['@hl/shared', '@hl/ui', '@hl/api-client'],
   poweredByHeader: false,
+  experimental: {
+    // Keep visited and prefetched pages in the browser's router cache, so moving between the
+    // five tabs (and back to a chapter) shows the page at once instead of waiting for the server.
+    // The page refreshes in the background when the cached copy is older than this.
+    staleTimes: { dynamic: 180, static: 600 },
+  },
   // Lint runs in CI via the root ESLint config.
   eslint: { ignoreDuringBuilds: true },
   // The browser reaches the API through /api/v1 on the web origin: app/api/v1/[...path]/route.ts

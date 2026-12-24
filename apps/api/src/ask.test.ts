@@ -3,13 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { seedBase, sql, type Db } from '@hl/db';
 import { freshDatabase } from '@hl/db/testing';
 import { buildHadithChunks, embedChunks, importThaqalayn } from '@hl/data';
-import {
-  DEV_LABEL,
-  devProvider,
-  hashEmbedding,
-  type AiProvider,
-  type GenerateRequest,
-} from '@hl/ai';
+import { devProvider, hashEmbedding, type AiProvider, type GenerateRequest } from '@hl/ai';
 import { buildApp } from './app.js';
 import { loadEnv } from './env.js';
 
@@ -193,10 +187,12 @@ describe('ask', () => {
     expect(a.sources[0]).toMatchObject({ entityType: 'hadith', entityId: topic.hadithId, ref: 1 });
   });
 
-  it('labels the dev fallback and never presents it as an answer from a model', async () => {
+  it('labels the keyless answer a source-grounded synthesis, never an answer from a model', async () => {
     const a = (await ask({ question: question() }, undefined, dev)).json();
     expect(a.dev).toBe(true);
-    expect(a.answer.startsWith(DEV_LABEL)).toBe(true);
+    expect(a.answer.startsWith('Source-Grounded Synthesis:')).toBe(true);
+    expect(a.answer).toContain('No AI model wrote this.');
+    expect(a.answer).not.toMatch(/dev|fallback/i);
     expect(a.citations.length).toBeGreaterThan(0);
   });
 

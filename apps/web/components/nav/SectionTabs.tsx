@@ -33,15 +33,25 @@ export function SectionTabs({ locale, group }: { locale: Locale; group: keyof ty
   const t = translator(locale);
   const path = usePathname() ?? '';
   const base = `/${locale}`;
+  const items = GROUPS[group];
+  const index = items.findIndex(
+    (g) => path === `${base}${g.path}` || path.startsWith(`${base}${g.path}/`),
+  );
   return (
-    <nav className="section-tabs" aria-label={t('nav.sections')}>
-      {GROUPS[group].map((g) => {
+    <nav
+      className="section-tabs"
+      aria-label={t('nav.sections')}
+      style={{ ['--n' as string]: items.length, ['--i' as string]: index }}
+    >
+      {index >= 0 ? <span className="section-tabs__thumb" aria-hidden /> : null}
+      {items.map((g) => {
         const href = `${base}${g.path}`;
         const current = path === href || path.startsWith(`${href}/`);
         return (
           <Link
             key={g.path}
             href={href}
+            prefetch
             className="section-tabs__item"
             aria-current={current ? 'page' : undefined}
           >
