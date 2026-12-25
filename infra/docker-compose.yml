@@ -1,0 +1,139 @@
+# Local full stack. `docker compose -f infra/docker-compose.yml up -d` from the repo root.
+# For day-to-day development run only the data services (`pnpm infra:up`) and the apps with `pnpm dev`.
+name: hadith-library
+
+x-app-env: &app-env
+  # The local stack runs in development mode: dev secrets are accepted, keyed services use their
+  # labelled dev fallbacks and cookies work over plain http://localhost. The production override
+  # (docker-compose.prod.yml) sets NODE_ENV=production and requires real secrets.
+  NODE_ENV: development
+  APP_NAME: ${APP_NAME:-Hadith Library}
+  DATABASE_URL: postgres://hl:hl@postgres:5432/hl
+  REDIS_URL: redis://redis:6379
+  MEILI_HOST: http://meilisearch:7700
+  MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-dev-master-key-change-me-0123456789}
+  S3_ENDPOINT: http://s3:8333
+  S3_REGION: auto
+  S3_BUCKET: hl-files
+  S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-dev}
+  S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-dev}
+  AUTH_SECRET: ${AUTH_SECRET:-dev-only-secret-change-me-at-least-32-chars}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: hl
+      POSTGRES_PASSWORD: hl
+      POSTGRES_DB: hl
+    ports: ['5432:5432']
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U hl -d hl']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--appendonly', 'yes']
+    ports: ['6379:6379']
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      retries: 20
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.11
+    environment:
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-dev-master-key-change-me-0123456789}
+      MEILI_NO_ANALYTICS: 'true'
+      MEILI_ENV: development
+    ports: ['7700:7700']
+    volumes: [meilidata:/meili_data]
+    healthcheck:
+      test: ['CMD', 'curl', '-sf', 'http://localhost:7700/health']
+      interval: 5s
+      retries: 20
+
+  # S3-compatible object store for local dev (Cloudflare R2 in production).
+  # SeaweedFS is used because the official MinIO images are no longer published on Docker Hub.
+  # No identities are configured, so local S3 accepts any access key: dev only.
+  s3:
+    image: chrislusf/seaweedfs:3.97
+    command: ['server', '-dir=/data', '-s3', '-s3.port=8333', '-master.volumeSizeLimitMB=1024']
+    ports: ['8333:8333']
+    volumes: [s3data:/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:9333/cluster/status >/dev/null']
+      interval: 5s
+      retries: 30
+
+  # Creates the bucket once the store is up.
+  s3-init:
+    image: chrislusf/seaweedfs:3.97
+    depends_on: { s3: { condition: service_healthy } }
+    entrypoint:
+      [
+        '/bin/sh',
+        '-c',
+        "sleep 3; echo 's3.bucket.create -name hl-files' | weed shell -master=s3:9333",
+      ]
+    restart: 'no'
+
+  migrate:
+    build: { context: .., dockerfile: packages/db/Dockerfile }
+    environment: *app-env
+    depends_on: { postgres: { condition: service_healthy } }
+    restart: 'no'
+    profiles: [app]
+
+  api:
+    build: { context: .., dockerfile: apps/api/Dockerfile }
+    environment: *app-env
+    ports: ['4000:4000']
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    profiles: [app]
+
+  workers:
+    build: { context: .., dockerfile: apps/workers/Dockerfile }
+    environment: *app-env
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    profiles: [app]
+
+  web:
+    build: { context: .., dockerfile: apps/web/Dockerfile }
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      API_URL: http://api:4000
+      ANDROID_PACKAGE: ${ANDROID_PACKAGE:-}
+      ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
+    ports: ['3000:3000']
+    depends_on: [api]
+    profiles: [app]
+
+  caddy:
+    image: caddy:2-alpine
+    # CI moves HTTPS off 443, which hosted runners sometimes already use.
+    ports: ['80:80', '${CADDY_HTTPS_PORT:-443}:443']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on: [api, web]
+    profiles: [app]
+
+volumes:
+  pgdata:
+  redisdata:
+  meilidata:
+  s3data:
+  caddydata:

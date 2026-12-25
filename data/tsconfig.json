@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "rootDir": "importers", "outDir": "dist" },
+  "include": ["importers"]
+}

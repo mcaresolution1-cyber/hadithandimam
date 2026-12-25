@@ -1,0 +1,12 @@
+# Local: http://localhost (web) and http://localhost/v1 (api).
+# On the VPS replace :80 with the API domain, e.g. api.example.org, and Caddy fetches TLS automatically.
+:80 {
+	encode zstd gzip
+	@api path /v1/* /health /docs*
+	handle @api {
+		reverse_proxy api:4000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

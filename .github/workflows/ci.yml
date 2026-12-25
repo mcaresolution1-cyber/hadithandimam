@@ -1,0 +1,128 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_USER: hl, POSTGRES_PASSWORD: hl, POSTGRES_DB: hl }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U hl" --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+      meilisearch:
+        image: getmeili/meilisearch:v1.11
+        env: { MEILI_MASTER_KEY: ci-master-key-0123456789abcdef, MEILI_NO_ANALYTICS: 'true' }
+        ports: ['7700:7700']
+    env:
+      DATABASE_URL: postgres://hl:hl@localhost:5432/hl
+      TEST_DATABASE_URL: postgres://hl:hl@localhost:5432/hl_test
+      REDIS_URL: redis://localhost:6379
+      MEILI_HOST: http://localhost:7700
+      MEILI_MASTER_KEY: ci-master-key-0123456789abcdef
+      # The backup test needs pg_dump/pg_restore of the server's major version.
+      PG_BIN: /usr/lib/postgresql/16/bin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - name: PDF, audio and backup tools (poppler, Tesseract with Arabic, Urdu and Persian; ffmpeg, eSpeak NG; PostgreSQL 16 client)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-ara tesseract-ocr-urd tesseract-ocr-fas ffmpeg espeak-ng postgresql-common
+          # The PostgreSQL 16 client comes from the PostgreSQL project's apt repository (PGDG),
+          # set up with its own script: newer Ubuntu releases only package newer majors.
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq --no-install-recommends postgresql-client-16
+          /usr/lib/postgresql/16/bin/pg_dump --version
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Cache CAMeL Tools (virtualenv and calima-msa-r13 data)
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/.venv
+            data/raw/camel
+          key: camel-${{ runner.os }}-py3.13-${{ hashFiles('data/python/requirements.txt') }}
+      - name: CAMeL Tools for the dictionary tests
+        run: bash data/python/setup.sh
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  # The production images build from a clean checkout (the acceptance check for
+  # `docker compose --profile app up`). Nothing is pushed.
+  images:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dockerfile:
+          [
+            packages/db/Dockerfile,
+            apps/api/Dockerfile,
+            apps/workers/Dockerfile,
+            apps/web/Dockerfile,
+          ]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ${{ matrix.dockerfile }}
+        run: docker build -f ${{ matrix.dockerfile }} .
+      - name: Production compose file is valid
+        if: matrix.dockerfile == 'apps/api/Dockerfile'
+        run: |
+          printf '%s\n' APP_NAME=x WEB_URL=https://example.org API_URL=https://api.example.org \
+            POSTGRES_PASSWORD=x MEILI_MASTER_KEY=x S3_ENDPOINT=https://r2.example.org S3_BUCKET=b \
+            S3_ACCESS_KEY_ID=x S3_SECRET_ACCESS_KEY=x AUTH_SECRET=x SMTP_HOST=smtp.example.org \
+            MAIL_FROM=noreply@example.org API_DOMAIN=api.example.org ACME_EMAIL=ops@example.org > /tmp/env.ci
+          docker compose -f infra/docker-compose.yml -f infra/docker-compose.prod.yml --env-file /tmp/env.ci --profile app config --quiet
+
+  # Spec §13: `docker compose up` brings up the whole stack and the dev seed runs cleanly.
+  stack:
+    runs-on: ubuntu-latest
+    env:
+      # Port 443 is sometimes taken on hosted runners; the checks below use plain HTTP.
+      CADDY_HTTPS_PORT: '8443'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the full stack
+        run: docker compose -f infra/docker-compose.yml --profile app up -d --build
+      - name: Seed roles, sources and the fixture book
+        run: docker compose -f infra/docker-compose.yml --profile app run --rm migrate pnpm seed:dev
+      - name: API, web and the Caddy proxy answer
+        run: |
+          wait_for() { for i in $(seq 1 60); do curl -sf -o /dev/null "$1" && return 0; sleep 3; done; echo "no answer from $1"; return 1; }
+          wait_for http://localhost:4000/health
+          curl -sf http://localhost:4000/health
+          wait_for http://localhost:3000/en
+          for path in /en /ur /en/library /en/sources /en/search?q=test /en/signin /en/welcome; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$path"); echo "$code $path"
+            [ "$code" = 200 ] || exit 1
+          done
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/en/hadith/999999999)" = 404 ]
+          curl -sf http://localhost/health > /dev/null
+          curl -sf http://localhost/en > /dev/null
+          curl -sf http://localhost:3000/api/v1/session | grep -q '"user":null'
+      - name: Workers are healthy
+        run: |
+          for i in $(seq 1 40); do
+            s=$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose -f infra/docker-compose.yml --profile app ps -q workers)")
+            echo "workers: $s"; [ "$s" = healthy ] && exit 0; sleep 3
+          done
+          exit 1
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -f infra/docker-compose.yml --profile app logs --tail 80
+      - name: Stop
+        if: always()
+        run: docker compose -f infra/docker-compose.yml --profile app down -v

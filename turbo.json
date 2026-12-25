@@ -1,0 +1,33 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalPassThroughEnv": ["NEXT_TELEMETRY_DISABLED", "TURBO_TELEMETRY_DISABLED"],
+  "globalEnv": ["NODE_ENV", "APP_NAME", "DATABASE_URL", "REDIS_URL", "NEXT_PUBLIC_API_URL"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {},
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "env": [
+        "DATABASE_URL",
+        "TEST_DATABASE_URL",
+        "REDIS_URL",
+        "MEILI_HOST",
+        "S3_TEST_ENDPOINT",
+        "CAMEL_PYTHON",
+        "CAMELTOOLS_DATA",
+        "PG_BIN"
+      ],
+      "passThroughEnv": ["MEILI_MASTER_KEY"]
+    }
+  }
+}

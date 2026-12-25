@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI.2>
+   <teiHeader type="text" status="new">
+      <fileDesc>
+         <titleStmt>
+            <title>An Arabic-English Lexicon</title>
+            <title>
+               <foreign lang="ar">ق</foreign>
+            </title>
+            <author>Edward William Lane</author>
+            <funder n="org:USDeptEd">The U.S. Department of Education</funder>
+            <funder n="org:MaxPlanck">The Max Planck Society</funder>
+         </titleStmt>
+         <publicationStmt>
+            <publisher>Trustees of Tufts University</publisher>
+            <pubPlace>Medford, MA</pubPlace>
+            <authority>Perseus Project</authority>
+            <availability status="free">
+               <p>This text may be freely distributed, subject to the following
+                                            restrictions:</p>
+               <list>
+                  <item>You credit Perseus, as follows, whenever you use the document:
+                                                <quote>Text provided by Perseus Digital Library, with funding from The U.S. Department of Education and The Max Planck Society.</quote>
+                  </item>
+                  <item>You leave this availability statement intact.</item>
+                  <item>You offer Perseus any modifications you make.</item>
+               </list>
+            </availability>
+         </publicationStmt>
+         <notesStmt>
+            <note anchored="yes" place="unspecified">Additional XML cleanup by Alpheios Technical Services, LLC.</note>
+         </notesStmt>
+         <sourceDesc>
+            <listBibl>
+               <biblStruct>
+                  <analytic/>
+                  <monogr>
+                     <title>An Arabic-English Lexicon</title>
+                     <imprint>
+                        <pubPlace>London</pubPlace>
+                        <publisher>Williams and Norgate</publisher>
+                        <date>1863</date>
+                     </imprint>
+                  </monogr>
+               </biblStruct>
+            </listBibl>
+         </sourceDesc>
+      </fileDesc>
+      <encodingDesc>
+         <refsDecl doctype="TEI.2">
+            <state unit="entry"/>
+         </refsDecl>
+         <refsDecl doctype="TEI.2">
+            <state n="chunk" unit="root"/>
+            <state unit="entry"/>
+         </refsDecl>
+      </encodingDesc>
+      <profileDesc>
+         <langUsage default="NO">
+            <language id="en">
+                                        English
+                                    </language>
+            <language id="ar">
+                                        Arabic
+                                    </language>
+            <language id="xlar">
+                                        Transliterated Arabic
+                                    </language>
+            <language id="greek">
+                                        Greek
+                                    </language>
+            <language id="la">
+                                        Latin
+                                    </language>
+         </langUsage>
+      </profileDesc>
+   </teiHeader>
+   <text>
+      <body>
+         <div1 part="N" n="q" org="uniform" sample="complete" type="alphabetical letter"
+               TEIform="div1"> 
+            <head lang="ar" TEIform="head">q</head>   
+            <div2 n="qwl" type="root" org="uniform" sample="complete" part="N" TEIform="div2">
+               <head TEIform="head">
+                  <foreign lang="ar" TEIform="foreign">qwl</foreign>
+               </head>    
+               <entryFree id="n42874" key="qaAla" type="main">     
+                  <form>       
+                     <itype>1</itype>        
+                     <orth orig="" extent="full" lang="ar">qaAla</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>. The objective complement of <foreign lang="ar" TEIform="foreign">qAl</foreign>, meaning <hi rend="ital" TEIform="hi">He said,</hi> or what is termed <foreign lang="ar" TEIform="foreign">maquwlu Alqawoli</foreign>, must be a complete proposition, or a word signifying at least one complete proposition, as <foreign lang="ar" TEIform="foreign">kalaAmFA</foreign>; or a word signifying a command or the like; or a word significant of a sound, termed <foreign lang="ar" TEIform="foreign">A_isomu SawotK</foreign>: it may be a verb; but cannot be an inf. n., as <foreign lang="ar" TEIform="foreign">EibaAdapN</foreign>. (Gr.) [This is what is meant where] it is said in the Keshsháf, <foreign lang="ar" TEIform="foreign">AlEibaAdapu</foreign> 
+                  <foreign lang="ar" TEIform="foreign">lA tuqaAlu</foreign>. (Kull, p. 327.) ―         -b2-  <foreign lang="ar" TEIform="foreign">qaAla lahu</foreign> signifies <foreign lang="ar" TEIform="foreign">xaATaba lh</foreign>: <foreign lang="ar" TEIform="foreign">qAl Eanohu</foreign>, <foreign lang="ar" TEIform="foreign">rawaY Enh</foreign>: <foreign lang="ar" TEIform="foreign">qAl Ealayohi</foreign>, <foreign lang="ar" TEIform="foreign">AifotaraY</foreign> 
+                  <foreign lang="ar" TEIform="foreign">Elyh</foreign>: <foreign lang="ar" TEIform="foreign">qAl bihi</foreign>, <foreign lang="ar" TEIform="foreign">Hakama bh</foreign>: and <foreign lang="ar" TEIform="foreign">qAl fyh</foreign>, <foreign lang="ar" TEIform="foreign">Aijotahada fiyhi</foreign>. (Marg. note in Additions to a copy of the KT.) ―         -b3-  <foreign lang="ar" TEIform="foreign">qaAla fiyhi famaA At~araka</foreign>, i. e. <foreign lang="ar" TEIform="foreign">Aijotahada fiyhi</foreign>: see <foreign lang="ar" TEIform="foreign">taraka</foreign>. ―         -b4-  <foreign lang="ar" TEIform="foreign">qaAla Ealayohi</foreign>, aor.      
+    <form n="infl">       
+                     <orth orig="Bu" lang="ar">qawula</orth>
+                  </form>, <hi rend="ital" TEIform="hi">He lied,</hi> or <hi rend="ital" TEIform="hi">said what was false, against him.</hi> (TA in art. <foreign lang="ar" TEIform="foreign">tlw</foreign>.) See <foreign lang="ar" TEIform="foreign">taqaw~ala</foreign>. ―         -b5-  <foreign lang="ar" TEIform="foreign">qaAla fiyhi</foreign> and <foreign lang="ar" TEIform="foreign">Eanohu</foreign> 
+                  <hi rend="ital" TEIform="hi">He said of him,</hi> or <hi rend="ital" TEIform="hi">it,</hi> such a thing. ―         -b6-  <foreign lang="ar" TEIform="foreign">qaAla bika*aA</foreign> 
+                  <hi rend="ital" TEIform="hi">He asserted his belief in such</hi> 
+                  <pb n="2995" TEIform="pb"/> 
+                  <hi rend="ital" TEIform="hi">a thing,</hi> as a doctrine or the like: a well-known meaning. ―         -b7-  <foreign lang="ar" TEIform="foreign">qaAlati AlEayonaAni</foreign> 
+                  <hi rend="ital" TEIform="hi">The eyes made a sign</hi> [as though saying...]. (TA.) ―         -b8-  <foreign lang="ar" TEIform="foreign">qaAla biraA^osihi</foreign> 
+                  <hi rend="ital" TEIform="hi">He made a sign with his head:</hi> (TA:) or <hi rend="ital" TEIform="hi">a motion.</hi> (Ham, p. 242.) ―         -b9-  <foreign lang="ar" TEIform="foreign">qaAla biyadihi</foreign> 
+                  <hi rend="ital" TEIform="hi">He took</hi> [<hi rend="ital" TEIform="hi">with his hand</hi>]. (TA.) ―         -b10-  <foreign lang="ar" TEIform="foreign">qaAla birijolihi</foreign> 
+                  <hi rend="ital" TEIform="hi">He walked,</hi> or <hi rend="ital" TEIform="hi">struck</hi> [<hi rend="ital" TEIform="hi">with his leg,</hi> or <hi rend="ital" TEIform="hi">foot</hi>]. (TA.) ―         -b11-  <foreign lang="ar" TEIform="foreign">qaAla bivawobihi</foreign> 
+                  <hi rend="ital" TEIform="hi">He raised his garment.</hi> (TA.) ―         -b12-  <foreign lang="ar" TEIform="foreign">qaAla biAlmaA='i EalaY yadihi</foreign> 
+                  <hi rend="ital" TEIform="hi">He poured the water on his arm</hi> or <hi rend="ital" TEIform="hi">hand.</hi> (TA.) ―         -b13-  <foreign lang="ar" TEIform="foreign">qaAla fiyhi</foreign> 
+                  <hi rend="ital" TEIform="hi">He spoke against him; vituperated him.</hi> ―         -b14-  <foreign lang="ar" TEIform="foreign">qaAla $iEorFA</foreign> lit., <hi rend="ital" TEIform="hi">He said,</hi> or <hi rend="ital" TEIform="hi">spoke,</hi> or <hi rend="ital" TEIform="hi">put forth,</hi> or <hi rend="ital" TEIform="hi">uttered,</hi> or <hi rend="ital" TEIform="hi">gave utterance to,</hi> or <hi rend="ital" TEIform="hi">recited, poetry; he spoke in verse; he poetized,</hi> or <hi rend="ital" TEIform="hi">versified.</hi> ―         -b15-  <foreign lang="ar" TEIform="foreign">qaAla</foreign> 
+                  <hi rend="ital" TEIform="hi">He made a sign;</hi> syn. <foreign lang="ar" TEIform="foreign">A^awomaA^a</foreign>. (Ham, p. 601, where see other meanings: see also p. 242 of the same: and see Mgh.) <foreign lang="ar" TEIform="foreign">qaAla biyadihi</foreign> [<hi rend="ital" TEIform="hi">He made a sign with his hand,</hi> meaning to say...]. (A trad. cited voce <foreign lang="ar" TEIform="foreign">HaT~a</foreign>; and another voce <foreign lang="ar" TEIform="foreign">Har~afa</foreign>.) Also, <hi rend="ital" TEIform="hi">He struck his hand</hi> upon a thing. (Mgh.) See an ex. voce. <foreign lang="ar" TEIform="foreign">A^a$oraba</foreign>.    </entryFree> 
+               <entryFree id="n42875" key="taqaw~ala Ealayohi" type="main">     
+                  <form>       
+                     <itype>5</itype>        
+                     <orth orig="" extent="full" lang="ar">taqaw~ala Ealayohi</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> 
+                  <hi rend="ital" TEIform="hi">He lied against him.</hi> (Har, p. 256.)    </entryFree> 
+               <entryFree id="n42876" key="AiqotaAla Ealayohi" type="main">     
+                  <form>       
+                     <itype>8</itype>        
+                     <orth orig="" extent="full" lang="ar">AiqotaAla Ealayohi</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>, (S,) or <foreign lang="ar" TEIform="foreign">Ealayohimo</foreign>, (K,) <hi rend="ital" TEIform="hi">i. q.</hi> 
+                  <foreign lang="ar" TEIform="foreign">taHak~ama</foreign>, (S,) or <foreign lang="ar" TEIform="foreign">AiHotakama</foreign>. (K.) See <foreign lang="ar" TEIform="foreign">muw^otaAlN</foreign>.    </entryFree> 
+               <entryFree id="n42877" key="qawolN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">qawolN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> 
+                  <hi rend="ital" TEIform="hi">A saying; something said:</hi> and <hi rend="ital" TEIform="hi">speech,</hi> or <hi rend="ital" TEIform="hi">diction.</hi> ―         -b2-  <foreign lang="ar" TEIform="foreign">SaEuba Ealayohi Alqawolu</foreign> [<hi rend="ital" TEIform="hi">Diction,</hi> or <hi rend="ital" TEIform="hi">speech, was,</hi> or <hi rend="ital" TEIform="hi">became, difficult to him</hi>]. (K in art. <foreign lang="ar" TEIform="foreign">jbl</foreign>.)    </entryFree> 
+               <entryFree id="n42878" key="qayolN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">qayolN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> and ↓ 
+      <orth type="arrow" lang="ar">miqowalN</orth>: see <foreign lang="ar" TEIform="foreign">zaEiymN</foreign>.    </entryFree> 
+               <entryFree id="n42879" key="qiylN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">qiylN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>: see exs. voce <foreign lang="ar" TEIform="foreign">A^aSobaHa</foreign> and voce <foreign lang="ar" TEIform="foreign">Sir~aY</foreign>. ―         -b2-  <foreign lang="ar" TEIform="foreign">qiylapN</foreign> [<hi rend="ital" TEIform="hi">A saying</hi>]. (M, art. <foreign lang="ar" TEIform="foreign">A^bd</foreign>.)    </entryFree> 
+               <entryFree id="n42880" key="qaAlapN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">qaAlapN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>: see <foreign lang="ar" TEIform="foreign">fuw~ahapN</foreign>, near the end.    </entryFree> 
+               <entryFree id="n42881" key="qaw~aAlN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">qaw~aAlN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>, &amp;c., <hi rend="ital" TEIform="hi">Good in speech:</hi> or <hi rend="ital" TEIform="hi">loquacious;</hi> or <hi rend="ital" TEIform="hi">copious in speech; chaste,</hi> or <hi rend="ital" TEIform="hi">perspicuous, in speech; and eloquent.</hi> (K.) ―         -b2-  <foreign lang="ar" TEIform="foreign">A_ibonu A^aqowaAlK</foreign> 
+                  <hi rend="ital" TEIform="hi">The man who talks much.</hi> (TA in art. <foreign lang="ar" TEIform="foreign">bnY</foreign>.)    </entryFree> 
+               <entryFree id="n42882" key="maquwlu Alqawoli" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">maquwlu Alqawoli</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form> 
+                  <hi rend="ital" TEIform="hi">The thing said:</hi> as <foreign lang="ar" TEIform="foreign">ka*aA</foreign> in the phrases <foreign lang="ar" TEIform="foreign">qaAla ka*aA</foreign> and <foreign lang="ar" TEIform="foreign">yuqaAlu ka*aA</foreign>. See <foreign lang="ar" TEIform="foreign">qaAla</foreign>.    </entryFree> 
+               <entryFree id="n42883" key="miqowalN" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">miqowalN</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>: see <foreign lang="ar" TEIform="foreign">qayolN</foreign>.    </entryFree> 
+               <entryFree id="n42884" key="AlmaquwlaAtu AlEa$oru" type="main">     
+                  <form>       
+                     <orth orig="" extent="full" lang="ar">AlmaquwlaAtu AlEa$oru</orth>
+                     <orth extent="full" lang="ar">*</orth>
+                  </form>, in logic, <hi rend="ital" TEIform="hi">The Ten Predicaments,</hi> or <hi rend="ital" TEIform="hi">Categories;</hi> namely, <foreign lang="ar" TEIform="foreign">Aljawoharu</foreign> 
+                  <hi rend="ital" TEIform="hi">Substance,</hi> 
+                  <foreign lang="ar" TEIform="foreign">Alkam~u</foreign> 
+                  <hi rend="ital" TEIform="hi">Quantity,</hi> 
+                  <foreign lang="ar" TEIform="foreign">Alkayofu</foreign> 
+                  <hi rend="ital" TEIform="hi">Quality,</hi> 
+                  <foreign lang="ar" TEIform="foreign">AlA_iDaAfapu</foreign> 
+                  <hi rend="ital" TEIform="hi">Relation,</hi> 
+                  <foreign lang="ar" TEIform="foreign">AlA^ayonu</foreign> 
+                  <hi rend="ital" TEIform="hi">Place,</hi> or <hi rend="ital" TEIform="hi">where,</hi> 
+                  <foreign lang="ar" TEIform="foreign">AlmataY</foreign> 
+                  <hi rend="ital" TEIform="hi">Time,</hi> or <hi rend="ital" TEIform="hi">when,</hi> 
+                  <foreign lang="ar" TEIform="foreign">AlwaDoEu</foreign> 
+                  <hi rend="ital" TEIform="hi">Collocation,</hi> or <hi rend="ital" TEIform="hi">posture,</hi> 
+                  <foreign lang="ar" TEIform="foreign">Almiloku</foreign> 
+                  <hi rend="ital" TEIform="hi">Possession,</hi> or <hi rend="ital" TEIform="hi">having,</hi> 
+                  <foreign lang="ar" TEIform="foreign">AlfiEolu</foreign> 
+                  <hi rend="ital" TEIform="hi">Action,</hi> or <hi rend="ital" TEIform="hi">doing,</hi> and <foreign lang="ar" TEIform="foreign">AlA_inofiEaAlu</foreign> 
+                  <hi rend="ital" TEIform="hi">Passion,</hi> or <hi rend="ital" TEIform="hi">suffering.</hi>   
+               </entryFree> 
+            </div2> 
+             
+         </div1>
+      </body>
+   </text>
+</TEI.2>

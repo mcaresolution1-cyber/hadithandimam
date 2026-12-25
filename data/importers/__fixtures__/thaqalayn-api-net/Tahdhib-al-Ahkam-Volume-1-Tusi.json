@@ -1,0 +1,92 @@
+[
+  {
+    "bookId": "Tahdhib-al-Ahkam-Volume-1-Tusi",
+    "id": 1,
+    "book": "Tahdhīb al-Aḥkām",
+    "volume": 1,
+    "category": "Book of Purification",
+    "categoryId": "1",
+    "chapter": "Chapter on Causes Requiring Purification",
+    "author": "Shaykh Muḥammad b. al-Ḥasan al-Ṭūsī",
+    "translator": "Haydar Ali Shaykh ibn Muhammad",
+    "englishText": "Narrated to me by Shaykh (Al-Mufid), may Allah (swt) support him, from Ahmad bin Muhammad, from his father, from Al-Husayn bin Al-Hasan bin Aban, from Al-Husayn bin Sa‘id, from ‘Uthman bin ‘Isa, from Sama‘ah, who said:\nI asked Abu Abdullah (a.s) about a man who sleeps while he is in a state of prostration (sujood). Imam (a.s) said: \"He should get up, leave, and perform ablution (wudu’).\"",
+    "arabicText": "مَا أَخْبَرَنِي بِهِ اَلشَّيْخُ أَيَّدَهُ اَللَّهُ تَعَالَى عَنْ أَحْمَدَ بْنِ مُحَمَّدٍ عَنْ أَبِيهِ عَنِ اَلْحُسَيْنِ بْنِ اَلْحَسَنِ بْنِ أَبَانٍ عَنِ اَلْحُسَيْنِ بْنِ سَعِيدٍ عَنْ عُثْمَانَ بْنِ عِيسَى عَنْ سَمَاعَةَ قَالَ: سَأَلْتُ أَبَا عَبْدِ اَللَّهِ عَلَيْهِ اَلسَّلاَمُ عَنِ اَلرَّجُلِ يَنَامُ وَ هُوَ سَاجِدٌ قَالَ «يَنْصَرِفُ وَ يَتَوَضَّأُ».",
+    "frenchText": "",
+    "majlisiGrading": "",
+    "behbudiGrading": null,
+    "mohseniGrading": "",
+    "URL": "https://thaqalayn.net/hadith/41/1/1/1",
+    "chapterInCategoryId": 1,
+    "thaqalaynSanad": "Narrated to me by Shaykh (Al-Mufid), may Allah (swt) support him, from Ahmad bin Muhammad, from his father, from Al-Husayn bin Al-Hasan bin Aban, from Al-Husayn bin Sa‘id, from ‘Uthman bin ‘Isa, from Sama‘ah, who said:\n",
+    "thaqalaynMatn": "I asked Abu Abdullah (a.s) about a man who sleeps while he is in a state of prostration (sujood). Imam (a.s) said: \"He should get up, leave, and perform ablution (wudu’).\"",
+    "gradingsFull": [
+      {
+        "author": {
+          "link": null,
+          "name_ar": "الشيخ باقر البهبودي",
+          "name_en": "Shaykh Baqir al-Behbudi",
+          "death_date": null
+        },
+        "grade_ar": "صحيح",
+        "grade_en": "Ṣaḥīḥ",
+        "reference_en": "Ṣaḥīḥ al-Tahdhīb, p. 34"
+      },
+      {
+        "author": {
+          "link": null,
+          "name_ar": "علي أكبر الغفاري",
+          "name_en": "Ali Akbar al-Ghaffari",
+          "death_date": null
+        },
+        "grade_ar": "موثق",
+        "grade_en": "reliable",
+        "reference_en": "Tahdhīb al-Aḥkām fī Sharḥ al-Muqniʿah, vol. 1, p. 5"
+      }
+    ]
+  },
+  {
+    "bookId": "Tahdhib-al-Ahkam-Volume-1-Tusi",
+    "id": 2,
+    "book": "Tahdhīb al-Aḥkām",
+    "volume": 1,
+    "category": "Book of Purification",
+    "categoryId": "1",
+    "chapter": "Chapter on Causes Requiring Purification",
+    "author": "Shaykh Muḥammad b. al-Ḥasan al-Ṭūsī",
+    "translator": "Haydar Ali Shaykh ibn Muhammad",
+    "englishText": "And through the same chain of transmission, from Al-Husayn bin Sa‘id, from Hammad, from ‘Umar bin Udhaynah and Hariz, from Zurara, from one of the Imams (a.s), who said:\n\"Ablution (wudu’) is not nullified except by what exits from your two private parts or by sleep.\"",
+    "arabicText": "وَ بِهَذَا اَلْإِسْنَادِ عَنِ اَلْحُسَيْنِ بْنِ سَعِيدٍ عَنْ حَمَّادٍ عَنْ عُمَرَ بْنِ أُذَيْنَةَ وَ حَرِيزٍ عَنْ زُرَارَةَ عَنْ أَحَدِهِمَا عَلَيْهِمَا اَلسَّلاَمُ قَالَ:« لا يَنْقُضُ اَلْوُضُوءَ إِلاَّ مَا خَرَجَ مِنْ طَرَفَيْكَ أَوِ اَلنَّوْمُ».",
+    "frenchText": "",
+    "majlisiGrading": "",
+    "behbudiGrading": null,
+    "mohseniGrading": "",
+    "URL": "https://thaqalayn.net/hadith/41/1/1/2",
+    "chapterInCategoryId": 1,
+    "thaqalaynSanad": "And through the same chain of transmission, from Al-Husayn bin Sa‘id, from Hammad, from ‘Umar bin Udhaynah and Hariz, from Zurara, from one of the Imams (a.s), who said:\n",
+    "thaqalaynMatn": "\"Ablution (wudu’) is not nullified except by what exits from your two private parts or by sleep.\"",
+    "gradingsFull": [
+      {
+        "author": {
+          "link": null,
+          "name_ar": "الشيخ باقر البهبودي",
+          "name_en": "Shaykh Baqir al-Behbudi",
+          "death_date": null
+        },
+        "grade_ar": "صحيح",
+        "grade_en": "Ṣaḥīḥ",
+        "reference_en": "Ṣaḥīḥ al-Tahdhīb, p. 34"
+      },
+      {
+        "author": {
+          "link": null,
+          "name_ar": "علي أكبر الغفاري",
+          "name_en": "Ali Akbar al-Ghaffari",
+          "death_date": null
+        },
+        "grade_ar": "صحيح ظاهراً",
+        "grade_en": "apparently authentic",
+        "reference_en": "Tahdhīb al-Aḥkām fī Sharḥ al-Muqniʿah, vol. 1, p. 5"
+      }
+    ]
+  }
+]
