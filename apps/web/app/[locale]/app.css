@@ -2978,7 +2978,7 @@ html[data-reader] body:has(.hl-mini) #main:has(.reading-pill) {
 }
 .prayer-hero--night {
   --tint-a: color-mix(in srgb, var(--hl-primary) 16%, var(--hl-surface));
-  --tint-b: color-mix(in srgb, #0b100f 10%, var(--hl-surface));
+  --tint-b: color-mix(in srgb, #0b1020 12%, var(--hl-surface));
 }
 .prayer-hero p {
   margin: 0;

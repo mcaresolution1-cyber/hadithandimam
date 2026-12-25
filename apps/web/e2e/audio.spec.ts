@@ -104,27 +104,31 @@ test.describe('audio', () => {
     await expect.poll(async () => (await audioState(page)).time).toBeGreaterThan(before);
   });
 
-  test('a server that never answers ends in an error with Retry, not "Loading audio…"', async ({
-    page,
-  }) => {
-    test.setTimeout(60_000);
-    // No device voice either, so nothing can play.
-    await page.addInitScript(() => {
-      Object.defineProperty(window, 'speechSynthesis', { value: undefined });
+  test.describe('with no service worker', () => {
+    // The worker would fetch the audio list itself, out of reach of the page's route.
+    test.use({ serviceWorkers: 'block' });
+    test('a server that never answers ends in an error with Retry, not "Loading audio…"', async ({
+      page,
+    }) => {
+      test.setTimeout(60_000);
+      // No device voice either, so nothing can play.
+      await page.addInitScript(() => {
+        Object.defineProperty(window, 'speechSynthesis', { value: undefined });
+      });
+      await page.goto('/en/hadith/103', { waitUntil: 'networkidle' });
+      await page.route('**/api/v1/audio/**', () => {
+        /* never answers */
+      });
+      await page.getByRole('button', { name: 'Listen' }).click();
+      const mini = page.getByRole('region', { name: 'Audio player' });
+      await expect(mini.getByText('Loading audio…')).toBeVisible();
+      await expect(mini.getByRole('button', { name: 'Retry' })).toBeVisible({ timeout: 20_000 });
+      await expect(mini.getByText('Loading audio…')).toHaveCount(0);
+      // Once the server answers again, Retry plays.
+      await page.unroute('**/api/v1/audio/**');
+      await mini.getByRole('button', { name: 'Retry' }).click();
+      await expect(mini.getByRole('button', { name: 'Retry' })).toHaveCount(0, { timeout: 20_000 });
     });
-    await page.goto('/en/hadith/103', { waitUntil: 'networkidle' });
-    await page.route('**/api/v1/audio/**', () => {
-      /* never answers */
-    });
-    await page.getByRole('button', { name: 'Listen' }).click();
-    const mini = page.getByRole('region', { name: 'Audio player' });
-    await expect(mini.getByText('Loading audio…')).toBeVisible();
-    await expect(mini.getByRole('button', { name: 'Retry' })).toBeVisible({ timeout: 20_000 });
-    await expect(mini.getByText('Loading audio…')).toHaveCount(0);
-    // Once the server answers again, Retry plays.
-    await page.unroute('**/api/v1/audio/**');
-    await mini.getByRole('button', { name: 'Retry' }).click();
-    await expect(mini.getByRole('button', { name: 'Retry' })).toHaveCount(0, { timeout: 20_000 });
   });
 
   test('a Qari recites a surah ayah by ayah, highlighting each, with a reciter picker and a fallback CDN', async ({

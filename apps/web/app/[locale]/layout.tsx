@@ -56,15 +56,24 @@ export async function generateMetadata({
   };
 }
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FAF7F0' },
-    { media: '(prefers-color-scheme: dark)', color: '#0B100F' },
-  ],
-};
+const PAPER = { light: '#FAF7F0', sepia: '#F3E9D8', dark: '#0B1020' } as const;
+
+/** The browser bar takes the paper colour of the reader's theme (dark by default). */
+export async function generateViewport(): Promise<Viewport> {
+  const { theme } = await getPrefs();
+  return {
+    width: 'device-width',
+    initialScale: 1,
+    viewportFit: 'cover',
+    themeColor:
+      theme === 'auto'
+        ? [
+            { media: '(prefers-color-scheme: light)', color: PAPER.light },
+            { media: '(prefers-color-scheme: dark)', color: PAPER.dark },
+          ]
+        : PAPER[theme],
+  };
+}
 
 export default async function LocaleLayout({
   children,

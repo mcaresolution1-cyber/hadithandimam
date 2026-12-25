@@ -1,5 +1,5 @@
 /*
- * Regenerates the app icons from public/icons/icon.svg (the rosette on deep teal):
+ * Regenerates the app icons from public/icons/icon.svg (the rosette on deep lapis):
  *   node scripts/make-icons.cjs
  * PNGs are rendered by Chromium (Playwright, already a dev dependency); favicon.ico wraps 16, 32
  * and 48 px PNGs (an ICO may hold PNG images, so no extra tool is needed). The maskable icon draws
@@ -11,7 +11,7 @@ const { join } = require('node:path');
 
 const dir = join(__dirname, '..', 'public');
 const svg = readFileSync(join(dir, 'icons', 'icon.svg'), 'utf8');
-const BG = '#0F5B4F';
+const BG = '#1B2C5E';
 
 async function render(page, size, { maskable = false } = {}) {
   const inner = maskable ? Math.round(size * 0.8) : size;

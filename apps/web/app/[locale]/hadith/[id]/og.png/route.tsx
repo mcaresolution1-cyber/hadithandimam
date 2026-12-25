@@ -49,7 +49,7 @@ export async function GET(
           }}
         >
           <span>{h.citation.text}</span>
-          <span style={{ color: '#0F5B4F' }}>{appName()}</span>
+          <span style={{ color: '#1F3F8F' }}>{appName()}</span>
         </div>
       </div>
     </div>,
