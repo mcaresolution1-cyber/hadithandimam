@@ -10,12 +10,18 @@ export type Ambience = (typeof AMBIENCES)[number];
 
 export const LEVELS = ['soft', 'medium', 'loud'] as const;
 export type Level = (typeof LEVELS)[number];
-const GAIN: Record<Level, number> = { soft: 0.3, medium: 0.55, loud: 0.85 };
+/** Peak level of each setting. Soft is meant to sit far under the recitation; loud is a clear bed. */
+const GAIN: Record<Level, number> = { soft: 0.04, medium: 0.11, loud: 0.25 };
 
 export const RATE = 22_050;
-/** Loop length: a multiple of every slow cycle below, so the cross-fade barely has work to do. */
-export const LOOP_S = 24;
-const FADE_S = 1.5;
+/** One pass: a multiple of every slow cycle below (8 s and 12 s), so passes line up. */
+export const LOOP_S = 48;
+/**
+ * Each file is one pass plus this much, faded in at the start and out at the end. Two players
+ * overlap the end of one pass with the start of the next (see AmbienceLoop), so there is never a
+ * restart to hear, and no player's volume has to change (phones ignore it).
+ */
+export const FADE_S = 3;
 
 /** Small seeded generator (mulberry32): the same sound every time, and testable. */
 function rng(seed: number) {
@@ -200,16 +206,19 @@ function render(kind: Ambience, seed: number): [Float32Array, Float32Array] {
   return [L, R];
 }
 
-/** Cross-fades the extra tail into the head (equal power), so the loop has no seam. */
-function loop(ch: Float32Array): Float32Array {
-  const len = Math.round(LOOP_S * RATE);
+/**
+ * Fades the head in and the tail out with equal-power curves. When the next pass starts as this
+ * one enters its tail, the two add up to a steady level.
+ */
+function fadeEnds(ch: Float32Array): Float32Array {
   const fade = Math.round(FADE_S * RATE);
-  const out = ch.slice(0, len);
+  const n = ch.length;
   for (let i = 0; i < fade; i++) {
-    const t = i / fade;
-    out[i] = ch[i]! * Math.sin((t * Math.PI) / 2) + ch[len + i]! * Math.cos((t * Math.PI) / 2);
+    const g = Math.sin(((i / fade) * Math.PI) / 2);
+    ch[i] = ch[i]! * g;
+    ch[n - 1 - i] = ch[n - 1 - i]! * g;
   }
-  return out;
+  return ch;
 }
 
 /** Scales to the level's peak, with a soft limit so nothing clips. */
@@ -221,17 +230,15 @@ function normalise(L: Float32Array, R: Float32Array, level: Level) {
     for (let i = 0; i < c.length; i++) c[i] = Math.tanh(c[i]! * g * 1.1) / 1.1;
 }
 
-/** The loop's samples, interleaved stereo in [-1, 1]. */
+/** One pass and its tail (LOOP_S + FADE_S seconds), stereo in [-1, 1], ends faded. */
 export function ambienceSamples(
   kind: Ambience,
   level: Level = 'medium',
 ): [Float32Array, Float32Array] {
   const seed = 7 + AMBIENCES.indexOf(kind) * 101;
   const [l, r] = render(kind, seed);
-  const L = loop(l);
-  const R = loop(r);
-  normalise(L, R, level);
-  return [L, R];
+  normalise(l, r, level);
+  return [fadeEnds(l), fadeEnds(r)];
 }
 
 /** A 16-bit stereo PCM WAV file. */
@@ -273,4 +280,83 @@ export function ambienceUrl(kind: Ambience, level: Level): string {
     urls.set(key, u);
   }
   return u;
+}
+
+/**
+ * Plays an ambience file without ever restarting audibly: two players take turns, and the next
+ * pass starts when the current one reaches its faded tail. If the page could not run in time
+ * (a locked phone), the next pass starts when the current one ends: a dip, not silence.
+ */
+export class AmbienceLoop {
+  private cur = 0;
+  private url: string | null = null;
+  private on = false;
+  private primed = false;
+
+  constructor(
+    private readonly els: [HTMLAudioElement, HTMLAudioElement],
+    private readonly passS = LOOP_S,
+  ) {
+    els.forEach((el, i) => {
+      el.loop = false;
+      el.addEventListener('timeupdate', () => {
+        if (this.on && i === this.cur && el.currentTime >= this.passS) this.next();
+      });
+      el.addEventListener('ended', () => {
+        if (this.on && i === this.cur) this.next();
+      });
+    });
+  }
+
+  get playing() {
+    return this.on;
+  }
+
+  /** Starts (or switches) the sound. Call it from a tap the first time, so phones allow both players. */
+  play(url: string): Promise<void> {
+    const [a, b] = this.els;
+    const fresh = this.url !== url || !this.on;
+    this.url = url;
+    this.on = true;
+    if (!fresh) return Promise.resolve();
+    for (const el of this.els) {
+      el.pause();
+      if (el.src !== url) el.src = url;
+      el.currentTime = 0;
+    }
+    this.cur = 0;
+    if (!this.primed) {
+      // Unlock the second player within the same tap, silently.
+      this.primed = true;
+      b.muted = true;
+      void b
+        .play()
+        .then(() => {
+          b.pause();
+          b.currentTime = 0;
+        })
+        .catch(() => {})
+        .finally(() => {
+          b.muted = false;
+        });
+    }
+    return a.play();
+  }
+
+  stop() {
+    this.on = false;
+    for (const el of this.els) el.pause();
+  }
+
+  /** Volume where the browser allows it (fades on desktop and Android). */
+  setVolume(v: number) {
+    for (const el of this.els) el.volume = v;
+  }
+
+  private next() {
+    const el = this.els[1 - this.cur]!;
+    this.cur = 1 - this.cur;
+    el.currentTime = 0;
+    void el.play().catch(() => {});
+  }
 }

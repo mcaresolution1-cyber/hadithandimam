@@ -881,4 +881,14 @@ export const ur: Messages = {
   'admin.cover.saved': 'سرورق محفوظ ہو گیا',
   'admin.cover.removed': 'سرورق ہٹا دیا گیا',
   'admin.cover.tooLarge': 'تصویر 5 MB سے بڑی ہے',
+  'install.body': 'ہوم اسکرین یا ڈیسک ٹاپ پر آئیکن لگائیں اور اسے ایپ کی طرح کھولیں، آف لائن بھی۔',
+  'install.done': 'انسٹال ہو گئی۔ اسے ہوم اسکرین یا ڈیسک ٹاپ سے کھولیں۔',
+  'install.how.ios-safari': 'شیئر بٹن (تیر والا چوکور) دبائیں، پھر Add to Home Screen چنیں۔',
+  'install.how.ios-other': 'یہ صفحہ Safari میں کھولیں، شیئر دبائیں، پھر Add to Home Screen چنیں۔',
+  'install.how.android': 'براؤزر کا مینو (⋮) کھولیں، پھر Install app یا Add to Home screen چنیں۔',
+  'install.how.mac-safari': 'Safari میں File کھولیں، پھر Add to Dock چنیں۔',
+  'install.how.desktop':
+    'ایڈریس بار کے دائیں طرف انسٹال آئیکن دبائیں، یا براؤزر مینو سے Install چنیں۔',
+  'install.cta': 'انسٹال',
+  'install.get': 'ایپ لیں',
 };

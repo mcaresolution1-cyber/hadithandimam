@@ -13,7 +13,7 @@ import {
 import type { ApiResponse } from '@hl/api-client';
 import { unwrap } from '@hl/api-client';
 import { browserApi, errorOf } from '@/lib/browser-api';
-import { ambienceUrl, type Ambience, type Level } from '@/lib/ambience';
+import { AmbienceLoop, ambienceUrl, type Ambience, type Level } from '@/lib/ambience';
 import { QARIS, qariById, recitationUrls } from '@/lib/qari';
 import { deviceVoices, speak, speechSupported, voiceFor, type Speaking } from './speech';
 
@@ -233,6 +233,12 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   const [, setSlot] = useState(0);
   const unlocked = useRef(false);
   const amb = useRef<HTMLAudioElement | null>(null);
+  const amb2 = useRef<HTMLAudioElement | null>(null);
+  const ambLoop = useRef<AmbienceLoop | null>(null);
+  /** The two ambience players, taking turns so the sound never restarts audibly. */
+  const ambience$ = () =>
+    (ambLoop.current ??=
+      amb.current && amb2.current ? new AmbienceLoop([amb.current, amb2.current]) : null);
   const [ambience, setAmbienceState] = useState<Ambience | null>(null);
   const [level, setLevelState] = useState<Level>('medium');
   const [repeat, setRepeatState] = useState(false);
@@ -286,20 +292,20 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   };
   /** Lowers the ambience over a few seconds where the browser allows it, then stops it. */
   const fadeOutAmbience = useCallback(() => {
-    const a = amb.current;
-    if (!a || a.paused) return setAmbienceState(null);
-    let v = a.volume;
+    const l = ambLoop.current;
+    if (!l?.playing) return setAmbienceState(null);
+    let v = 1;
     const i = setInterval(() => {
       v = Math.max(0, v - 0.05);
       try {
-        a.volume = v;
+        l.setVolume(v);
       } catch {
         v = 0; // volume is fixed on some phones: stop straight away
       }
       if (v <= 0) {
         clearInterval(i);
         setAmbienceState(null);
-        a.volume = 1;
+        l.setVolume(1);
       }
     }, 200);
   }, []);
@@ -831,17 +837,11 @@ export function AudioProvider({ children }: { children: ReactNode }) {
 
   // Ambience: a looped sound made on the device, at the chosen level.
   useEffect(() => {
-    const a = amb.current;
-    if (!a) return;
-    if (!ambience) {
-      a.pause();
-      return;
-    }
-    const url = ambienceUrl(ambience, level);
-    if (a.src !== url) a.src = url;
-    a.volume = 1;
-    a.loop = true;
-    void a.play().catch(() => setAmbienceState(null));
+    const l = ambience$();
+    if (!l) return;
+    if (!ambience) return l.stop();
+    l.setVolume(1);
+    void l.play(ambienceUrl(ambience, level)).catch(() => setAmbienceState(null));
   }, [ambience, level]);
 
   // Sleep timer.
@@ -947,11 +947,10 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       repeat,
       setAmbience: (a) => {
         // Called from a tap, so the sound may start even on phones.
-        if (a && amb.current) {
-          amb.current.src = ambienceUrl(a, level);
-          amb.current.loop = true;
-          void amb.current.play().catch(() => setAmbienceState(null));
-        }
+        if (a)
+          void ambience$()
+            ?.play(ambienceUrl(a, level))
+            .catch(() => setAmbienceState(null));
         setAmbienceState(a);
       },
       setLevel: (l) => {
@@ -1074,7 +1073,8 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       {children}
       <audio ref={audio} preload="metadata" hidden data-role="player" />
       <audio ref={spare} preload="auto" hidden data-role="player" />
-      <audio ref={amb} loop hidden data-role="ambience" data-ambience={ambience ?? ''} />
+      <audio ref={amb} hidden data-role="ambience" data-ambience={ambience ?? ''} />
+      <audio ref={amb2} hidden data-role="ambience-next" />
     </AudioCtx.Provider>
   );
 }

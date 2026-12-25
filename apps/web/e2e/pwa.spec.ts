@@ -130,3 +130,67 @@ test('the /api proxy stays under /v1 and passes the API through', async ({ reque
   expect(missing.status()).toBe(404);
   expect((await missing.json()).error).toBeTruthy();
 });
+
+test('Me has an Install app card: one tap where the browser offers it, otherwise the steps', async ({
+  page,
+}) => {
+  await page.goto('/en/me');
+  const card = page.getByTestId('install-app');
+  await expect(card).toBeVisible();
+  // The floating install card is not shown twice on this page.
+  await expect(page.locator('.pwa-card[role=dialog]')).toHaveCount(0);
+  // Headless Chromium never offers installing, so the button shows how to do it by hand.
+  await card.getByRole('button', { name: 'Install' }).click();
+  await expect(
+    page.getByRole('status').filter({ hasText: /Add to Home|install icon|menu/ }),
+  ).toBeVisible();
+
+  // Inside the installed app the card is hidden.
+  await page.emulateMedia({ media: 'screen' });
+  await page.addInitScript(() => {
+    const mm = window.matchMedia.bind(window);
+    window.matchMedia = (q: string) =>
+      q === '(display-mode: standalone)' ? ({ ...mm(q), matches: true } as MediaQueryList) : mm(q);
+  });
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByTestId('install-app')).toHaveCount(0);
+});
+
+test('Get app: one tap opens the browser install dialog where it is offered, otherwise the steps', async ({
+  page,
+  isMobile,
+}) => {
+  const id = isMobile ? 'get-app-bar' : 'get-app-side';
+  await page.goto('/en');
+  const button = page.getByTestId(id);
+  await expect(button).toBeVisible();
+
+  // No offer (headless Chromium never makes one): the steps open, and Escape closes them.
+  await button.click();
+  const steps = page
+    .getByRole('dialog', { name: 'Install app' })
+    .filter({ hasText: /install|Home/ });
+  await expect(steps.last()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.install-pop')).toHaveCount(0);
+
+  // With the browser's offer (as Chrome, Edge and Samsung Internet make it), the tap opens the
+  // browser's own install dialog; accepting it hides the button.
+  await page.evaluate(() => {
+    const e = new Event('beforeinstallprompt') as Event & Record<string, unknown>;
+    (window as unknown as { prompted: number }).prompted = 0;
+    e.prompt = async () => {
+      (window as unknown as { prompted: number }).prompted++;
+    };
+    e.userChoice = Promise.resolve({ outcome: 'accepted' });
+    window.dispatchEvent(e);
+  });
+  await button.click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { prompted: number }).prompted))
+    .toBe(1);
+  await expect(page.locator('.install-pop')).toHaveCount(0);
+  await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+  await expect(page.getByTestId(id)).toHaveCount(0);
+});

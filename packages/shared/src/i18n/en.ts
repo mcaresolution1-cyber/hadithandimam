@@ -881,6 +881,18 @@ export const en = {
   'admin.cover.saved': 'Cover saved',
   'admin.cover.removed': 'Cover removed',
   'admin.cover.tooLarge': 'The image is larger than 5 MB',
+  'install.body':
+    'Add an icon to your home screen or desktop and open it like an app, even offline.',
+  'install.done': 'Installed. Open it from your home screen or desktop.',
+  'install.how.ios-safari':
+    'Tap the Share button (the square with an arrow), then Add to Home Screen.',
+  'install.how.ios-other': 'Open this page in Safari, tap Share, then Add to Home Screen.',
+  'install.how.android': 'Open the browser menu (⋮), then Install app or Add to Home screen.',
+  'install.how.mac-safari': 'In Safari, choose File, then Add to Dock.',
+  'install.how.desktop':
+    'Click the install icon at the right of the address bar, or open the browser menu and choose Install.',
+  'install.cta': 'Install',
+  'install.get': 'Get app',
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -7,6 +7,7 @@ import { BottomNav, Rosette, Sidebar, type NavItem } from '@hl/ui';
 import { translator, type Locale } from '@hl/shared';
 import { useSession } from './Session';
 import { LanguageSwitcher } from './nav/LanguageSwitcher';
+import { InstallButton } from './pwa/InstallButton';
 
 const icon = { size: 22, strokeWidth: 1.5, 'aria-hidden': true } as const;
 
@@ -68,6 +69,7 @@ export function Nav({ locale }: { locale: Locale }) {
         <Link href={base} className="app-topbar__brand" aria-label={t('nav.home')}>
           <Rosette width={28} height={28} style={{ opacity: 1 }} />
         </Link>
+        <InstallButton locale={locale} variant="bar" />
         <LanguageSwitcher locale={locale} label={t('nav.language')} compact />
       </header>
       <Sidebar
@@ -94,6 +96,7 @@ export function Nav({ locale }: { locale: Locale }) {
               <Settings {...icon} />
               <span>{t('nav.settings')}</span>
             </Link>
+            <InstallButton locale={locale} variant="side" />
             <LanguageSwitcher locale={locale} label={t('nav.language')} />
           </>
         }

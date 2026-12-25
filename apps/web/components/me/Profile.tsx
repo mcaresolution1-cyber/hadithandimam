@@ -26,6 +26,7 @@ import { listBookmarks } from '@/lib/personal';
 import { useSession } from '../Session';
 import { LanguageSwitcher } from '../nav/LanguageSwitcher';
 import { ThemeSwitch } from '../ThemeSwitch';
+import { InstallApp } from '@/components/pwa/InstallApp';
 
 const icon = { size: 20, strokeWidth: 1.5, 'aria-hidden': true } as const;
 
@@ -113,6 +114,7 @@ export function Profile({ locale }: { locale: Locale }) {
           </p>
         ) : null}
       </header>
+      <InstallApp locale={locale} />
       {!user ? (
         <Card>
           <h2 style={{ marginTop: 0 }}>{t('me.guest')}</h2>

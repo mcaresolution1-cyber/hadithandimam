@@ -3317,3 +3317,98 @@ html[data-reader] .hl-mini {
 .admin-cover__thumb .hl-ornament--rosette {
   display: none;
 }
+
+/* Me: install the app */
+.install-app {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.install-app__icon {
+  border-radius: 12px;
+  flex: none;
+}
+.install-app__text {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.install-app__text .hl-muted {
+  font-size: 13px;
+}
+.install-app__how {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+
+/* "Get app" in the top bar and the sidebar */
+.install-btn {
+  position: relative;
+}
+.install-btn button {
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.install-btn__bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--hl-primary) !important;
+  color: var(--hl-on-primary);
+  font: 600 13px var(--hl-font-ui) !important;
+  white-space: nowrap;
+}
+.install-btn--side .hl-navitem {
+  width: 100%;
+}
+.install-pop {
+  position: absolute;
+  z-index: 40;
+  inset-inline-end: 0;
+  top: calc(100% + 8px);
+  width: min(320px, calc(100vw - 24px));
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px;
+  border-radius: var(--hl-radius-lg);
+  background: var(--hl-surface-raised);
+  color: var(--hl-ink);
+  border: 1px solid var(--hl-hairline);
+  box-shadow: var(--hl-shadow-2, 0 8px 30px rgb(0 0 0 / 0.18));
+}
+.install-pop img {
+  border-radius: 10px;
+  flex: none;
+}
+.install-pop p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+.install-btn--side .install-pop {
+  top: auto;
+  bottom: calc(100% + 8px);
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+}
+.install-pop__close {
+  flex: none;
+  margin-inline-start: auto;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--hl-ink-muted);
+}
+.install-btn--bar .install-pop {
+  position: fixed;
+  top: calc(var(--app-topbar-h, 57px) + 8px);
+  inset-inline: 12px;
+  width: auto;
+}
