@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ButtonLink, Card, CitationChip, Divider, ListRow, TranslationBadge, UiLink } from '@hl/ui';
+import { ButtonLink, Card, CitationChip, Divider, ListRow, TranslationBadge } from '@hl/ui';
 import { chainNameKey, isChainName, LOCALES } from '@hl/shared';
 import { api, load, READER_LANGS } from '@/lib/api';
 import { i18n, localeFrom, pickTitle } from '@/lib/i18n';
@@ -271,15 +271,7 @@ export default async function HadithPage({ params }: { params: Params }) {
           <p style={{ margin: '0 0 8px' }}>
             <CitationChip href={L.hadith(h.id)}>{h.citation.text}</CitationChip>
           </p>
-          <p className="hl-muted" style={{ margin: 0, fontSize: 13 }}>
-            {h.source.name} · {h.source.license}
-            {h.sourceUrl ? (
-              <>
-                {' · '}
-                <UiLink href={h.sourceUrl}>{new URL(h.sourceUrl).hostname}</UiLink>
-              </>
-            ) : null}
-          </p>
+          {/* The source and its licence are credited once, on the book's page. */}
         </Card>
       </section>
 

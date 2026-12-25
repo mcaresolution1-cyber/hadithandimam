@@ -230,7 +230,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
    */
   const audio = useRef<HTMLAudioElement | null>(null);
   const spare = useRef<HTMLAudioElement | null>(null);
-  const [slot, setSlot] = useState(0);
+  const [, setSlot] = useState(0);
   const unlocked = useRef(false);
   const amb = useRef<HTMLAudioElement | null>(null);
   const [ambience, setAmbienceState] = useState<Ambience | null>(null);
@@ -738,10 +738,15 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     setSleepAt(null);
   }, []);
 
-  // Element events (on whichever player is active; `slot` changes when they swap).
+  // Element events. Both players are listened to all the time, and only the one playing counts:
+  // an event can arrive in the moment between a hand-over and the next render.
   useEffect(() => {
-    const el = audio.current;
-    if (!el) return;
+    const els = [audio.current, spare.current].filter((x): x is HTMLAudioElement => !!x);
+    const cleanups = els.map((el) => listen(el));
+    return () => cleanups.forEach((c) => c());
+  }, [item, next, sleep, qari, reciteAt, partAt]);
+
+  function listen(el: HTMLAudioElement) {
     const mine =
       <T extends unknown[]>(f: (...a: T) => void) =>
       (...a: T) => {
@@ -805,7 +810,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     return () => {
       for (const [k, f] of bound) el.removeEventListener(k, f);
     };
-  }, [item, next, sleep, qari, reciteAt, partAt, slot]);
+  }
 
   // Follow-along: highlight the segment being read when the passage is on this page.
   useEffect(() => {

@@ -870,6 +870,7 @@ export const en = {
   'sleep.stopsAtEnd': 'Stops at the end of the surah',
   'sleep.note':
     'Sounds are made on your phone; nothing is downloaded for them. Keep the screen off and the volume low.',
+  'quran.translation': 'Translation',
 } as const;
 
 export type MessageKey = keyof typeof en;

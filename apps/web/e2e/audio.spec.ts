@@ -134,9 +134,10 @@ test.describe('audio', () => {
   test('a Qari recites a surah ayah by ayah, highlighting each, with a reciter picker and a fallback CDN', async ({
     page,
   }) => {
-    // The CDNs stand in for a half-second of silence; EveryAyah fails for ayah 3 of the second
-    // reciter, so that ayah must come from the Islamic Network CDN.
-    const silence = readFileSync(join(__dirname, 'fixtures/silence.mp3'));
+    // The CDNs stand in for three seconds of silence (long enough to change reciter during ayah
+    // 2); EveryAyah fails for ayah 3 of the second reciter, so that ayah must come from the
+    // Islamic Network CDN.
+    const silence = readFileSync(join(__dirname, 'fixtures/silence-3s.mp3'));
     const asked: string[] = [];
     await page.context().route(/everyayah\.com|cdn\.islamic\.network/, (route) => {
       const url = route.request().url();

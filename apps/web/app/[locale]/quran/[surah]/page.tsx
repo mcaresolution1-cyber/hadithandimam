@@ -52,6 +52,10 @@ export default async function SurahPage({
     const seen = new Set<string>();
     return tr.filter((x) => !seen.has(x.lang) && seen.add(x.lang));
   };
+  const translators = [
+    ...new Set(s.ayahs.flatMap((x) => pick(x.translations).map((tr) => tr.translator))),
+  ].filter(Boolean);
+
   return (
     <div className="hl-column">
       <SwipeNav prev={n > 1 ? L.quran(n - 1) : null} next={n < 114 ? L.quran(n + 1) : null} />
@@ -188,9 +192,6 @@ export default async function SurahPage({
                       >
                         {x.text}
                       </p>
-                      <span className="hl-muted" style={{ fontSize: 12 }}>
-                        {x.translator}
-                      </span>
                     </div>
                   ))}
                 </div>
@@ -199,7 +200,9 @@ export default async function SurahPage({
           </li>
         ))}
       </ol>
+      {/* Credits once, at the end, instead of a name under every ayah. */}
       <p className="hl-muted" style={{ fontSize: 12, marginTop: 24 }}>
+        {translators.length ? `${t('quran.translation')}: ${translators.join(', ')} · ` : ''}
         {s.source.attribution}
       </p>
       <Divider />

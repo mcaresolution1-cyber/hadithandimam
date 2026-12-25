@@ -863,4 +863,5 @@ export const ar: Messages = {
   'sleep.stopsIn': 'يتوقف بعد {time}',
   'sleep.stopsAtEnd': 'يتوقف عند نهاية السورة',
   'sleep.note': 'تُولَّد الأصوات على هاتفك ولا يُنزَّل لها شيء. أطفئ الشاشة واخفض الصوت.',
+  'quran.translation': 'الترجمة',
 };
