@@ -25,6 +25,8 @@ export const books = pgTable(
     centuryAh: integer(),
     descriptionMd: text(),
     coverR2Key: text('cover_r2_key'),
+    /** Where the cover image came from and who allowed its use (required with a cover). */
+    coverPermission: text(),
     sourceId: contentRef().references(() => sources.id, { onDelete: 'restrict' }),
     license: text(),
     status: publishStatus().notNull().default('draft'),

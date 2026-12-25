@@ -30,6 +30,7 @@ import { authRoutes } from './routes/auth.js';
 import { meRoutes } from './routes/me.js';
 import { healthRoutes, type HealthCheck } from './routes/health.js';
 import { libraryRoutes } from './routes/library.js';
+import { coverRoutes } from './routes/covers.js';
 import { quranRoutes } from './routes/quran.js';
 import { searchRoutes } from './routes/search.js';
 import { audioRoutes } from './routes/audio.js';
@@ -359,6 +360,7 @@ export async function buildApp({
         await v1.register(contribRoutes, { db, storage: files, maxUploadBytes });
         await v1.register(adminRoutes, { db, jobs, push: pushSender, storage: files });
         if (files) {
+          await v1.register(coverRoutes, { db, storage: files });
           const reviewThreshold = Number(process.env.OCR_REVIEW_THRESHOLD ?? 0.85);
           await v1.register(pdfRoutes, {
             db,

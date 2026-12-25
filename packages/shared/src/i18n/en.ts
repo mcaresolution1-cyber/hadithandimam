@@ -871,6 +871,16 @@ export const en = {
   'sleep.note':
     'Sounds are made on your phone; nothing is downloaded for them. Keep the screen off and the volume low.',
   'quran.translation': 'Translation',
+  'admin.cover': 'Cover',
+  'admin.cover.add': 'Add cover',
+  'admin.cover.change': 'Change cover',
+  'admin.cover.remove': 'Remove',
+  'admin.cover.file': 'Image (JPEG, PNG or WebP, up to 5 MB)',
+  'admin.cover.permission': 'Where it came from and who allowed its use',
+  'admin.cover.upload': 'Upload',
+  'admin.cover.saved': 'Cover saved',
+  'admin.cover.removed': 'Cover removed',
+  'admin.cover.tooLarge': 'The image is larger than 5 MB',
 } as const;
 
 export type MessageKey = keyof typeof en;

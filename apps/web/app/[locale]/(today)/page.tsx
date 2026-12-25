@@ -10,6 +10,7 @@ import { ContinueReading } from '@/components/ContinueReading';
 import { WelcomeHint } from '@/components/Onboarding';
 import { TodayPanel } from '@/components/worship/TodayPanel';
 import { loadAmaal } from '@/lib/amaal';
+import { coverSrc } from '@/lib/cover';
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = await localeFrom(params);
@@ -64,7 +65,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 lang={title.lang}
                 titleAr={b.title.ar}
                 author={b.author ? pickTitle(b.author.name, locale).text : null}
-                imageUrl={b.coverUrl}
+                imageUrl={coverSrc(b.coverUrl)}
               />
             );
           })}

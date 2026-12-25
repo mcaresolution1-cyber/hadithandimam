@@ -29,7 +29,7 @@ export const BookSummary = z
     category: BookCategory,
     kind: BookKind,
     centuryAh: z.number().int().nullable(),
-    coverUrl: z.string().nullable(),
+    coverUrl: z.string().nullable().describe('API path of the cover image (/v1/covers/…)'),
     volumeCount: z.number().int(),
     contentVersion: z.number().int(),
     source: SourceCredit,

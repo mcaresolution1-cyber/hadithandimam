@@ -82,7 +82,7 @@ export function sourceCredit(
   };
 }
 
-function toSummary(r: BookRow, cfg: ServiceConfig) {
+function toSummary(r: BookRow) {
   return {
     id: Number(r.id),
     slug: r.slug,
@@ -97,7 +97,8 @@ function toSummary(r: BookRow, cfg: ServiceConfig) {
     category: r.category as never,
     kind: r.kind,
     centuryAh: r.century_ah,
-    coverUrl: r.cover_r2_key && cfg.filesUrl ? `${cfg.filesUrl}/${r.cover_r2_key}` : null,
+    // Served by the API (and so from the web's own origin, which its CSP allows for images).
+    coverUrl: r.cover_r2_key ? `/v1/${r.cover_r2_key}` : null,
     volumeCount: r.volume_count,
     contentVersion: r.content_version,
     source: sourceCredit(r),
@@ -164,7 +165,7 @@ export async function listBooks(db: Db, f: BookFilters, cfg: ServiceConfig) {
     ),
   ]);
   return {
-    items: items.map((r) => toSummary(r, cfg)),
+    items: items.map((r) => toSummary(r)),
     total: total?.n ?? 0,
     limit: f.limit,
     offset: f.offset,
@@ -248,7 +249,7 @@ export async function getBook(db: Db, slug: string, cfg: ServiceConfig) {
       });
   }
   return {
-    ...toSummary(b, cfg),
+    ...toSummary(b),
     description: b.description_md,
     license: b.license ?? b.source_license,
     translators: translators.map((t) => ({
@@ -726,7 +727,7 @@ export async function featuredBooks(db: Db, cfg: ServiceConfig) {
   );
   return list
     .sort((a, b) => FEATURED.indexOf(a.slug) - FEATURED.indexOf(b.slug))
-    .map((r) => toSummary(r, cfg));
+    .map((r) => toSummary(r));
 }
 
 export async function bookVersion(db: Db, slug: string, cfg: ServiceConfig) {

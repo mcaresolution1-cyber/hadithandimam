@@ -978,6 +978,24 @@ export interface paths {
         patch: operations["adminUpdateBook"];
         trace?: never;
     };
+    "/v1/admin/books/{id}/cover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Upload a book’s cover (JPEG, PNG or WebP, at most 5 MB) as multipart/form-data with a `file` and a `permission` note saying where it came from and who allowed its use (admin) */
+        put: operations["adminSetBookCover"];
+        post?: never;
+        /** Remove a book’s cover; the generated cover is shown again (admin) */
+        delete: operations["adminRemoveBookCover"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/users": {
         parameters: {
             query?: never;
@@ -1021,6 +1039,23 @@ export interface paths {
         };
         /** Who changed what, newest first (admin) */
         get: operations["adminAuditLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/covers/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A book’s cover image */
+        get: operations["getBookCover"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2202,6 +2237,7 @@ export interface components {
             /** @enum {string} */
             kind: "structured" | "text" | "pdf";
             centuryAh: number | null;
+            /** @description API path of the cover image (/v1/covers/…) */
             coverUrl: string | null;
             volumeCount: number;
             contentVersion: number;
@@ -2237,6 +2273,7 @@ export interface components {
             /** @enum {string} */
             kind: "structured" | "text" | "pdf";
             centuryAh: number | null;
+            /** @description API path of the cover image (/v1/covers/…) */
             coverUrl: string | null;
             volumeCount: number;
             contentVersion: number;
@@ -3374,6 +3411,7 @@ export interface components {
             /** @enum {string} */
             kind: "structured" | "text" | "pdf";
             centuryAh: number | null;
+            /** @description API path of the cover image (/v1/covers/…) */
             coverUrl: string | null;
             volumeCount: number;
             contentVersion: number;
@@ -3409,6 +3447,7 @@ export interface components {
             /** @enum {string} */
             kind: "structured" | "text" | "pdf";
             centuryAh: number | null;
+            /** @description API path of the cover image (/v1/covers/…) */
             coverUrl: string | null;
             volumeCount: number;
             contentVersion: number;
@@ -9008,6 +9047,10 @@ export interface operations {
                             contentVersion: number;
                             /** @description Has a source with cleared permission and a licence */
                             publishable: boolean;
+                            /** @description API path of the cover image */
+                            coverUrl: string | null;
+                            /** @description Where the cover came from and who allowed its use */
+                            coverPermission: string | null;
                         }[];
                     };
                 };
@@ -9110,6 +9153,204 @@ export interface operations {
                         contentVersion: number;
                         /** @description Has a source with cleared permission and a licence */
                         publishable: boolean;
+                        /** @description API path of the cover image */
+                        coverUrl: string | null;
+                        /** @description Where the cover came from and who allowed its use */
+                        coverPermission: string | null;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    adminSetBookCover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        slug: string;
+                        titleEn: string | null;
+                        titleAr: string | null;
+                        kind: string;
+                        /** @enum {string} */
+                        status: "draft" | "review" | "published";
+                        license: string | null;
+                        source: {
+                            key: string;
+                            license: string | null;
+                            permissionStatus: string;
+                        } | null;
+                        contentVersion: number;
+                        /** @description Has a source with cleared permission and a licence */
+                        publishable: boolean;
+                        /** @description API path of the cover image */
+                        coverUrl: string | null;
+                        /** @description Where the cover came from and who allowed its use */
+                        coverPermission: string | null;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    adminRemoveBookCover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        slug: string;
+                        titleEn: string | null;
+                        titleAr: string | null;
+                        kind: string;
+                        /** @enum {string} */
+                        status: "draft" | "review" | "published";
+                        license: string | null;
+                        source: {
+                            key: string;
+                            license: string | null;
+                            permissionStatus: string;
+                        } | null;
+                        contentVersion: number;
+                        /** @description Has a source with cleared permission and a licence */
+                        publishable: boolean;
+                        /** @description API path of the cover image */
+                        coverUrl: string | null;
+                        /** @description Where the cover came from and who allowed its use */
+                        coverPermission: string | null;
                     };
                 };
             };
@@ -9431,6 +9672,28 @@ export interface operations {
             };
             /** @description Default Response */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getBookCover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

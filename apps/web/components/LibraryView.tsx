@@ -4,6 +4,7 @@ import { translator, type Locale } from '@hl/shared';
 import { api, load } from '@/lib/api';
 import { pickTitle } from '@/lib/i18n';
 import { links } from '@/lib/links';
+import { coverSrc } from '@/lib/cover';
 
 export const CATEGORIES = [
   'hadith',
@@ -140,7 +141,7 @@ export async function LibraryView({
                 lang={title.lang}
                 titleAr={b.title.ar}
                 author={b.author ? pickTitle(b.author.name, locale).text : null}
-                imageUrl={b.coverUrl}
+                imageUrl={coverSrc(b.coverUrl)}
               />
             );
           })}

@@ -15,6 +15,9 @@ import { Submission, toSubmission, type SubmissionRow } from './contrib.js';
 import { createPdfBook } from './pdf-admin.js';
 import { registerPdf } from '@hl/data';
 import type { Storage } from '@hl/storage';
+import { createHash } from 'node:crypto';
+import { readUpload } from '../lib/upload.js';
+import { COVER_MAX_BYTES, COVER_PREFIX, coverPath, sniffImage } from './covers.js';
 
 const security: { [k: string]: string[] }[] = [{ bearerAuth: [] }, { cookieAuth: [] }];
 const errors = {
@@ -1034,6 +1037,11 @@ export const adminRoutes: FastifyPluginAsync<{
       .nullable(),
     contentVersion: z.number(),
     publishable: z.boolean().describe('Has a source with cleared permission and a licence'),
+    coverUrl: z.string().nullable().describe('API path of the cover image'),
+    coverPermission: z
+      .string()
+      .nullable()
+      .describe('Where the cover came from and who allowed its use'),
   });
   const bookRows = async (where: SQL) =>
     (
@@ -1049,9 +1057,12 @@ export const adminRoutes: FastifyPluginAsync<{
         source_license: string | null;
         permission_status: string | null;
         content_version: number;
+        cover_r2_key: string | null;
+        cover_permission: string | null;
       }>(
         db,
         sql`select b.id, b.slug, b.title_en, b.title_ar, b.kind, b.status, b.license, b.content_version,
+            b.cover_r2_key, b.cover_permission,
             s.key as source_key, s.license as source_license, s.permission_status
           from books b left join sources s on s.id = b.source_id where ${where} order by b.title_en`,
       )
@@ -1069,6 +1080,8 @@ export const adminRoutes: FastifyPluginAsync<{
       contentVersion: Number(b.content_version),
       publishable:
         b.permission_status === 'cleared' && !!(b.license?.trim() || b.source_license?.trim()),
+      coverUrl: b.cover_r2_key ? coverPath(b.cover_r2_key) : null,
+      coverPermission: b.cover_permission,
     }));
   r.get(
     '/admin/books',
@@ -1130,6 +1143,97 @@ export const adminRoutes: FastifyPluginAsync<{
           req.body,
         );
         await enqueue('reindex', 'after-publish', {}, 'reindex-after-publish');
+      }
+      return (await bookRows(sql`b.id = ${req.params.id}`))[0]!;
+    },
+  );
+
+  // ---- Book covers ----
+  const BookId = z.object({ id: z.coerce.number().int().positive() });
+  r.put(
+    '/admin/books/:id/cover',
+    {
+      schema: {
+        tags: ['admin'],
+        operationId: 'adminSetBookCover',
+        summary:
+          'Upload a book’s cover (JPEG, PNG or WebP, at most 5 MB) as multipart/form-data with ' +
+          'a `file` and a `permission` note saying where it came from and who allowed its use (admin)',
+        security,
+        params: BookId,
+        consumes: ['multipart/form-data'],
+        response: { 200: AdminBook, ...errors },
+      },
+    },
+    async (req) => {
+      const user = requireRole(req, 'admin');
+      if (!storage) throw new ApiError(503, 'unavailable', 'File storage is not configured');
+      const [before] = await bookRows(sql`b.id = ${req.params.id}`);
+      if (!before) throw notFound('Book');
+      const up = await readUpload(req, COVER_MAX_BYTES);
+      if (!up.file) throw badRequest('Attach an image file');
+      const type = sniffImage(up.file.buffer);
+      if (!type) throw badRequest('The file is not a JPEG, PNG or WebP image');
+      const permission = (up.fields.permission ?? '').trim();
+      if (permission.length < 3 || permission.length > 500)
+        throw badRequest(
+          'Say where the cover came from and who allowed its use (3–500 characters)',
+        );
+      const hash = createHash('sha256').update(up.file.buffer).digest('hex').slice(0, 16);
+      const key = `${COVER_PREFIX}${before.slug}-${hash}.${type.ext}`;
+      await storage.put(key, up.file.buffer, type.mime);
+      const [old] = await rows<{ cover_r2_key: string | null }>(
+        db,
+        sql`select cover_r2_key from books where id = ${req.params.id}`,
+      );
+      await db.execute(sql`update books set cover_r2_key = ${key}, cover_permission = ${permission},
+          content_version = content_version + 1 where id = ${req.params.id}`);
+      if (old?.cover_r2_key && old.cover_r2_key !== key)
+        await storage.delete(old.cover_r2_key).catch(() => {});
+      await audit(
+        db,
+        user.id,
+        'book.cover',
+        'book',
+        req.params.id,
+        { cover: old?.cover_r2_key ?? null, permission: before.coverPermission },
+        { cover: key, permission },
+      );
+      return (await bookRows(sql`b.id = ${req.params.id}`))[0]!;
+    },
+  );
+  r.delete(
+    '/admin/books/:id/cover',
+    {
+      schema: {
+        tags: ['admin'],
+        operationId: 'adminRemoveBookCover',
+        summary: 'Remove a book’s cover; the generated cover is shown again (admin)',
+        security,
+        params: BookId,
+        response: { 200: AdminBook, ...errors },
+      },
+    },
+    async (req) => {
+      const user = requireRole(req, 'admin');
+      const [old] = await rows<{ cover_r2_key: string | null; cover_permission: string | null }>(
+        db,
+        sql`select cover_r2_key, cover_permission from books where id = ${req.params.id}`,
+      );
+      if (!old) throw notFound('Book');
+      if (old.cover_r2_key) {
+        await db.execute(sql`update books set cover_r2_key = null, cover_permission = null,
+            content_version = content_version + 1 where id = ${req.params.id}`);
+        await storage?.delete(old.cover_r2_key).catch(() => {});
+        await audit(
+          db,
+          user.id,
+          'book.cover.remove',
+          'book',
+          req.params.id,
+          { cover: old.cover_r2_key, permission: old.cover_permission },
+          null,
+        );
       }
       return (await bookRows(sql`b.id = ${req.params.id}`))[0]!;
     },

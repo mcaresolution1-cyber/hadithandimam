@@ -71,3 +71,11 @@ The source of truth is `packages/db/src/seed/sources.ts`, loaded into the `sourc
 | duas-pro/shia-duas-api                                  | Duas                                                                 | **No licence found**                                                   | Not imported: a blank licence means all rights reserved     |
 | mustafa0x/quran-morphology (Quranic Arabic Corpus fork) | Word-by-word (root, lemma)                                           | **No licence file in the fork**                                        | Not imported until the licence is confirmed                 |
 | Quran.com API word-by-word                              | Word glosses                                                         | Terms not cleared; host not reachable from the build environment       | Not imported                                                |
+
+## Book covers
+
+Books show a generated cover (title on a coloured frame) unless an admin uploads one in
+**Admin → Books**. An upload needs a note saying where the image came from and who allowed its use;
+the note is stored on the book (`books.cover_permission`) and in the audit log. Printed covers
+belong to their publishers and app artwork to its makers: upload only covers you own or have
+permission to use. No covers are imported automatically.

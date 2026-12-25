@@ -5,6 +5,7 @@ import { i18n, localeFrom, pickTitle } from '@/lib/i18n';
 import { links } from '@/lib/links';
 import { DownloadButton } from '@/components/DownloadButton';
 import { BADGE_KIND } from '@/components/pdf/PdfReader';
+import { coverSrc } from '@/lib/cover';
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -39,7 +40,12 @@ export default async function BookPage({ params }: { params: Params }) {
   return (
     <div className="hl-column">
       <div className="book-hero" style={{ marginTop: 24 }}>
-        <BookCover slug={b.slug} titleAr={b.title.ar} titleEn={b.title.en} imageUrl={b.coverUrl} />
+        <BookCover
+          slug={b.slug}
+          titleAr={b.title.ar}
+          titleEn={b.title.en}
+          imageUrl={coverSrc(b.coverUrl)}
+        />
         <div className="hl-stack" style={{ gap: 12 }}>
           <h1 lang={title.lang} style={{ margin: 0 }}>
             {title.text}

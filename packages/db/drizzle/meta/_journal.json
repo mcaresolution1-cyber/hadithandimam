@@ -78,6 +78,13 @@
       "when": 1798003184655,
       "tag": "0010_dictionary_translit",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798220078319,
+      "tag": "0011_book_cover_permission",
+      "breakpoints": true
     }
   ]
 }

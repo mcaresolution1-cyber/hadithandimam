@@ -29,7 +29,11 @@ export function errorOf(e: unknown): { status: number; message: string; reason?:
  * (which only speaks JSON). Empty fields are dropped and files go last, so the API can read every
  * field before it streams the file. Throws ApiRequestError like the typed client.
  */
-export async function postMultipart<T>(path: string, fd: FormData): Promise<T> {
+export async function postMultipart<T>(
+  path: string,
+  fd: FormData,
+  method: 'POST' | 'PUT' = 'POST',
+): Promise<T> {
   const out = new FormData();
   const files: [string, File][] = [];
   for (const [k, v] of fd.entries()) {
@@ -39,7 +43,7 @@ export async function postMultipart<T>(path: string, fd: FormData): Promise<T> {
   }
   for (const [k, v] of files) out.append(k, v);
   const res = await fetch(`${location.origin}/api${path}`, {
-    method: 'POST',
+    method,
     body: out,
     headers: { 'x-hl-csrf': '1' },
     credentials: 'same-origin',

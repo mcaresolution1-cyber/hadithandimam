@@ -3287,3 +3287,33 @@ html[data-reader] .hl-mini {
 .page-index__item:active {
   transform: scale(0.97);
 }
+
+/* Admin: book covers */
+.admin-cover {
+  display: grid;
+  gap: 6px;
+  min-width: 140px;
+  max-width: 220px;
+}
+.admin-cover__thumb {
+  width: 56px;
+}
+.admin-cover__note {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.admin-cover__form {
+  gap: 8px;
+}
+.admin-cover__form input[type='file'] {
+  display: block;
+  max-width: 100%;
+  margin-top: 4px;
+  font-size: 12px;
+}
+.admin-cover__thumb .hl-cover__title {
+  font-size: 9px;
+}
+.admin-cover__thumb .hl-ornament--rosette {
+  display: none;
+}

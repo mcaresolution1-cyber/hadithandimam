@@ -1284,6 +1284,7 @@
             ]
           },
           "coverUrl": {
+            "description": "API path of the cover image (/v1/covers/…)",
             "type": [
               "string",
               "null"
@@ -1474,6 +1475,7 @@
             ]
           },
           "coverUrl": {
+            "description": "API path of the cover image (/v1/covers/…)",
             "type": [
               "string",
               "null"
@@ -6899,6 +6901,7 @@
             ]
           },
           "coverUrl": {
+            "description": "API path of the cover image (/v1/covers/…)",
             "type": [
               "string",
               "null"
@@ -7093,6 +7096,7 @@
             ]
           },
           "coverUrl": {
+            "description": "API path of the cover image (/v1/covers/…)",
             "type": [
               "string",
               "null"
@@ -19051,6 +19055,20 @@
                           "publishable": {
                             "type": "boolean",
                             "description": "Has a source with cleared permission and a licence"
+                          },
+                          "coverUrl": {
+                            "description": "API path of the cover image",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "coverPermission": {
+                            "description": "Where the cover came from and who allowed its use",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -19063,7 +19081,9 @@
                           "license",
                           "source",
                           "contentVersion",
-                          "publishable"
+                          "publishable",
+                          "coverUrl",
+                          "coverPermission"
                         ],
                         "additionalProperties": false
                       }
@@ -19277,6 +19297,20 @@
                     "publishable": {
                       "type": "boolean",
                       "description": "Has a source with cleared permission and a licence"
+                    },
+                    "coverUrl": {
+                      "description": "API path of the cover image",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "coverPermission": {
+                      "description": "Where the cover came from and who allowed its use",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -19289,7 +19323,415 @@
                     "license",
                     "source",
                     "contentVersion",
-                    "publishable"
+                    "publishable",
+                    "coverUrl",
+                    "coverPermission"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/books/{id}/cover": {
+      "put": {
+        "operationId": "adminSetBookCover",
+        "summary": "Upload a book’s cover (JPEG, PNG or WebP, at most 5 MB) as multipart/form-data with a `file` and a `permission` note saying where it came from and who allowed its use (admin)",
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "titleEn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "titleAr": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "draft",
+                        "review",
+                        "published"
+                      ]
+                    },
+                    "license": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "license": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "permissionStatus": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "license",
+                            "permissionStatus"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "contentVersion": {
+                      "type": "number"
+                    },
+                    "publishable": {
+                      "type": "boolean",
+                      "description": "Has a source with cleared permission and a licence"
+                    },
+                    "coverUrl": {
+                      "description": "API path of the cover image",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "coverPermission": {
+                      "description": "Where the cover came from and who allowed its use",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "slug",
+                    "titleEn",
+                    "titleAr",
+                    "kind",
+                    "status",
+                    "license",
+                    "source",
+                    "contentVersion",
+                    "publishable",
+                    "coverUrl",
+                    "coverPermission"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "adminRemoveBookCover",
+        "summary": "Remove a book’s cover; the generated cover is shown again (admin)",
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "titleEn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "titleAr": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "draft",
+                        "review",
+                        "published"
+                      ]
+                    },
+                    "license": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "license": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "permissionStatus": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "license",
+                            "permissionStatus"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "contentVersion": {
+                      "type": "number"
+                    },
+                    "publishable": {
+                      "type": "boolean",
+                      "description": "Has a source with cleared permission and a licence"
+                    },
+                    "coverUrl": {
+                      "description": "API path of the cover image",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "coverPermission": {
+                      "description": "Where the cover came from and who allowed its use",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "slug",
+                    "titleEn",
+                    "titleAr",
+                    "kind",
+                    "status",
+                    "license",
+                    "source",
+                    "contentVersion",
+                    "publishable",
+                    "coverUrl",
+                    "coverPermission"
                   ],
                   "additionalProperties": false
                 }
@@ -19856,6 +20298,38 @@
             }
           },
           "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/covers/{name}": {
+      "get": {
+        "operationId": "getBookCover",
+        "summary": "A book’s cover image",
+        "tags": [
+          "library"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+-[0-9a-f]{16}\\.(jpg|png|webp)$"
+            },
+            "in": "path",
+            "name": "name",
+            "required": true
+          }
+        ],
+        "responses": {
+          "404": {
             "description": "Default Response",
             "content": {
               "application/json": {

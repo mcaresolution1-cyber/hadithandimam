@@ -871,4 +871,14 @@ export const ur: Messages = {
   'sleep.note':
     'آوازیں آپ کے فون پر ہی بنتی ہیں، ان کے لیے کچھ ڈاؤن لوڈ نہیں ہوتا۔ اسکرین بند اور آواز دھیمی رکھیں۔',
   'quran.translation': 'ترجمہ',
+  'admin.cover': 'سرورق',
+  'admin.cover.add': 'سرورق شامل کریں',
+  'admin.cover.change': 'سرورق بدلیں',
+  'admin.cover.remove': 'ہٹائیں',
+  'admin.cover.file': 'تصویر (JPEG، PNG یا WebP، زیادہ سے زیادہ 5 MB)',
+  'admin.cover.permission': 'یہ کہاں سے لی گئی اور کس نے اجازت دی',
+  'admin.cover.upload': 'اپ لوڈ کریں',
+  'admin.cover.saved': 'سرورق محفوظ ہو گیا',
+  'admin.cover.removed': 'سرورق ہٹا دیا گیا',
+  'admin.cover.tooLarge': 'تصویر 5 MB سے بڑی ہے',
 };
