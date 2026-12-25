@@ -123,7 +123,8 @@ services:
 
   caddy:
     image: caddy:2-alpine
-    ports: ['80:80', '443:443']
+    # CI moves HTTPS off 443, which hosted runners sometimes already use.
+    ports: ['80:80', '${CADDY_HTTPS_PORT:-443}:443']
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddydata:/data

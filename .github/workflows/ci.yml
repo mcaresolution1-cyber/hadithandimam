@@ -90,6 +90,9 @@ jobs:
   # Spec §13: `docker compose up` brings up the whole stack and the dev seed runs cleanly.
   stack:
     runs-on: ubuntu-latest
+    env:
+      # Port 443 is sometimes taken on hosted runners; the checks below use plain HTTP.
+      CADDY_HTTPS_PORT: '8443'
     steps:
       - uses: actions/checkout@v4
       - name: Start the full stack
