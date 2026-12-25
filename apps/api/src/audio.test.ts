@@ -5,7 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { seedBase, sql, type Db } from '@hl/db';
 import { freshDatabase } from '@hl/db/testing';
-import { importThaqalayn, textSha256 } from '@hl/data';
+import { importThaqalayn, passageText, textSha256 } from '@hl/data';
+import { speechSegments } from '@hl/shared';
 import { makeWav, type TtsProvider } from '@hl/ai';
 import { localStorage, type Storage } from '@hl/storage';
 import { buildApp } from './app.js';
@@ -363,6 +364,73 @@ describe('synthetic speech', () => {
     } finally {
       await a.close();
       await db.execute(sql`delete from audio_tracks where voice like 'v-%'`);
+    }
+  });
+
+  it('reads a long passage in parts with a free voice: listed at once, each part made once', async () => {
+    let calls = 0;
+    const free: TtsProvider = {
+      ...stubTts(false),
+      kind: 'edge',
+      free: true,
+      voice: () => ({ id: 'v-free', label: 'Free voice [TEST]' }),
+      synthesize: async (text, lang) => {
+        calls++;
+        return stubTts(false).synthesize(text, lang);
+      },
+    };
+    const a = await buildApp({
+      env: loadEnv(base),
+      db,
+      logger: false,
+      storage,
+      tts: free,
+      ttsFallback: null,
+      jobs: null,
+      meili: null,
+    });
+    try {
+      // The longest Arabic passage in the fixture: long enough to be read in parts.
+      const [h] = (await db.execute(
+        sql`select id from hadith order by length(coalesce(matn_ar, text_ar_full)) desc limit 1`,
+      )) as unknown as { id: number }[];
+      const id = Number(h!.id);
+      const text = (await passageText(db, 'hadith', id, 'ar'))!;
+      const segs = speechSegments(text);
+      expect(segs.length).toBeGreaterThanOrEqual(8);
+      const res = await call('POST', `/audio/hadith/${id}/tts`, undefined, { lang: 'ar' }, a);
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body.status).toBe('parts');
+      expect(body.voice.id).toBe('v-free');
+      expect(body.parts).toHaveLength(segs.length);
+      expect(text.slice(body.parts[0].from, body.parts[0].to)).toBe(segs[0]!.text);
+      expect(calls).toBe(0); // nothing is made until a part is asked for
+
+      const part = await call(
+        'GET',
+        `/audio/hadith/${id}/tts/parts/1?lang=ar`,
+        undefined,
+        undefined,
+        a,
+      );
+      expect(part.statusCode).toBe(200);
+      expect(part.headers['content-type']).toContain('audio/mpeg');
+      expect(part.rawPayload.length).toBeGreaterThan(100);
+      expect(calls).toBe(1);
+      // Kept: asking again does not call the voice.
+      await call('GET', `/audio/hadith/${id}/tts/parts/1?lang=ar`, undefined, undefined, a);
+      expect(calls).toBe(1);
+      const missing = await call(
+        'GET',
+        `/audio/hadith/${id}/tts/parts/${segs.length}?lang=ar`,
+        undefined,
+        undefined,
+        a,
+      );
+      expect(missing.statusCode).toBe(404);
+    } finally {
+      await a.close();
     }
   });
 

@@ -34,6 +34,15 @@ export default async function VolumePage({ params }: { params: Params }) {
   const L = links(locale);
   const { book, volume } = await getVolume(p.slug, p.vol);
   const text = book.kind === 'text';
+  // A text volume whose pages carry no chapter headings has no table of contents: it is read by
+  // page, so show the pages instead of an empty list.
+  const pages = volume.pageCount;
+  const linked = volume.sections.some((s) => s.chapters.some((c) => c.firstPage));
+  const byPage = text && pages > 0 && !linked;
+  const sections = volume.sections
+    .map((s) => ({ ...s, chapters: text ? s.chapters.filter((c) => c.firstPage) : s.chapters }))
+    .filter((s) => s.chapters.length);
+  const step = pages > 200 ? 20 : 10;
   return (
     <div className="hl-column">
       <header className="page-head">
@@ -43,13 +52,35 @@ export default async function VolumePage({ params }: { params: Params }) {
         <h1>
           {t('book.volume')} {volume.number}
         </h1>
+        {text && pages > 0 ? (
+          <p className="hl-muted" style={{ margin: 0 }}>
+            {pages} {t('book.pages')}
+          </p>
+        ) : null}
       </header>
+      {text && pages > 0 ? (
+        <Link
+          className="hl-btn hl-btn--primary hl-btn--md volume-read"
+          href={L.page(book.slug, volume.number, 1)}
+        >
+          {t('book.start')}
+        </Link>
+      ) : null}
+      {byPage ? (
+        <nav aria-label={t('book.pages')} className="page-index">
+          {Array.from({ length: Math.ceil(pages / step) }, (_, i) => i * step + 1).map((n) => (
+            <Link key={n} href={L.page(book.slug, volume.number, n)} className="page-index__item">
+              {n}–{Math.min(pages, n + step - 1)}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
       <div className="hl-stack">
-        {volume.sections.map((s, i) => {
+        {sections.map((s, i) => {
           const st = pickTitle(s.title, locale);
           return (
             <Card key={s.id}>
-              <details open={volume.sections.length < 4 || i === 0}>
+              <details open={sections.length < 4 || i === 0}>
                 <summary style={{ cursor: 'pointer', fontWeight: 600, minHeight: 32 }}>
                   <span lang={st.lang}>{st.text || `${t('book.chapters')} ${s.number}`}</span>{' '}
                   <span className="hl-muted" style={{ fontWeight: 400, fontSize: 13 }}>

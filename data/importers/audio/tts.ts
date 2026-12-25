@@ -97,6 +97,26 @@ export interface SpeakResult {
   costUsd: number;
 }
 
+const SPEECH_CONCURRENCY = 4;
+
+/** Runs `f` over `items` with at most `limit` at once, keeping the order of the results. */
+export async function mapLimit<T, R>(
+  items: T[],
+  limit: number,
+  f: (item: T, i: number) => Promise<R>,
+): Promise<R[]> {
+  const out = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await f(items[i]!, i);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
+}
+
 /**
  * Reads one passage aloud with `tts`, segment by segment, and stores an MP3 with segment timings
  * (milliseconds and character offsets into the passage). Cached: the same text, language and
@@ -140,8 +160,13 @@ export async function speakPassage(
   const timings: schema.AudioTiming[] = [];
   let ms = 0;
   let costUsd = 0;
+  // Free voices are fetched a few segments at a time (each request has its own start-up time, so
+  // a long dua read one segment after another took most of a minute); paid ones one by one.
+  const outs = await mapLimit(segs, tts.free ? SPEECH_CONCURRENCY : 1, (s) =>
+    tts.synthesize(s.text, p.lang, voice.id),
+  );
   for (const [i, s] of segs.entries()) {
-    const out = await tts.synthesize(s.text, p.lang, voice.id);
+    const out = outs[i]!;
     costUsd += out.costUsd;
     const w = parseWav(out.wav);
     fmt ??= w;

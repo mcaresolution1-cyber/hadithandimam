@@ -245,6 +245,15 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   const [qari, setQariState] = useState('alafasy');
   /** The recitation in progress: which URL of the ayah is playing, and the next one preloaded. */
   const recite = useRef<{ r: Recite; urls: string[]; at: number } | null>(null);
+  /** A long passage read in parts by a free voice (see requestTts): which part is playing. */
+  const parts = useRef<{
+    it: AudioItem;
+    lang: Lang;
+    voice: Voice;
+    list: { from: number; to: number }[];
+    at: number;
+    retried: boolean;
+  } | null>(null);
   const [status, setStatus] = useState<AudioStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -336,8 +345,9 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     );
   };
 
-  const start = useCallback((t: Track | null, keepRecitation = false) => {
+  const start = useCallback((t: Track | null, keepRecitation = false, keepParts = false) => {
     stopDevice();
+    if (!keepParts) parts.current = null;
     if (!keepRecitation) {
       recite.current = null;
       markAyah(null);
@@ -440,6 +450,63 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     [item, textsOf],
   );
 
+  /** When the waiting player already holds `url`, it becomes the playing one (no gap). */
+  const takeSpare = useCallback((url: string) => {
+    const sp = spare.current;
+    if (sp && audio.current && sp.src === url && sp.getAttribute('src')) {
+      const was = audio.current;
+      audio.current = sp;
+      spare.current = was;
+      was.pause();
+      setSlot((n) => n + 1);
+      // Its length was loaded while it waited, out of sight of the event handlers.
+      setTime(0);
+      setDuration(Number.isFinite(sp.duration) ? sp.duration : 0);
+    }
+  }, []);
+
+  /** Loads `url` into the waiting player, ready to take over. */
+  const preloadSpare = useCallback((url: string) => {
+    const w = spare.current;
+    if (!w || w.src === url) return;
+    w.preload = 'auto';
+    w.src = url;
+    w.load();
+  }, []);
+
+  /** Plays part `i` of a passage read in parts, with the next part loading behind it. */
+  const partAt = useCallback(
+    (i: number) => {
+      const p = parts.current;
+      if (!p) return;
+      p.at = i;
+      const path = (n: number) =>
+        `/v1/audio/${p.it.entity}/${p.it.id}/tts/parts/${n}?lang=${p.lang}&voice=${encodeURIComponent(p.voice.id)}`;
+      takeSpare(new URL(`/api${path(i)}`, location.href).href);
+      const t: Track = {
+        id: -(2_000_000 + i),
+        lang: p.lang,
+        kind: 'tts',
+        narrator: `${p.voice.label} · ${i + 1}/${p.list.length}`,
+        voice: p.voice.id,
+        dev: false,
+        durationS: null,
+        mime: 'audio/mpeg',
+        sizeBytes: null,
+        url: path(i),
+        timings: [],
+        textHash: null,
+        license: null,
+      };
+      setTracks([t]);
+      setStatus('ready');
+      setError(null);
+      start(t, false, true);
+      if (i + 1 < p.list.length) preloadSpare(new URL(`/api${path(i + 1)}`, location.href).href);
+    },
+    [start, takeSpare, preloadSpare],
+  );
+
   const generate = useCallback(
     async (lang: Lang, target?: AudioItem) => {
       const it = target ?? item;
@@ -456,6 +523,24 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         );
         if (res.error)
           throw Object.assign(new Error(), { status: res.response.status, body: res.error });
+        const body = res.data as { status?: string } | undefined;
+        if (res.response.status === 200 && body?.status === 'parts') {
+          const d = res.data as unknown as {
+            lang: Lang;
+            voice: Voice;
+            parts: { from: number; to: number }[];
+          };
+          parts.current = {
+            it,
+            lang: d.lang,
+            voice: d.voice,
+            list: d.parts,
+            at: 0,
+            retried: false,
+          };
+          setTtsLangs([]);
+          return partAt(0);
+        }
         if (res.response.status === 200) {
           // No server voice could read it: the device reads it instead.
           if (await speakDevice(lang, it)) return;
@@ -486,7 +571,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         setError(errorOf(e).message);
       }
     },
-    [item, load, start, speakDevice],
+    [item, load, start, speakDevice, partAt],
   );
 
   /**
@@ -503,14 +588,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         setError(null);
         return;
       }
-      const sp = spare.current;
-      if (sp && audio.current && sp.src === url && sp.getAttribute('src')) {
-        const was = audio.current;
-        audio.current = sp;
-        spare.current = was;
-        was.pause();
-        setSlot((n) => n + 1);
-      }
+      takeSpare(url);
       setItem({
         entity: 'ayah',
         id: r.surah * 1000 + r.ayah,
@@ -531,17 +609,9 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       markAyah(r.ayah);
       // The waiting player loads the next ayah (or the first again, when repeating).
       const nextAyah = r.ayah < r.count ? r.ayah + 1 : repeatRef.current ? 1 : null;
-      const w = spare.current;
-      if (w && nextAyah) {
-        const n = recitationUrls(qariById(which), r.surah, nextAyah)[0]!;
-        if (w.src !== n) {
-          w.preload = 'auto';
-          w.src = n;
-          w.load();
-        }
-      }
+      if (nextAyah) preloadSpare(recitationUrls(qariById(which), r.surah, nextAyah)[0]!);
     },
-    [qari, start],
+    [qari, start, takeSpare, preloadSpare],
   );
 
   /**
@@ -655,6 +725,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     if (audio.current) audio.current.removeAttribute('src');
     highlight(null);
     recite.current = null;
+    parts.current = null;
     spare.current?.removeAttribute('src');
     markAyah(null);
     setAmbienceState(null);
@@ -678,12 +749,21 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       };
     const on = {
       play: () => setPlaying(true),
-      playing: () => clearWatchdog(),
+      playing: () => {
+        clearWatchdog();
+        if (parts.current) parts.current.retried = false;
+      },
       pause: () => setPlaying(false),
       error: () => {
         // The file could not be fetched or decoded.
         if (!el.getAttribute('src')) return;
         clearWatchdog();
+        // A part failed (the voice service refused it): ask once more.
+        const pc = parts.current;
+        if (pc && !pc.retried) {
+          pc.retried = true;
+          return void setTimeout(() => partAt(pc.at), 1500);
+        }
         // A recitation file failed: try the same ayah from the fallback CDN.
         const rc = recite.current;
         if (rc && rc.at + 1 < rc.urls.length) return reciteAt(rc.r, qari, rc.at + 1);
@@ -697,6 +777,13 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       ended: () => {
         setPlaying(false);
         highlight(null);
+        const pc = parts.current;
+        if (pc) {
+          if (pc.at + 1 < pc.list.length) return partAt(pc.at + 1);
+          parts.current = null;
+          if (sleep === 'end') setSleepState('off');
+          return;
+        }
         const rc = recite.current;
         // A surah recites to its end ("end of chapter" included), then stops.
         if (rc) {
@@ -718,7 +805,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     return () => {
       for (const [k, f] of bound) el.removeEventListener(k, f);
     };
-  }, [item, next, sleep, qari, reciteAt, slot]);
+  }, [item, next, sleep, qari, reciteAt, partAt, slot]);
 
   // Follow-along: highlight the segment being read when the passage is on this page.
   useEffect(() => {
@@ -882,6 +969,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       generate,
       speakDevice: async (l) => void (await speakDevice(l)),
       retry: () => {
+        if (parts.current) return partAt(parts.current.at);
         if (item) void play(item);
       },
       next,
@@ -972,6 +1060,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       prev,
       close,
       start,
+      partAt,
     ],
   );
 

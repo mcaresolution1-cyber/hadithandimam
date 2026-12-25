@@ -3261,3 +3261,29 @@ html[data-reader] .hl-mini {
   color: var(--hl-ink-muted);
   font-size: 13px;
 }
+
+/* Text volumes without a table of contents: read by page. */
+.volume-read {
+  justify-self: start;
+  margin-bottom: var(--hl-space-4);
+}
+.page-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--hl-space-2);
+  margin-bottom: var(--hl-space-5);
+}
+.page-index__item {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border-radius: 12px;
+  background: var(--hl-surface);
+  box-shadow: var(--hl-shadow);
+  color: var(--hl-ink);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+.page-index__item:active {
+  transform: scale(0.97);
+}

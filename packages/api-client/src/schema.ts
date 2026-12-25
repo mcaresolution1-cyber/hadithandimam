@@ -1213,9 +1213,29 @@ export interface paths {
         put?: never;
         /**
          * Synthetic speech for a hadith or dua (guests too, rate-limited)
-         * @description Returns the track when it exists or can be made at once (201), or queues it for the workers (202, paid voices). When no server voice can read it, answers 200 with `fallback: "browser_tts"` and the text, so the reader’s device can read it instead; it never fails with 500. 30 requests a minute per address.
+         * @description Returns the track when it exists or can be made at once (201), or queues it for the workers (202, paid voices). A long passage with a free voice answers 200 with `status: "parts"`: fetch each part from `/audio/{entityType}/{id}/tts/parts/{n}` in turn. When no server voice can read it, answers 200 with `fallback: "browser_tts"` and the text, so the reader’s device can read it instead; it never fails with 500. 30 requests a minute per address.
          */
         post: operations["requestTts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/audio/{entityType}/{id}/tts/parts/{n}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One part of a long passage read by a free voice (MP3)
+         * @description Made on first request and kept, so later readers get it at once. The parts are the ones `requestTts` listed. 240 requests a minute per address.
+         */
+        get: operations["getTtsPart"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -9929,6 +9949,20 @@ export interface operations {
                         fallback: "browser_tts";
                         lang: string;
                         text: string;
+                    } | {
+                        /** @enum {string} */
+                        status: "parts";
+                        /** @enum {string} */
+                        lang: "ar" | "ur" | "en";
+                        voice: {
+                            id: string;
+                            label: string;
+                        };
+                        /** @description Offsets into the passage text, read in order */
+                        parts: {
+                            from: number;
+                            to: number;
+                        }[];
                     };
                 };
             };
@@ -10004,6 +10038,51 @@ export interface operations {
             };
             /** @description Default Response */
             413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getTtsPart: {
+        parameters: {
+            query: {
+                lang: "ar" | "ur" | "en";
+                voice?: string;
+            };
+            header?: never;
+            path: {
+                entityType: "hadith" | "dua" | "ayah" | "book_page";
+                id: number;
+                n: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Default Response */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

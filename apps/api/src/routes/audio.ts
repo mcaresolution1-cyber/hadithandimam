@@ -4,7 +4,8 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { sql, visibleBook, visibleSource, type Db } from '@hl/db';
 import type { TtsLang, TtsProvider } from '@hl/ai';
-import { passageText, speakPassage, textSha256 } from '@hl/data';
+import { encodeMp3, passageText, speakPassage, textSha256 } from '@hl/data';
+import { speechSegments } from '@hl/shared';
 import type { Storage } from '@hl/storage';
 import { requireRole } from '../auth/plugin.js';
 import { one, rows } from '../lib/db.js';
@@ -289,6 +290,15 @@ export const audioRoutes: FastifyPluginAsync<AudioRouteOptions> = async (app, o)
     },
   );
 
+  /**
+   * Long passages are read in parts with free voices: the reader's device fetches one part at a
+   * time while the previous plays, so sound starts within seconds and the voice service is never
+   * asked for a whole dua at once (it refuses long bursts of requests).
+   */
+  const PARTS_MIN = 8;
+  const freeEngines = () => [o.tts, o.ttsFallback].filter((e): e is TtsProvider => !!e?.free);
+  const Part = z.object({ from: z.number(), to: z.number() });
+
   /** BCP-47 tags the browser's own voices use, for the last-resort fallback. */
   const BROWSER_LANG = { ar: 'ar-SA', ur: 'ur-PK', en: 'en-GB' } as const;
 
@@ -303,7 +313,7 @@ export const audioRoutes: FastifyPluginAsync<AudioRouteOptions> = async (app, o)
         operationId: 'requestTts',
         summary: 'Synthetic speech for a hadith or dua (guests too, rate-limited)',
         description:
-          'Returns the track when it exists or can be made at once (201), or queues it for the workers (202, paid voices). When no server voice can read it, answers 200 with `fallback: "browser_tts"` and the text, so the reader’s device can read it instead; it never fails with 500. 30 requests a minute per address.',
+          'Returns the track when it exists or can be made at once (201), or queues it for the workers (202, paid voices). A long passage with a free voice answers 200 with `status: "parts"`: fetch each part from `/audio/{entityType}/{id}/tts/parts/{n}` in turn. When no server voice can read it, answers 200 with `fallback: "browser_tts"` and the text, so the reader’s device can read it instead; it never fails with 500. 30 requests a minute per address.',
         security,
         params: Entity,
         body: z.object({
@@ -311,12 +321,20 @@ export const audioRoutes: FastifyPluginAsync<AudioRouteOptions> = async (app, o)
           voice: z.string().max(60).optional().describe('A voice id from `tts.voices`'),
         }),
         response: {
-          200: z.object({
-            status: z.literal('fallback'),
-            fallback: z.literal('browser_tts'),
-            lang: z.string(),
-            text: z.string(),
-          }),
+          200: z.union([
+            z.object({
+              status: z.literal('fallback'),
+              fallback: z.literal('browser_tts'),
+              lang: z.string(),
+              text: z.string(),
+            }),
+            z.object({
+              status: z.literal('parts'),
+              lang: z.enum(LANGS),
+              voice: z.object({ id: z.string(), label: z.string() }),
+              parts: z.array(Part).describe('Offsets into the passage text, read in order'),
+            }),
+          ]),
           201: z.object({ status: z.literal('ready'), track: Track }),
           202: z.object({ status: z.literal('queued') }),
           ...errors,
@@ -352,6 +370,24 @@ export const audioRoutes: FastifyPluginAsync<AudioRouteOptions> = async (app, o)
         );
         return reply.code(202).send({ status: 'queued' as const });
       }
+      const free = freeEngines()[0];
+      const segs = speechSegments(text);
+      if (free && segs.length >= PARTS_MIN) {
+        const v = free.voice(lang, voice);
+        const made = await one<TrackRow>(
+          db,
+          sql`select * from audio_tracks where kind = 'tts' and entity_type = ${entityType}
+              and entity_id = ${id} and lang = ${lang} and voice = ${v.id}
+              and text_hash = ${textSha256(text)} and review_status = 'approved'`,
+        );
+        if (made) return reply.code(201).send({ status: 'ready' as const, track: toTrack(made) });
+        return reply.code(200).send({
+          status: 'parts' as const,
+          lang,
+          voice: v,
+          parts: segs.map((x) => ({ from: x.from, to: x.to })),
+        });
+      }
       for (const engine of [o.tts, o.ttsFallback]) {
         if (!engine) continue;
         try {
@@ -376,6 +412,53 @@ export const audioRoutes: FastifyPluginAsync<AudioRouteOptions> = async (app, o)
         }
       }
       return browser();
+    },
+  );
+
+  r.get(
+    '/audio/:entityType/:id/tts/parts/:n',
+    {
+      config: { rateLimit: { max: 240, timeWindow: '1 minute' } },
+      schema: {
+        tags: ['audio'],
+        operationId: 'getTtsPart',
+        summary: 'One part of a long passage read by a free voice (MP3)',
+        description:
+          'Made on first request and kept, so later readers get it at once. The parts are the ones `requestTts` listed. 240 requests a minute per address.',
+        params: Entity.extend({ n: z.coerce.number().int().min(0) }),
+        querystring: z.object({ lang: z.enum(LANGS), voice: z.string().max(60).optional() }),
+        response: { 404: ErrorBody, 409: ErrorBody, 503: ErrorBody },
+      },
+    },
+    async (req, reply) => {
+      const { entityType, id, n } = req.params;
+      const { lang, voice } = req.query;
+      if (entityType !== 'hadith' && entityType !== 'dua') throw notFound('Part');
+      if (!(await visible(entityType, id))) throw notFound('Passage');
+      const text = await passageText(db, entityType, id, lang);
+      const seg = text ? speechSegments(text)[n] : undefined;
+      if (!seg) throw notFound('Part');
+      for (const engine of freeEngines()) {
+        const v = engine.voice(lang, voice);
+        const key = `audio/tts/parts/${entityType}/${id}/${lang}-${v.id}-${textSha256(seg.text).slice(0, 16)}.mp3`;
+        let mp3 = await storage.get(key);
+        if (!mp3) {
+          try {
+            const out = await engine.synthesize(seg.text, lang, v.id);
+            mp3 = await encodeMp3(out.wav);
+            await storage.put(key, mp3, 'audio/mpeg');
+          } catch (err) {
+            req.log.warn({ err, engine: engine.kind }, 'part synthesis failed; trying the next');
+            continue;
+          }
+        }
+        // The text of a part is part of the key, so a changed passage gets new files.
+        reply.header('cache-control', 'public, max-age=86400');
+        reply.header('x-voice', v.id);
+        reply.type('audio/mpeg');
+        return reply.send(mp3 as never);
+      }
+      throw new ApiError(503, 'unavailable', 'No voice could read this part');
     },
   );
 

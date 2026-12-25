@@ -20671,7 +20671,7 @@
         "tags": [
           "audio"
         ],
-        "description": "Returns the track when it exists or can be made at once (201), or queues it for the workers (202, paid voices). When no server voice can read it, answers 200 with `fallback: \"browser_tts\"` and the text, so the reader’s device can read it instead; it never fails with 500. 30 requests a minute per address.",
+        "description": "Returns the track when it exists or can be made at once (201), or queues it for the workers (202, paid voices). A long passage with a free voice answers 200 with `status: \"parts\"`: fetch each part from `/audio/{entityType}/{id}/tts/parts/{n}` in turn. When no server voice can read it, answers 200 with `fallback: \"browser_tts\"` and the text, so the reader’s device can read it instead; it never fails with 500. 30 requests a minute per address.",
         "requestBody": {
           "required": true,
           "content": {
@@ -20740,34 +20740,100 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "fallback"
-                      ]
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "fallback"
+                          ]
+                        },
+                        "fallback": {
+                          "type": "string",
+                          "enum": [
+                            "browser_tts"
+                          ]
+                        },
+                        "lang": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "fallback",
+                        "lang",
+                        "text"
+                      ],
+                      "additionalProperties": false
                     },
-                    "fallback": {
-                      "type": "string",
-                      "enum": [
-                        "browser_tts"
-                      ]
-                    },
-                    "lang": {
-                      "type": "string"
-                    },
-                    "text": {
-                      "type": "string"
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "parts"
+                          ]
+                        },
+                        "lang": {
+                          "type": "string",
+                          "enum": [
+                            "ar",
+                            "ur",
+                            "en"
+                          ]
+                        },
+                        "voice": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "label"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "parts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "from": {
+                                "type": "number"
+                              },
+                              "to": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "from",
+                              "to"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "Offsets into the passage text, read in order"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "lang",
+                        "voice",
+                        "parts"
+                      ],
+                      "additionalProperties": false
                     }
-                  },
-                  "required": [
-                    "status",
-                    "fallback",
-                    "lang",
-                    "text"
-                  ],
-                  "additionalProperties": false
+                  ]
                 }
               }
             }
@@ -20871,6 +20937,106 @@
             }
           },
           "413": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/audio/{entityType}/{id}/tts/parts/{n}": {
+      "get": {
+        "operationId": "getTtsPart",
+        "summary": "One part of a long passage read by a free voice (MP3)",
+        "tags": [
+          "audio"
+        ],
+        "description": "Made on first request and kept, so later readers get it at once. The parts are the ones `requestTts` listed. 240 requests a minute per address.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ar",
+                "ur",
+                "en"
+              ]
+            },
+            "in": "query",
+            "name": "lang",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "in": "query",
+            "name": "voice",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "hadith",
+                "dua",
+                "ayah",
+                "book_page"
+              ]
+            },
+            "in": "path",
+            "name": "entityType",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "path",
+            "name": "n",
+            "required": true
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
             "description": "Default Response",
             "content": {
               "application/json": {

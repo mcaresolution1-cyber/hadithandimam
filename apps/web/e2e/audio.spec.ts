@@ -242,4 +242,56 @@ test.describe('audio', () => {
     await expect(amb).toHaveAttribute('data-ambience', '');
     expect(await amb.evaluate((a: HTMLAudioElement) => a.paused)).toBe(true);
   });
+
+  test.describe('with no service worker (it would fetch out of reach of the routes)', () => {
+    test.use({ serviceWorkers: 'block' });
+    test('a long dua is read in parts: sound starts with the first, the rest follow without a gap', async ({
+      page,
+    }) => {
+      const silence = readFileSync(join(__dirname, 'fixtures/silence.mp3'));
+      const asked: string[] = [];
+      // No ready-made track (so the player asks for speech)...
+      await page.route(/\/api\/v1\/audio\/dua\/\d+$/, async (route) => {
+        const res = await route.fetch();
+        const body = await res.json();
+        await route.fulfill({
+          response: res,
+          json: { ...body, tracks: [], tts: { ...body.tts, available: true, langs: ['ar'] } },
+        });
+      });
+      // ...the server's answer for a long passage with a free voice, and its parts.
+      await page.route('**/api/v1/audio/dua/*/tts', (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            status: 'parts',
+            lang: 'ar',
+            voice: { id: 'edge-ar-SA-HamedNeural', label: 'Hamed · Microsoft neural voice' },
+            parts: [
+              { from: 0, to: 10 },
+              { from: 11, to: 20 },
+              { from: 21, to: 30 },
+            ],
+          }),
+        }),
+      );
+      await page.route('**/api/v1/audio/dua/*/tts/parts/**', (route) => {
+        asked.push(new URL(route.request().url()).pathname.split('/').pop()!);
+        return route.fulfill({
+          status: 200,
+          headers: { 'content-type': 'audio/mpeg' },
+          body: silence,
+        });
+      });
+      await page.goto('/en/duas/taqibat-after-the-fajr-prayer', { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: 'Listen' }).first().click();
+      const mini = page.getByRole('region', { name: 'Audio player' });
+      await expect(mini.getByText(/Hamed.*1\/3/)).toBeVisible();
+      await expect(mini.getByText(/Hamed.*3\/3/)).toBeVisible({ timeout: 10_000 });
+      expect([...new Set(asked)]).toEqual(['0', '1', '2']);
+      // It ends after the last part, not in an error.
+      await expect(mini.getByRole('button', { name: 'Retry' })).toHaveCount(0);
+    });
+  });
 });

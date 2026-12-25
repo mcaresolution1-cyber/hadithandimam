@@ -294,9 +294,19 @@ export function edgeTtsProvider(o: EdgeTtsOptions = {}): TtsProvider {
       })),
     async synthesize(text, lang, voiceId) {
       const v = pick(lang, voiceId);
-      const mp3 = await fetchMp3(xmlEscape(text), v.id);
-      if (mp3.length < 200) throw new Error('Edge TTS returned no audio');
-      return { wav: await decodeToWav(mp3), costUsd: 0 };
+      // The service now and then closes a stream early: try a segment up to three times.
+      let last: unknown;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const mp3 = await fetchMp3(xmlEscape(text), v.id);
+          if (mp3.length < 200) throw new Error('Edge TTS returned no audio');
+          return { wav: await decodeToWav(mp3), costUsd: 0 };
+        } catch (e) {
+          last = e;
+          await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
+        }
+      }
+      throw last;
     },
   };
 }

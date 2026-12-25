@@ -72,4 +72,14 @@ test.describe('reader', () => {
     expect((await request.get('/en/hadith/99999999')).status()).toBe(404);
     expect((await request.get('/en/book/no-such-book')).status()).toBe(404);
   });
+
+  test('a text volume without a table of contents is read by page', async ({ page }) => {
+    await page.goto('/en/book/kamal-al-din-text/2');
+    await expect(page.getByRole('navigation', { name: 'Pages' }).getByRole('link')).not.toHaveCount(
+      0,
+    );
+    await page.getByRole('link', { name: 'Start reading' }).click();
+    await expect(page).toHaveURL(/\/en\/book\/kamal-al-din-text\/2\/page\/1$/);
+    await expect(page.locator('main')).toContainText(/[\u0600-\u06FF]{3}/);
+  });
 });
