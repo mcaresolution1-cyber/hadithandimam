@@ -15,7 +15,8 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@hl/ui';
-import { BottomSheet, Picker, Segmented, Slider, useToast } from '@hl/ui/client';
+import { BottomSheet, Picker, Segmented, Slider, Toggle, useToast } from '@hl/ui/client';
+import { AMBIENCES, type Ambience } from '@/lib/ambience';
 import { translator, type Locale } from '@hl/shared';
 import { useSession } from '../Session';
 import { QARIS } from '@/lib/qari';
@@ -242,6 +243,28 @@ function FullPlayer({ locale }: { locale: Locale }) {
           </div>
         ) : null}
 
+        {a.item.recite ? (
+          <div className="hl-player__row">
+            <span>{t('sleep.repeat')}</span>
+            <Toggle label={t('sleep.repeat')} checked={a.repeat} onChange={a.setRepeat} />
+          </div>
+        ) : null}
+
+        {a.item.recite || a.ambience ? (
+          <div className="hl-player__row">
+            <span>{t('sleep.sound')}</span>
+            <Picker
+              label={t('sleep.sound')}
+              value={a.ambience ?? 'off'}
+              onChange={(v) => a.setAmbience(v === 'off' ? null : (v as Ambience))}
+              options={(['off', ...AMBIENCES] as const).map((k) => ({
+                value: k,
+                label: t(`sleep.sound.${k}`),
+              }))}
+            />
+          </div>
+        ) : null}
+
         {a.track?.kind === 'tts' && (a.voices[a.track.lang as Lang]?.length ?? 0) > 1 ? (
           <div className="hl-player__row">
             <span>{t('audio.voice')}</span>
@@ -328,7 +351,9 @@ function FullPlayer({ locale }: { locale: Locale }) {
                 s === 'off'
                   ? t('audio.sleepOff')
                   : s === 'end'
-                    ? t('audio.sleepEnd')
+                    ? a.item?.recite
+                      ? t('sleep.endOfSurah')
+                      : t('audio.sleepEnd')
                     : t('audio.minutes', { n: s }),
             }))}
           />

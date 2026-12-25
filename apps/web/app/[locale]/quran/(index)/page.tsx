@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { Moon } from 'lucide-react';
 import { HeaderBand, ListRow } from '@hl/ui';
 import { api, load } from '@/lib/api';
 import { i18n, localeFrom } from '@/lib/i18n';
@@ -20,6 +22,13 @@ export default async function QuranPage({ params }: { params: Promise<{ locale: 
       <header className="page-head">
         <h1>{t('quran.surahs')}</h1>
       </header>
+      <Link href={`/${locale}/sleep`} prefetch className="sleep-card">
+        <Moon size={26} strokeWidth={1.5} aria-hidden />
+        <span>
+          <strong>{t('sleep.card')}</strong>
+          <small>{t('sleep.cardSub')}</small>
+        </span>
+      </Link>
       <ul className="hl-list">
         {items.map((s) => (
           <ListRow

@@ -168,4 +168,78 @@ test.describe('audio', () => {
     // The Arabic of the Quran is never read by a synthetic voice.
     expect(asked.some((u) => u.includes('/tts'))).toBe(false);
   });
+
+  test('recitation is gapless: the next ayah is loaded in a second player and takes over at once', async ({
+    page,
+  }) => {
+    const silence = readFileSync(join(__dirname, 'fixtures/silence.mp3'));
+    await page
+      .context()
+      .route(/everyayah\.com|cdn\.islamic\.network/, (route) =>
+        route.fulfill({ status: 200, headers: { 'content-type': 'audio/mpeg' }, body: silence }),
+      );
+    // Media events do not bubble, but a capturing listener on the document sees them all.
+    await page.addInitScript(() => {
+      const w = window as unknown as { log: unknown[] };
+      w.log = [];
+      for (const type of ['playing', 'ended'])
+        document.addEventListener(
+          type,
+          (e) => {
+            const el = e.target as HTMLAudioElement;
+            if (el.dataset.role !== 'player' || !el.src.includes('/112')) return;
+            const players = [...document.querySelectorAll('audio[data-role="player"]')];
+            w.log.push({
+              type,
+              file: el.src.split('/').pop(),
+              el: players.indexOf(el),
+              t: performance.now(),
+              waiting: (players.find((p) => p !== el) as HTMLAudioElement).src.split('/').pop(),
+            });
+          },
+          true,
+        );
+    });
+    await page.goto('/en/quran/112', { waitUntil: 'networkidle' });
+    await page.locator('#ayah-1').getByRole('button', { name: 'Listen' }).click();
+    await expect(page.locator('.is-reciting')).toHaveCount(0, { timeout: 20_000 });
+    type Ev = { type: string; file: string; el: number; t: number; waiting: string };
+    const log = (await page.evaluate(() => (window as unknown as { log: Ev[] }).log)) as Ev[];
+    const playing = log.filter((e) => e.type === 'playing');
+    expect(playing.map((e) => e.file)).toEqual([
+      '112001.mp3',
+      '112002.mp3',
+      '112003.mp3',
+      '112004.mp3',
+    ]);
+    for (let i = 1; i < playing.length; i++) {
+      // Each ayah plays from the other player, which already held it...
+      expect(playing[i]!.el).not.toBe(playing[i - 1]!.el);
+      expect(playing[i - 1]!.waiting).toBe(playing[i]!.file);
+      // ...and starts right after the previous one ends.
+      const ended = log.find((e) => e.type === 'ended' && e.file === playing[i - 1]!.file)!;
+      expect(playing[i]!.t - ended.t).toBeLessThan(250);
+    }
+  });
+
+  test('sleep mode plays rain made on the device, with a timer, and stops', async ({ page }) => {
+    await page.goto('/en/quran', { waitUntil: 'networkidle' });
+    await page.getByRole('link', { name: /Sleep with the Quran/ }).click();
+    await expect(page.getByRole('heading', { name: 'Sleep', level: 1 })).toBeVisible();
+    await pick(page, 'Surah', 'No recitation (sound only)');
+    await page.getByRole('button', { name: 'Storm' }).click();
+    await page.getByRole('button', { name: 'Start' }).click();
+    const amb = page.locator('audio[data-role="ambience"]');
+    await expect(amb).toHaveAttribute('data-ambience', 'storm');
+    await expect
+      .poll(() => amb.evaluate((a: HTMLAudioElement) => !a.paused && a.currentTime > 0))
+      .toBe(true);
+    await expect(page.getByText(/Stops in 29:5\d|Stops in 30:00/)).toBeVisible();
+    // The sound can change while it plays.
+    await page.getByRole('button', { name: 'Waves' }).click();
+    await expect(amb).toHaveAttribute('data-ambience', 'waves');
+    await page.getByRole('button', { name: 'Stop' }).click();
+    await expect(amb).toHaveAttribute('data-ambience', '');
+    expect(await amb.evaluate((a: HTMLAudioElement) => a.paused)).toBe(true);
+  });
 });

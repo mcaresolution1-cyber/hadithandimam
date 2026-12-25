@@ -13,6 +13,7 @@ import {
 import type { ApiResponse } from '@hl/api-client';
 import { unwrap } from '@hl/api-client';
 import { browserApi, errorOf } from '@/lib/browser-api';
+import { ambienceUrl, type Ambience, type Level } from '@/lib/ambience';
 import { QARIS, qariById, recitationUrls } from '@/lib/qari';
 import { deviceVoices, speak, speechSupported, voiceFor, type Speaking } from './speech';
 
@@ -91,6 +92,11 @@ interface Ctx {
   rate: number;
   sleep: Sleep;
   sleepLeft: number | null;
+  /** Rain or other ambience under the recitation (Sleep mode); null when off. */
+  ambience: Ambience | null;
+  level: Level;
+  /** Start the surah again when it ends. */
+  repeat: boolean;
   saved: boolean;
   full: boolean;
   play(
@@ -106,6 +112,9 @@ interface Ctx {
   retry(): void;
   setRate(r: number): void;
   setSleep(s: Sleep): void;
+  setAmbience(a: Ambience | null): void;
+  setLevel(l: Level): void;
+  setRepeat(v: boolean): void;
   next(): void;
   prev(): void;
   close(): void;
@@ -214,7 +223,20 @@ function highlight(node: Text | null, from?: number, to?: number) {
  * Media Session controls and offline copies.
  */
 export function AudioProvider({ children }: { children: ReactNode }) {
+  /**
+   * Two players take turns on a recitation: while one recites an ayah, the other has the next one
+   * loaded, and starts the moment the first ends, so a surah plays without pauses. `audio` is the
+   * one playing; `spare` the one waiting.
+   */
   const audio = useRef<HTMLAudioElement | null>(null);
+  const spare = useRef<HTMLAudioElement | null>(null);
+  const [slot, setSlot] = useState(0);
+  const unlocked = useRef(false);
+  const amb = useRef<HTMLAudioElement | null>(null);
+  const [ambience, setAmbienceState] = useState<Ambience | null>(null);
+  const [level, setLevelState] = useState<Level>('medium');
+  const [repeat, setRepeatState] = useState(false);
+  const repeatRef = useRef(false);
   const [item, setItem] = useState<AudioItem | null>(null);
   const [tracks, setTracks] = useState<Track[]>([]);
   const [trackId, setTrackId] = useState<number | null>(null);
@@ -223,7 +245,6 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   const [qari, setQariState] = useState('alafasy');
   /** The recitation in progress: which URL of the ayah is playing, and the next one preloaded. */
   const recite = useRef<{ r: Recite; urls: string[]; at: number } | null>(null);
-  const preload = useRef<HTMLAudioElement[]>([]);
   const [status, setStatus] = useState<AudioStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -254,9 +275,30 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     speaking.current = null;
     setDevice(null);
   };
+  /** Lowers the ambience over a few seconds where the browser allows it, then stops it. */
+  const fadeOutAmbience = useCallback(() => {
+    const a = amb.current;
+    if (!a || a.paused) return setAmbienceState(null);
+    let v = a.volume;
+    const i = setInterval(() => {
+      v = Math.max(0, v - 0.05);
+      try {
+        a.volume = v;
+      } catch {
+        v = 0; // volume is fixed on some phones: stop straight away
+      }
+      if (v <= 0) {
+        clearInterval(i);
+        setAmbienceState(null);
+        a.volume = 1;
+      }
+    }, 200);
+  }, []);
   const track = tracks.find((t) => t.id === trackId) ?? null;
 
   useEffect(() => {
+    const lv = store.get('level');
+    if (lv === 'soft' || lv === 'medium' || lv === 'loud') setLevelState(lv);
     const r = Number(store.get('rate'));
     if (RATES.includes(r as never)) setRateState(r);
     const q = store.get('qari');
@@ -305,7 +347,9 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     highlight(null);
     const el = audio.current;
     if (!el || !t) return;
-    el.src = srcOf(t);
+    const src = new URL(srcOf(t), location.href).href;
+    if (el.src === src && el.readyState > 0) el.currentTime = 0;
+    else el.src = src;
     el.playbackRate = Number(store.get('rate')) || 1;
     // The file must start within START_MS, or the player says so and offers Retry.
     clearWatchdog();
@@ -445,7 +489,10 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     [item, load, start, speakDevice],
   );
 
-  /** Recites one ayah with the chosen Qari, preloading the next so the change is seamless. */
+  /**
+   * Recites one ayah with the chosen Qari. If the waiting player already holds this ayah it takes
+   * over at once (no pause between ayahs), and the other one loads the ayah after.
+   */
   const reciteAt = useCallback(
     (r: Recite, which = qari, urlIndex = 0) => {
       const urls = recitationUrls(qariById(which), r.surah, r.ayah);
@@ -455,6 +502,14 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         setStatus('error');
         setError(null);
         return;
+      }
+      const sp = spare.current;
+      if (sp && audio.current && sp.src === url && sp.getAttribute('src')) {
+        const was = audio.current;
+        audio.current = sp;
+        spare.current = was;
+        was.pause();
+        setSlot((n) => n + 1);
       }
       setItem({
         entity: 'ayah',
@@ -474,20 +529,37 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       recite.current = { r, urls, at: urlIndex };
       start(t, true);
       markAyah(r.ayah);
-      if (r.ayah < r.count && typeof Audio !== 'undefined') {
-        const n = recitationUrls(qariById(which), r.surah, r.ayah + 1)[0]!;
-        if (!preload.current.some((x) => x.src === n)) {
-          const next = new Audio();
-          next.preload = 'auto';
-          next.src = n;
-          // Kept, not replaced: dropping an element mid-download cancels a request the player
-          // may be sharing for the same file.
-          preload.current = [...preload.current.slice(-2), next];
+      // The waiting player loads the next ayah (or the first again, when repeating).
+      const nextAyah = r.ayah < r.count ? r.ayah + 1 : repeatRef.current ? 1 : null;
+      const w = spare.current;
+      if (w && nextAyah) {
+        const n = recitationUrls(qariById(which), r.surah, nextAyah)[0]!;
+        if (w.src !== n) {
+          w.preload = 'auto';
+          w.src = n;
+          w.load();
         }
       }
     },
     [qari, start],
   );
+
+  /**
+   * Browsers on phones let a player start by itself only after it has played once from a tap, so
+   * the waiting player plays a moment of silence during the tap that starts a recitation.
+   */
+  const unlockSpare = useCallback(() => {
+    const w = spare.current;
+    if (unlocked.current || !w) return;
+    unlocked.current = true;
+    w.src = '/audio/silence.mp3';
+    void w
+      .play()
+      .then(() => w.pause())
+      .catch(() => {
+        unlocked.current = false;
+      });
+  }, []);
 
   const play = useCallback<Ctx['play']>(
     async (it, opts) => {
@@ -496,6 +568,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         stopDevice();
         clearWatchdog();
         setFull(false);
+        unlockSpare();
         return reciteAt(it.recite);
       }
       stopDevice();
@@ -535,7 +608,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         setError(errorOf(e).message);
       }
     },
-    [load, start, generate, speakDevice, reciteAt],
+    [load, start, generate, speakDevice, reciteAt, unlockSpare],
   );
 
   const goto = useCallback(
@@ -582,8 +655,9 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     if (audio.current) audio.current.removeAttribute('src');
     highlight(null);
     recite.current = null;
-    preload.current = [];
+    spare.current?.removeAttribute('src');
     markAyah(null);
+    setAmbienceState(null);
     setItem(null);
     setTracks([]);
     setTrackId(null);
@@ -593,10 +667,15 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     setSleepAt(null);
   }, []);
 
-  // Element events.
+  // Element events (on whichever player is active; `slot` changes when they swap).
   useEffect(() => {
     const el = audio.current;
     if (!el) return;
+    const mine =
+      <T extends unknown[]>(f: (...a: T) => void) =>
+      (...a: T) => {
+        if (audio.current === el) f(...a);
+      };
     const on = {
       play: () => setPlaying(true),
       playing: () => clearWatchdog(),
@@ -622,19 +701,24 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         // A surah recites to its end ("end of chapter" included), then stops.
         if (rc) {
           if (rc.r.ayah < rc.r.count) return reciteAt({ ...rc.r, ayah: rc.r.ayah + 1 });
+          if (repeatRef.current && sleep !== 'end') return reciteAt({ ...rc.r, ayah: 1 });
           markAyah(null);
-          if (sleep === 'end') setSleepState('off');
+          if (sleep === 'end') {
+            setSleepState('off');
+            fadeOutAmbience();
+          }
           return;
         }
         if (sleep === 'end') return setSleepState('off');
         if (item?.next && item.entity === 'hadith') next();
       },
     } as const;
-    for (const [k, f] of Object.entries(on)) el.addEventListener(k, f);
+    const bound = Object.entries(on).map(([k, f]) => [k, mine(f as () => void)] as const);
+    for (const [k, f] of bound) el.addEventListener(k, f);
     return () => {
-      for (const [k, f] of Object.entries(on)) el.removeEventListener(k, f);
+      for (const [k, f] of bound) el.removeEventListener(k, f);
     };
-  }, [item, next, sleep, qari, reciteAt]);
+  }, [item, next, sleep, qari, reciteAt, slot]);
 
   // Follow-along: highlight the segment being read when the passage is on this page.
   useEffect(() => {
@@ -653,6 +737,21 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     };
   }, [item, track, time, playing]);
 
+  // Ambience: a looped sound made on the device, at the chosen level.
+  useEffect(() => {
+    const a = amb.current;
+    if (!a) return;
+    if (!ambience) {
+      a.pause();
+      return;
+    }
+    const url = ambienceUrl(ambience, level);
+    if (a.src !== url) a.src = url;
+    a.volume = 1;
+    a.loop = true;
+    void a.play().catch(() => setAmbienceState(null));
+  }, [ambience, level]);
+
   // Sleep timer.
   useEffect(() => {
     if (!sleepAt) return setSleepLeft(null);
@@ -661,6 +760,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       setSleepLeft(left);
       if (left === 0) {
         audio.current?.pause();
+        fadeOutAmbience();
         setSleepState('off');
         setSleepAt(null);
       }
@@ -679,13 +779,16 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       artist: track?.narrator ?? '',
       artwork: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
     });
-    const el = audio.current!;
+    const el = () => audio.current!;
     const handlers: [MediaSessionAction, MediaSessionActionHandler | null][] = [
-      ['play', () => void el.play()],
-      ['pause', () => el.pause()],
-      ['seekbackward', () => (el.currentTime = Math.max(0, el.currentTime - 15))],
-      ['seekforward', () => (el.currentTime = Math.min(el.duration || 0, el.currentTime + 15))],
-      ['seekto', (d) => d.seekTime != null && (el.currentTime = d.seekTime)],
+      ['play', () => void el().play()],
+      ['pause', () => el().pause()],
+      ['seekbackward', () => (el().currentTime = Math.max(0, el().currentTime - 15))],
+      [
+        'seekforward',
+        () => (el().currentTime = Math.min(el().duration || 0, el().currentTime + 15)),
+      ],
+      ['seekto', (d) => d.seekTime != null && (el().currentTime = d.seekTime)],
       ['previoustrack', item.prev ? prev : null],
       ['nexttrack', item.next ? next : null],
     ];
@@ -747,6 +850,32 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       rate,
       sleep,
       sleepLeft,
+      ambience,
+      level,
+      repeat,
+      setAmbience: (a) => {
+        // Called from a tap, so the sound may start even on phones.
+        if (a && amb.current) {
+          amb.current.src = ambienceUrl(a, level);
+          amb.current.loop = true;
+          void amb.current.play().catch(() => setAmbienceState(null));
+        }
+        setAmbienceState(a);
+      },
+      setLevel: (l) => {
+        setLevelState(l);
+        store.set('level', l);
+      },
+      setRepeat: (v) => {
+        repeatRef.current = v;
+        setRepeatState(v);
+        const rc = recite.current;
+        // Load the first ayah into the waiting player now if the last one is playing.
+        if (v && rc && rc.r.ayah === rc.r.count && spare.current) {
+          spare.current.src = recitationUrls(qariById(qari), rc.r.surah, 1)[0]!;
+          spare.current.load();
+        }
+      },
       saved,
       full,
       play,
@@ -795,6 +924,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         setRateState(r);
         store.set('rate', String(r));
         if (audio.current) audio.current.playbackRate = r;
+        if (spare.current) spare.current.playbackRate = r;
       },
       setSleep: (s) => {
         setSleepState(s);
@@ -830,6 +960,9 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       rate,
       sleep,
       sleepLeft,
+      ambience,
+      level,
+      repeat,
       saved,
       full,
       play,
@@ -845,7 +978,9 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   return (
     <AudioCtx.Provider value={value}>
       {children}
-      <audio ref={audio} preload="metadata" hidden />
+      <audio ref={audio} preload="metadata" hidden data-role="player" />
+      <audio ref={spare} preload="auto" hidden data-role="player" />
+      <audio ref={amb} loop hidden data-role="ambience" data-ambience={ambience ?? ''} />
     </AudioCtx.Provider>
   );
 }

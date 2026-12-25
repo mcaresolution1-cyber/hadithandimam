@@ -41,7 +41,7 @@ test.describe('search', () => {
 
   test('no results and Urdu interface', async ({ page }) => {
     await page.goto('/en/search?q=zzqqxxnotaword');
-    await expect(page.getByText('No results')).toBeVisible();
+    await expect(page.locator('.hl-empty__title:visible', { hasText: 'No results' })).toBeVisible();
     await page.goto(`/ur/search?q=${encodeURIComponent('نماز')}`);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.getByRole('heading', { name: 'قرآن', level: 2 })).toBeVisible();
