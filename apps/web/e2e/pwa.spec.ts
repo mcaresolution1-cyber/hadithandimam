@@ -130,3 +130,29 @@ test('the /api proxy stays under /v1 and passes the API through', async ({ reque
   expect(missing.status()).toBe(404);
   expect((await missing.json()).error).toBeTruthy();
 });
+
+test('Me has an Install app card: one tap where the browser offers it, otherwise the steps', async ({
+  page,
+}) => {
+  await page.goto('/en/me');
+  const card = page.getByTestId('install-app');
+  await expect(card).toBeVisible();
+  // The floating install card is not shown twice on this page.
+  await expect(page.locator('.pwa-card[role=dialog]')).toHaveCount(0);
+  // Headless Chromium never offers installing, so the button shows how to do it by hand.
+  await card.getByRole('button', { name: 'Install' }).click();
+  await expect(
+    page.getByRole('status').filter({ hasText: /Add to Home|install icon|menu/ }),
+  ).toBeVisible();
+
+  // Inside the installed app the card is hidden.
+  await page.emulateMedia({ media: 'screen' });
+  await page.addInitScript(() => {
+    const mm = window.matchMedia.bind(window);
+    window.matchMedia = (q: string) =>
+      q === '(display-mode: standalone)' ? ({ ...mm(q), matches: true } as MediaQueryList) : mm(q);
+  });
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByTestId('install-app')).toHaveCount(0);
+});

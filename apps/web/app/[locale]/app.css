@@ -3317,3 +3317,27 @@ html[data-reader] .hl-mini {
 .admin-cover__thumb .hl-ornament--rosette {
   display: none;
 }
+
+/* Me: install the app */
+.install-app {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.install-app__icon {
+  border-radius: 12px;
+  flex: none;
+}
+.install-app__text {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.install-app__text .hl-muted {
+  font-size: 13px;
+}
+.install-app__how {
+  margin: 12px 0 0;
+  font-size: 14px;
+}

@@ -2,23 +2,22 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { X } from 'lucide-react';
 import { Button } from '@hl/ui';
 import { useToast } from '@hl/ui/client';
 import { translator, type Locale } from '@hl/shared';
-
-interface InstallEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
+import {
+  installEvent,
+  installPlatform,
+  isStandalone,
+  promptInstall,
+  subscribeInstall,
+  type InstallEvent,
+} from '@/lib/install';
 
 const DISMISS_KEY = 'hl:install-dismissed';
 const DISMISS_DAYS = 30;
-const standalone = () =>
-  typeof window !== 'undefined' &&
-  (window.matchMedia('(display-mode: standalone)').matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true);
 
 function dismissedRecently() {
   try {
@@ -37,6 +36,8 @@ export function PwaChrome({ locale }: { locale: Locale }) {
   const t = translator(locale);
   const toast = useToast();
   const router = useRouter();
+  // The Me tab has its own install card.
+  const onMe = /\/me\/?$/.test(usePathname() ?? '');
   const [offline, setOffline] = useState(false);
   const [waiting, setWaiting] = useState<ServiceWorker | null>(null);
   const [install, setInstall] = useState<InstallEvent | null>(null);
@@ -84,23 +85,13 @@ export function PwaChrome({ locale }: { locale: Locale }) {
     };
   }, [toast, t]);
 
-  // Install prompt.
+  // Install prompt (the event itself is kept by lib/install, which the Me tab also uses).
   useEffect(() => {
-    if (standalone() || dismissedRecently()) return;
-    const onPrompt = (e: Event) => {
-      e.preventDefault();
-      setInstall(e as InstallEvent);
-    };
-    window.addEventListener('beforeinstallprompt', onPrompt);
-    const ua = navigator.userAgent;
-    if (/iPhone|iPad|iPod/.test(ua) && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua))
-      setIosHint(true);
-    const installed = () => setInstall(null);
-    window.addEventListener('appinstalled', installed);
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt);
-      window.removeEventListener('appinstalled', installed);
-    };
+    if (isStandalone() || dismissedRecently()) return;
+    const sync = () => setInstall(installEvent());
+    sync();
+    if (installPlatform() === 'ios-safari') setIosHint(true);
+    return subscribeInstall(sync);
   }, []);
 
   const dismiss = () => {
@@ -147,7 +138,7 @@ export function PwaChrome({ locale }: { locale: Locale }) {
           </Button>
         </div>
       )}
-      {!waiting && (install || iosHint) && (
+      {!waiting && !onMe && (install || iosHint) && (
         <div className="pwa-card" role="dialog" aria-label={t('offline.install')}>
           <img src="/icons/icon-192.png" alt="" width={40} height={40} className="pwa-card__icon" />
           <div className="pwa-card__text">
@@ -159,9 +150,7 @@ export function PwaChrome({ locale }: { locale: Locale }) {
               size="sm"
               variant="primary"
               onClick={async () => {
-                await install.prompt();
-                const { outcome } = await install.userChoice;
-                if (outcome === 'dismissed') dismiss();
+                if (!(await promptInstall())) dismiss();
                 setInstall(null);
               }}
             >
@@ -190,7 +179,7 @@ function PullToRefresh({
   const [pull, setPull] = useState(0);
   const start = useRef<{ y: number; x: number } | null>(null);
   useEffect(() => {
-    if (!standalone() || !window.matchMedia('(pointer: coarse)').matches) return;
+    if (!isStandalone() || !window.matchMedia('(pointer: coarse)').matches) return;
     const down = (e: TouchEvent) => {
       const el = e.target as Element | null;
       if (window.scrollY > 0 || e.touches.length !== 1) return;

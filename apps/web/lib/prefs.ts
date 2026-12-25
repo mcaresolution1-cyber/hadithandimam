@@ -6,7 +6,7 @@ import { readingVars } from './reading-vars';
 export const PREFS_COOKIE = 'hl_prefs';
 
 export const prefsSchema = z.object({
-  theme: z.enum(['auto', 'light', 'sepia', 'dark']).catch('dark'),
+  theme: z.enum(['auto', 'light', 'sepia', 'dark']).catch('light'),
   langs: z
     .array(z.enum(['ar', 'ur', 'en']))
     .min(1)

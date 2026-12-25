@@ -58,7 +58,7 @@ export async function generateMetadata({
 
 const PAPER = { light: '#FAF7F0', sepia: '#F3E9D8', dark: '#0B1020' } as const;
 
-/** The browser bar takes the paper colour of the reader's theme (dark by default). */
+/** The browser bar takes the paper colour of the reader's theme (light by default; dark is an option). */
 export async function generateViewport(): Promise<Viewport> {
   const { theme } = await getPrefs();
   return {
