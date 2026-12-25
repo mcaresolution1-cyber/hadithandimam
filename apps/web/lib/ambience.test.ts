@@ -10,7 +10,7 @@ describe('ambience', () => {
       expect(R.length).toBe(n);
       let peak = 0;
       for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(L[i]!), Math.abs(R[i]!));
-      expect(peak).toBeLessThanOrEqual(0.31);
+      expect(peak).toBeLessThanOrEqual(0.26);
       expect(Math.abs(L[0]!)).toBeLessThan(1e-3);
       expect(Math.abs(L[n - 1]!)).toBeLessThan(1e-3);
       // The next pass starts at LOOP_S: tail + head should carry the same power as the middle of
@@ -35,8 +35,8 @@ describe('ambience', () => {
     const loud = ambienceSamples('rain', 'loud')[0];
     expect(a[1234]).toBe(b[1234]);
     const rms = (x: Float32Array) => Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length);
-    // Soft is about a quarter of loud (some 12 dB quieter).
-    expect(rms(a) / rms(loud)).toBeLessThan(0.35);
+    // Soft is about a sixth of loud (some 16 dB quieter).
+    expect(rms(a) / rms(loud)).toBeLessThan(0.2);
   });
 
   it('writes a valid WAV header', () => {

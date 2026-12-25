@@ -11,7 +11,7 @@ export type Ambience = (typeof AMBIENCES)[number];
 export const LEVELS = ['soft', 'medium', 'loud'] as const;
 export type Level = (typeof LEVELS)[number];
 /** Peak level of each setting. Soft is meant to sit far under the recitation; loud is a clear bed. */
-const GAIN: Record<Level, number> = { soft: 0.07, medium: 0.15, loud: 0.3 };
+const GAIN: Record<Level, number> = { soft: 0.04, medium: 0.11, loud: 0.25 };
 
 export const RATE = 22_050;
 /** One pass: a multiple of every slow cycle below (8 s and 12 s), so passes line up. */

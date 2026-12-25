@@ -892,6 +892,7 @@ export const en = {
   'install.how.desktop':
     'Click the install icon at the right of the address bar, or open the browser menu and choose Install.',
   'install.cta': 'Install',
+  'install.get': 'Get app',
 } as const;
 
 export type MessageKey = keyof typeof en;

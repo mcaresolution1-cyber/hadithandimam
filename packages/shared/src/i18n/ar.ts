@@ -885,4 +885,5 @@ export const ar: Messages = {
   'install.how.desktop':
     'انقر أيقونة التثبيت يمين شريط العنوان، أو افتح قائمة المتصفح واختر «تثبيت».',
   'install.cta': 'تثبيت',
+  'install.get': 'احصل على التطبيق',
 };

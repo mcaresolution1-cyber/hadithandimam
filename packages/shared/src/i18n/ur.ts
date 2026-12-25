@@ -890,4 +890,5 @@ export const ur: Messages = {
   'install.how.desktop':
     'ایڈریس بار کے دائیں طرف انسٹال آئیکن دبائیں، یا براؤزر مینو سے Install چنیں۔',
   'install.cta': 'انسٹال',
+  'install.get': 'ایپ لیں',
 };
