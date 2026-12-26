@@ -26,6 +26,8 @@ export interface WorshipSettings {
   occasionAlerts: boolean;
   /** Occasion ids with a day-before reminder (the bell in the calendar). */
   occasionBells?: string[];
+  /** 24-hour (default) or 12-hour clock for prayer times. */
+  clock?: '24' | '12';
 }
 
 /** The prayers that alert, honouring the older all-or-nothing switch. */
@@ -135,11 +137,17 @@ export const CITIES: readonly Place[] = [
   { name: 'Melbourne', lat: -37.8136, lng: 144.9631, tz: 'Australia/Melbourne' },
 ];
 
-export function formatTime(d: Date, tz: string, locale: string): string {
+export function formatTime(
+  d: Date,
+  tz: string,
+  locale: string,
+  clock: '24' | '12' | undefined = typeof window === 'undefined' ? undefined : readWorship().clock,
+): string {
+  const h12 = clock === '12';
   return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
-    hour: '2-digit',
+    hour: h12 ? 'numeric' : '2-digit',
     minute: '2-digit',
-    hourCycle: 'h23',
+    hourCycle: h12 ? 'h12' : 'h23',
     timeZone: tz,
   }).format(d);
 }

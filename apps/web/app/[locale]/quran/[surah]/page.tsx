@@ -5,13 +5,14 @@ import { api, load } from '@/lib/api';
 import { i18n, localeFrom } from '@/lib/i18n';
 import { getPrefs } from '@/lib/prefs';
 import { links } from '@/lib/links';
+import { MushafPages } from '@/components/quran/MushafPages';
 import { AyahJump } from '@/components/quran/AyahJump';
 import { ReadingPill } from '@/components/reader/ReadingPill';
 import { SwipeNav } from '@/components/SwipeNav';
 import { ListenButton } from '@/components/audio/Player';
 
 type Params = Promise<{ locale: string; surah: string }>;
-type Search = Promise<{ words?: string }>;
+type Search = Promise<{ words?: string; view?: string }>;
 
 async function getSurah(n: string, script: 'uthmani' | 'indopak', words: boolean) {
   if (!/^\d+$/.test(n) || Number(n) < 1 || Number(n) > 114) notFound();
@@ -44,7 +45,9 @@ export default async function SurahPage({
   const { t } = i18n(locale);
   const L = links(locale);
   const prefs = await getPrefs();
-  const words = (await searchParams).words === '1';
+  const sp = await searchParams;
+  const mushaf = sp.view === 'mushaf';
+  const words = !mushaf && sp.words === '1';
   const s = await getSurah(p.surah, prefs.script, words);
   const n = s.number;
   // One translation per language for the main view.
@@ -99,7 +102,15 @@ export default async function SurahPage({
           سورة {s.name.ar}
         </h1>
         {s.name.en ? <p style={{ margin: 0 }}>{s.name.en}</p> : null}
-        <div className="toolbar">
+        <div className="toolbar" role="group" aria-label={t('quran.view')}>
+          <Link
+            className="hl-chip"
+            aria-current={!words && !mushaf ? 'true' : undefined}
+            data-selected={!words && !mushaf ? '' : undefined}
+            href={L.quran(n)}
+          >
+            {t('quran.viewTranslation')}
+          </Link>
           {/* Offered only where word-by-word data has been imported. */}
           {s.wordsAvailable ? (
             <Link
@@ -111,95 +122,115 @@ export default async function SurahPage({
               {t('quran.words')}
             </Link>
           ) : null}
+          <Link
+            className="hl-chip"
+            aria-current={mushaf ? 'true' : undefined}
+            data-selected={mushaf ? '' : undefined}
+            href={`${L.quran(n)}?view=mushaf`}
+            data-testid="view-mushaf"
+          >
+            {t('quran.mushaf')}
+          </Link>
         </div>
         <AyahJump locale={locale} count={s.ayahCount} />
       </header>
-      <ol style={{ listStyle: 'none', padding: 0, margin: 0 }} className="hl-stack">
-        {s.ayahs.map((a) => (
-          <li key={a.id} id={`ayah-${a.ayahNo}`} className="hl-card hl-hadith-card">
-            <div className="hl-hadith-card__head">
-              <span className="hl-hadith-card__no hl-ref">{a.verseKey}</span>
-              <ListenButton
-                locale={locale}
-                item={{
-                  entity: 'ayah',
-                  id: a.id,
-                  title: `${s.name.en ?? s.name.ar} ${a.verseKey}`,
-                  href: `${L.quran(n)}#ayah-${a.ayahNo}`,
-                  prev: null,
-                  next: null,
-                  // A human Qari recites from this ayah on. The Quran itself is never
-                  // machine-read: the device voice only ever reads the translation.
-                  recite: {
-                    surah: n,
-                    ayah: a.ayahNo,
-                    count: s.ayahCount,
-                    name: s.name.en ?? s.name.ar ?? `Surah ${n}`,
-                    href: L.quran(n),
-                  },
-                  texts: {
-                    en: a.translations.find((x) => x.lang === 'en')?.text,
-                    ur: a.translations.find((x) => x.lang === 'ur')?.text,
-                  },
-                }}
-              />
-            </div>
-            <div className="hl-hadith-card__body">
-              <div className="hl-hadith-card__ar">
-                <p className="hl-quran" lang="ar" dir="rtl" style={{ margin: 0 }}>
-                  {a.text}{' '}
-                  <span className="hl-ref">
-                    ﴿{new Intl.NumberFormat('ar-u-nu-arab').format(a.ayahNo)}﴾
-                  </span>
-                </p>
-                {a.words?.length ? (
-                  <div
-                    className="hl-cluster"
-                    dir="rtl"
-                    style={{ marginTop: 12, alignItems: 'flex-start' }}
-                  >
-                    {a.words.map((w) => (
-                      <span
-                        key={w.position}
-                        className="hl-stack"
-                        style={{ gap: 2, textAlign: 'center' }}
-                      >
-                        <span className="hl-quran" lang="ar" style={{ fontSize: 22 }}>
-                          {w.textAr}
-                        </span>
-                        {w.transliteration ? (
-                          <span className="hl-translit" style={{ fontSize: 12 }}>
-                            {w.transliteration}
+      {mushaf ? (
+        <MushafPages
+          ayahs={s.ayahs.map((a) => ({ id: a.id, no: a.ayahNo, text: a.text }))}
+          surah={n}
+          pageLabel={(p) => t('quran.page', { n: p })}
+          bismillah={n !== 1 && n !== 9}
+        />
+      ) : (
+        <ol style={{ listStyle: 'none', padding: 0, margin: 0 }} className="hl-stack">
+          {s.ayahs.map((a) => (
+            <li key={a.id} id={`ayah-${a.ayahNo}`} className="hl-card hl-hadith-card">
+              <div className="hl-hadith-card__head">
+                <span className="hl-hadith-card__no hl-ref">{a.verseKey}</span>
+                <ListenButton
+                  locale={locale}
+                  item={{
+                    entity: 'ayah',
+                    id: a.id,
+                    title: `${s.name.en ?? s.name.ar} ${a.verseKey}`,
+                    href: `${L.quran(n)}#ayah-${a.ayahNo}`,
+                    prev: null,
+                    next: null,
+                    // A human Qari recites from this ayah on. The Quran itself is never
+                    // machine-read: the device voice only ever reads the translation.
+                    recite: {
+                      surah: n,
+                      ayah: a.ayahNo,
+                      count: s.ayahCount,
+                      name: s.name.en ?? s.name.ar ?? `Surah ${n}`,
+                      href: L.quran(n),
+                    },
+                    texts: {
+                      en: a.translations.find((x) => x.lang === 'en')?.text,
+                      ur: a.translations.find((x) => x.lang === 'ur')?.text,
+                    },
+                  }}
+                />
+              </div>
+              <div className="hl-hadith-card__body">
+                <div className="hl-hadith-card__ar">
+                  <p className="hl-quran" lang="ar" dir="rtl" style={{ margin: 0 }}>
+                    {a.text}{' '}
+                    <span className="hl-ref">
+                      ﴿{new Intl.NumberFormat('ar-u-nu-arab').format(a.ayahNo)}﴾
+                    </span>
+                  </p>
+                  {a.words?.length ? (
+                    <div
+                      className="hl-cluster"
+                      dir="rtl"
+                      style={{ marginTop: 12, alignItems: 'flex-start' }}
+                    >
+                      {a.words.map((w) => (
+                        <span
+                          key={w.position}
+                          className="hl-stack"
+                          style={{ gap: 2, textAlign: 'center' }}
+                        >
+                          <span className="hl-quran" lang="ar" style={{ fontSize: 22 }}>
+                            {w.textAr}
                           </span>
-                        ) : null}
-                        <span style={{ fontSize: 12 }}>
-                          {locale === 'ur' ? (w.translationUr ?? w.translationEn) : w.translationEn}
+                          {w.transliteration ? (
+                            <span className="hl-translit" style={{ fontSize: 12 }}>
+                              {w.transliteration}
+                            </span>
+                          ) : null}
+                          <span style={{ fontSize: 12 }}>
+                            {locale === 'ur'
+                              ? (w.translationUr ?? w.translationEn)
+                              : w.translationEn}
+                          </span>
                         </span>
-                      </span>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+                {a.translations.length ? (
+                  <div className="hl-hadith-card__tr">
+                    {pick(a.translations).map((x) => (
+                      <div key={x.id} data-tr-lang={x.lang}>
+                        <p
+                          className={x.lang === 'ur' ? 'hl-ur' : 'hl-en'}
+                          lang={x.lang}
+                          dir={x.lang === 'ur' ? 'rtl' : 'ltr'}
+                          style={{ margin: 0 }}
+                        >
+                          {x.text}
+                        </p>
+                      </div>
                     ))}
                   </div>
                 ) : null}
               </div>
-              {a.translations.length ? (
-                <div className="hl-hadith-card__tr">
-                  {pick(a.translations).map((x) => (
-                    <div key={x.id} data-tr-lang={x.lang}>
-                      <p
-                        className={x.lang === 'ur' ? 'hl-ur' : 'hl-en'}
-                        lang={x.lang}
-                        dir={x.lang === 'ur' ? 'rtl' : 'ltr'}
-                        style={{ margin: 0 }}
-                      >
-                        {x.text}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          </li>
-        ))}
-      </ol>
+            </li>
+          ))}
+        </ol>
+      )}
       {/* Credits once, at the end, instead of a name under every ayah. */}
       <p className="hl-muted" style={{ fontSize: 12, marginTop: 24 }}>
         {translators.length ? `${t('quran.translation')}: ${translators.join(', ')} · ` : ''}

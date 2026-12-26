@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bearingTo, nextPrayer, prayerTimes, qibla } from './prayer';
+import { bearingTo, nextPrayer, prayerTimes, prayerWindow, qibla } from './prayer';
 
 /*
  * Expected times come from an independent implementation of the PrayTimes.org algorithm (sun
@@ -104,5 +104,41 @@ describe('next of a chosen set, day part and arc', () => {
     expect(noon.night).toBe(false);
     expect(noon.f).toBeGreaterThan(0.45);
     expect(noon.f).toBeLessThan(0.55);
+  });
+});
+
+describe('the running prayer window (Sistani, rulings 717, 723, 726, 728)', () => {
+  const today = prayerTimes(new Date(2026, 11, 26), QUM.lat, QUM.lng, 'leva');
+  const yesterday = prayerTimes(new Date(2026, 11, 25), QUM.lat, QUM.lng, 'leva');
+  const at = (d: Date, mins: number) => new Date(d.getTime() + mins * 60_000);
+
+  it('runs Fajr to sunrise, Dhuhr and Asr to sunset, Maghrib and Isha to midnight', () => {
+    expect(prayerWindow(at(today.fajr, 5), today, yesterday)).toMatchObject({
+      prayer: 'fajr',
+      end: today.sunrise,
+      endsAt: 'sunrise',
+    });
+    expect(prayerWindow(at(today.dhuhr, 5), today, yesterday)).toMatchObject({
+      prayer: 'dhuhr',
+      end: today.sunset,
+    });
+    expect(prayerWindow(at(today.asr, 5), today, yesterday)).toMatchObject({
+      prayer: 'asr',
+      end: today.sunset,
+    });
+    expect(prayerWindow(at(today.maghrib, 5), today, yesterday)).toMatchObject({
+      prayer: 'maghrib',
+      end: today.midnight,
+    });
+    expect(prayerWindow(at(today.isha, 5), today, yesterday)).toMatchObject({
+      prayer: 'isha',
+      end: today.midnight,
+      endsAt: 'midnight',
+    });
+  });
+
+  it('has nothing due between sunrise and Dhuhr, or between midnight and Fajr', () => {
+    expect(prayerWindow(at(today.sunrise, 30), today, yesterday)).toBeNull();
+    expect(prayerWindow(at(today.fajr, -30), today, yesterday)).toBeNull();
   });
 });
