@@ -55,6 +55,7 @@ export function PwaChrome({ locale }: { locale: Locale }) {
     };
     navigator.serviceWorker.addEventListener('controllerchange', onController);
     void navigator.serviceWorker.register('/sw.js', { scope: '/' }).then((reg) => {
+      if (!reg) return; // blocked (some test browsers and privacy modes)
       const track = (w: ServiceWorker | null) => {
         if (!w) return;
         w.addEventListener('statechange', () => {

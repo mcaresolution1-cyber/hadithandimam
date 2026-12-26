@@ -79,3 +79,20 @@ Books show a generated cover (title on a coloured frame) unless an admin uploads
 the note is stored on the book (`books.cover_permission`) and in the audit log. Printed covers
 belong to their publishers and app artwork to its makers: upload only covers you own or have
 permission to use. No covers are imported automatically.
+
+## Prayer record, qadha, Salat al-Ayat and mushaf pages
+
+- **Rulings** shown on the prayer, qadha and Salat al-Ayat screens are short summaries, each
+  linked to the ruling it comes from in Ayatullah Sistani's _Islamic Laws_ (English edition) on
+  sistani.org: prayer times 717, 723, 726, 728; travel (qasr) 1258; Salat al-Ayat 1470, 1474,
+  1478, 1486, 1487. The ruling text is not copied into the app. No "fadilah" (preferred) times
+  are shown, because they are not stated in those chapters.
+- **Eclipses** are computed on the device with `astronomy-engine` (MIT licence). Penumbral lunar
+  eclipses are not listed.
+- **Mushaf page boundaries** (604 Madani pages) come from the Tanzil Quran metadata v1.0,
+  © 2008-2009 Tanzil.info, Creative Commons Attribution 3.0, kept with its notice in
+  `apps/web/lib/mushaf-pages.ts`.
+- **Dua kinds** (Ta'qibat, Munajat, Supplications, Ziyarat) are read from each dua's imported
+  category and English title; nothing is added to the data.
+- The prayer record, travel setting and qadha counts are kept on the reader's device only
+  (`localStorage`), like the reading streak.

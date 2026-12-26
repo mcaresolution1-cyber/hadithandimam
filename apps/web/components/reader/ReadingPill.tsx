@@ -7,6 +7,7 @@ import { translator, type Locale } from '@hl/shared';
 import { ReaderControls } from '@/components/ReaderControls';
 import { useAudio, type AudioItem } from '@/components/audio/AudioProvider';
 import { useSession } from '@/components/Session';
+import { useServerVoice } from '@/lib/server-voice';
 
 const ic = { size: 20, strokeWidth: 1.5, 'aria-hidden': true } as const;
 
@@ -88,6 +89,10 @@ export function ReadingPill({
   const t = translator(locale);
   const value = useReadingMode(progress);
   const a = useAudio();
+  const voice = useServerVoice();
+  // Duas, hadith and books are read by the server voice; show Listen only when it works.
+  // The Quran is recited from recordings, so its Listen never depends on it.
+  const showListen = !listen || listen.entity === 'ayah' || voice === true || !!a.item;
   const { user } = useSession();
   const current = !!listen && a.item?.entity === listen.entity && a.item.id === listen.id;
   const anyPlaying = a.playing && !!a.item;
@@ -128,23 +133,25 @@ export function ReadingPill({
             <span>{t('pill.index')}</span>
           </button>
         )}
-        <button
-          type="button"
-          className="pill-act pill-act--listen"
-          aria-pressed={(current || (!listen && anyPlaying)) && a.playing}
-          aria-label={a.playing && (current || !listen) ? t('audio.pause') : t('audio.listen')}
-          disabled={!listen && !a.item}
-          onClick={() => {
-            if (!listen || current) return a.item ? a.toggle() : undefined;
-            void a.play(listen, {
-              signedIn: !!user,
-              hrefFor: (id) => `/${locale}/hadith/${id}`,
-            });
-          }}
-        >
-          {a.playing && (current || !listen) ? <Pause {...ic} /> : <Headphones {...ic} />}
-          <span>{t('pill.listen')}</span>
-        </button>
+        {showListen ? (
+          <button
+            type="button"
+            className="pill-act pill-act--listen"
+            aria-pressed={(current || (!listen && anyPlaying)) && a.playing}
+            aria-label={a.playing && (current || !listen) ? t('audio.pause') : t('audio.listen')}
+            disabled={!listen && !a.item}
+            onClick={() => {
+              if (!listen || current) return a.item ? a.toggle() : undefined;
+              void a.play(listen, {
+                signedIn: !!user,
+                hrefFor: (id) => `/${locale}/hadith/${id}`,
+              });
+            }}
+          >
+            {a.playing && (current || !listen) ? <Pause {...ic} /> : <Headphones {...ic} />}
+            <span>{t('pill.listen')}</span>
+          </button>
+        ) : null}
         <ReaderControls locale={locale} quran={quran} variant="pill" />
         {next ? (
           <Link href={next} rel="next" className="pill-act" aria-label={t('common.next')}>

@@ -246,6 +246,20 @@ test.describe('audio', () => {
 
   test.describe('with no service worker (it would fetch out of reach of the routes)', () => {
     test.use({ serviceWorkers: 'block' });
+    test('when the server voice is down, duas show no Listen; the Quran keeps its recitation', async ({
+      page,
+    }) => {
+      await page.route('**/api/v1/audio/tts/status', (route) =>
+        route.fulfill({ json: { serverVoice: false } }),
+      );
+      await page.goto('/en/duas/taqibat-after-the-fajr-prayer', { waitUntil: 'networkidle' });
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Listen' })).toHaveCount(0);
+      await page.goto('/en/quran/112', { waitUntil: 'networkidle' });
+      await expect(page.locator('#ayah-1').getByRole('button', { name: 'Listen' })).toBeVisible();
+      await expect(page.locator('.pill-act--listen')).toHaveCount(1);
+    });
+
     test('a long dua is read in parts: sound starts with the first, the rest follow without a gap', async ({
       page,
     }) => {

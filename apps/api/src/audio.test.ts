@@ -505,3 +505,49 @@ describe('narrators', () => {
     });
   });
 });
+
+describe('server voice status', () => {
+  it('is true when the free voice speaks, false when it cannot, and checks again later', async () => {
+    let fail = false;
+    let calls = 0;
+    const free: TtsProvider = {
+      ...stubTts(false),
+      kind: 'edge',
+      free: true,
+      synthesize: async (text) => {
+        calls++;
+        if (fail) throw new Error('voice service unreachable [TEST]');
+        return stubTts(false).synthesize(text, 'ar');
+      },
+    };
+    const make = () =>
+      buildApp({ env: loadEnv(base), db, logger: false, storage, tts: free, jobs, meili: null });
+    const ok = await make();
+    const r1 = await ok.inject({ url: '/v1/audio/tts/status' });
+    expect(r1.json()).toEqual({ serverVoice: true });
+    await ok.inject({ url: '/v1/audio/tts/status' });
+    expect(calls).toBe(1); // cached
+    await ok.close();
+
+    fail = true;
+    const down = await make();
+    expect((await down.inject({ url: '/v1/audio/tts/status' })).json()).toEqual({
+      serverVoice: false,
+    });
+    await down.close();
+
+    const none = await buildApp({
+      env: loadEnv({ ...base, TTS_PROVIDER: 'off' }),
+      db,
+      logger: false,
+      storage,
+      tts: null,
+      jobs,
+      meili: null,
+    });
+    expect((await none.inject({ url: '/v1/audio/tts/status' })).json()).toEqual({
+      serverVoice: false,
+    });
+    await none.close();
+  });
+});

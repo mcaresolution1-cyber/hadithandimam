@@ -200,3 +200,43 @@ export function bearingTo(lat: number, lng: number, toLat: number, toLng: number
 export function qibla(lat: number, lng: number): number {
   return Qibla(new Coordinates(lat, lng));
 }
+
+/**
+ * The obligatory prayer whose time is running, and when that time ends (Sistani, Islamic Laws):
+ * Fajr until sunrise (ruling 728), Dhuhr and Asr until sunset (ruling 717), Maghrib and Isha
+ * until midnight (rulings 723, 726). Null between sunrise and Dhuhr, when no prayer is due.
+ */
+export const WINDOW_RULING: Record<'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha', number> = {
+  fajr: 728,
+  dhuhr: 717,
+  asr: 717,
+  maghrib: 723,
+  isha: 726,
+};
+
+export function prayerWindow(
+  now: Date,
+  today: DayTimes,
+  yesterday: DayTimes,
+): {
+  prayer: 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
+  start: Date;
+  end: Date;
+  endsAt: 'sunrise' | 'sunset' | 'midnight';
+} | null {
+  const t = now.getTime();
+  // Just after 00:00 the night's midnight may not have come yet: yesterday's Isha still runs.
+  if (t >= yesterday.isha.getTime() && t < yesterday.midnight.getTime())
+    return { prayer: 'isha', start: yesterday.isha, end: yesterday.midnight, endsAt: 'midnight' };
+  if (t >= today.fajr.getTime() && t < today.sunrise.getTime())
+    return { prayer: 'fajr', start: today.fajr, end: today.sunrise, endsAt: 'sunrise' };
+  if (t >= today.asr.getTime() && t < today.sunset.getTime())
+    return { prayer: 'asr', start: today.asr, end: today.sunset, endsAt: 'sunset' };
+  if (t >= today.dhuhr.getTime() && t < today.sunset.getTime())
+    return { prayer: 'dhuhr', start: today.dhuhr, end: today.sunset, endsAt: 'sunset' };
+  if (t >= today.isha.getTime() && t < today.midnight.getTime())
+    return { prayer: 'isha', start: today.isha, end: today.midnight, endsAt: 'midnight' };
+  if (t >= today.maghrib.getTime() && t < today.midnight.getTime())
+    return { prayer: 'maghrib', start: today.maghrib, end: today.midnight, endsAt: 'midnight' };
+  return null;
+}

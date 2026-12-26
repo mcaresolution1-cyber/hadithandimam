@@ -3412,3 +3412,464 @@ html[data-reader] .hl-mini {
   inset-inline: 12px;
   width: auto;
 }
+
+/* Prayer record: ticks, rak'ahs, the running window, travel, the week, qadha and Salat al-Ayat. */
+.prayer-row__name small.prayer-row__rakah {
+  display: block;
+  margin-top: 1px;
+  color: var(--hl-ink-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.prayed-tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid color-mix(in srgb, var(--hl-ink) 28%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+  transition:
+    background var(--hl-motion-fast) var(--hl-motion-ease),
+    color var(--hl-motion-fast) var(--hl-motion-ease),
+    transform var(--hl-motion-fast) var(--hl-motion-ease);
+}
+.prayed-tick:hover:not(:disabled) {
+  border-color: var(--hl-primary);
+  color: color-mix(in srgb, var(--hl-primary) 45%, transparent);
+}
+.prayed-tick[aria-pressed='true'] {
+  border-color: var(--hl-primary);
+  background: var(--hl-primary);
+  color: #fff;
+}
+.prayed-tick[aria-pressed='true']:active {
+  transform: scale(0.92);
+}
+.prayed-tick:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.prayed-tick--none {
+  border-color: transparent;
+}
+.prayer-window {
+  padding: 14px 16px 12px;
+  border: 1px solid var(--hl-hairline);
+  border-radius: var(--hl-radius-lg);
+  background: var(--hl-surface);
+}
+.prayer-window header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--hl-space-3);
+}
+.prayer-window__name {
+  font-weight: 600;
+}
+.prayer-window__left {
+  color: var(--hl-primary);
+  font-weight: 600;
+}
+.prayer-window[data-late] .prayer-window__left {
+  color: var(--hl-error);
+}
+.prayer-window__bar {
+  height: 8px;
+  margin: 10px 0 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--hl-primary) 18%, transparent),
+    color-mix(in srgb, var(--hl-accent) 28%, transparent) 70%,
+    color-mix(in srgb, var(--hl-error) 30%, transparent)
+  );
+}
+[dir='rtl'] .prayer-window__bar {
+  transform: scaleX(-1);
+}
+.prayer-window__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--hl-primary);
+}
+.prayer-window__foot {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 6px;
+  color: var(--hl-ink-muted);
+  font-size: 13px;
+}
+.ruling-cite {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--hl-ink-muted);
+  font-size: 12px;
+  text-decoration: underline;
+  text-decoration-color: var(--hl-hairline);
+  text-underline-offset: 3px;
+}
+.ruling-cite:hover {
+  color: var(--hl-primary);
+}
+.travel-switch {
+  display: grid;
+  gap: 6px;
+}
+.travel-switch__note {
+  margin: 0 4px;
+  color: var(--hl-ink-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.week-dots {
+  padding: 14px 16px;
+  border: 1px solid var(--hl-hairline);
+  border-radius: var(--hl-radius-lg);
+  background: var(--hl-surface);
+}
+.week-dots header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+.week-dots h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.week-dots header span {
+  color: var(--hl-ink-muted);
+  font-size: 13px;
+}
+.week-dots ol {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.week-dots li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  border-radius: var(--hl-radius-md);
+}
+.week-dots li[data-full] {
+  background: var(--hl-primary-soft);
+}
+.week-dots__day {
+  color: var(--hl-ink-muted);
+  font-size: 12px;
+}
+.week-dots__col {
+  display: grid;
+  gap: 4px;
+}
+.week-dots__col i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hl-hairline);
+}
+.week-dots__col i[data-on] {
+  background: var(--hl-primary);
+}
+.salah-links .hl-grouped__row {
+  text-decoration: none;
+  color: inherit;
+}
+.qadha-hero {
+  padding: 22px 16px 18px;
+  border-radius: var(--hl-radius-lg);
+  background: var(--hl-primary-soft);
+  text-align: center;
+}
+.qadha-hero p {
+  margin: 0;
+}
+.qadha-hero__n {
+  color: var(--hl-primary);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.qadha-hero__label {
+  font-weight: 600;
+}
+.qadha-hero__progress {
+  margin-top: 6px !important;
+  color: var(--hl-ink-muted);
+  font-size: 13px;
+}
+.qadha-row {
+  display: flex;
+  align-items: center;
+  gap: var(--hl-space-3);
+  min-height: 54px;
+  padding: 6px 12px 6px 16px;
+}
+.qadha-row__name {
+  flex: 1;
+  font-size: 16px;
+}
+.qadha-row__n {
+  min-width: 3.5ch;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+.qadha-row__btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--hl-border);
+  border-radius: 50%;
+  background: var(--hl-surface-raised);
+  color: var(--hl-ink);
+  cursor: pointer;
+}
+.qadha-row__btn--done {
+  border-color: var(--hl-primary);
+  background: var(--hl-primary);
+  color: var(--hl-on-primary);
+}
+.qadha-row__btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.qadha-calc__title,
+.ayat__h {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+.ayat__h3 {
+  margin: 18px 0 4px;
+  font-size: 15px;
+}
+.qadha-calc {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.qadha-calc label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--hl-ink-muted);
+}
+.qadha-calc input {
+  min-height: 42px;
+  padding: 6px 10px;
+  border: 1px solid var(--hl-border);
+  border-radius: var(--hl-radius-md);
+  background: var(--hl-surface-raised);
+  color: var(--hl-ink);
+  font: inherit;
+  font-size: 15px;
+}
+.qadha-calc__result {
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+.eclipse {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--hl-hairline);
+  border-radius: var(--hl-radius-lg);
+  background: var(--hl-surface);
+}
+.eclipse--next {
+  background: linear-gradient(160deg, #1d2333, #0e1220);
+  color: #f2efe6;
+  border-color: transparent;
+}
+.eclipse p {
+  margin: 0;
+}
+.eclipse__disc {
+  flex: none;
+  position: relative;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #fff7d6, #f1c75b 70%, #d99a2b);
+  box-shadow: 0 0 24px rgb(241 199 91 / 0.45);
+}
+.eclipse__disc[data-kind='lunar'] {
+  background: radial-gradient(circle at 40% 40%, #f4f1ea, #c9c2b5 75%);
+  box-shadow: 0 0 18px rgb(255 255 255 / 0.25);
+}
+.eclipse__disc span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #141a28;
+  /* The covered part, from the side the Moon (or the shadow) comes in. */
+  transform: translateX(calc(100% - var(--cover)));
+}
+.eclipse__disc[data-kind='lunar'] span {
+  background: #7a2e1e;
+  opacity: 0.85;
+}
+.eclipse__body {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.eclipse__kind {
+  font-size: 13px;
+  opacity: 0.75;
+}
+.eclipse__date {
+  font-weight: 600;
+}
+.eclipse__in {
+  font-size: 22px;
+  font-weight: 700;
+}
+.eclipse__cover {
+  font-size: 13px;
+  opacity: 0.8;
+}
+.eclipse__times {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.eclipse__times li {
+  display: grid;
+  font-size: 12px;
+}
+.eclipse__times span {
+  opacity: 0.7;
+}
+.eclipse__times time {
+  font-size: 15px;
+  font-weight: 600;
+}
+.ayat__points,
+.ayat__steps {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 10px;
+  padding-inline-start: 20px;
+  line-height: 1.55;
+}
+.ayat__diagram {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+.ayat__rakah {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ayat__rakah-label {
+  min-width: 70px;
+  color: var(--hl-ink-muted);
+  font-size: 12px;
+}
+.ayat__ruku {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--hl-primary);
+  border-radius: 50%;
+  color: var(--hl-primary);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+}
+.ayat__sajda {
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  background: var(--hl-ink);
+}
+.dua-search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--hl-border);
+  border-radius: var(--hl-radius-pill);
+  background: var(--hl-surface-raised);
+  color: var(--hl-ink);
+  font: inherit;
+  font-size: 15px;
+}
+.chip-count {
+  margin-inline-start: 4px;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+.mushaf {
+  display: grid;
+  gap: var(--hl-space-4);
+}
+.mushaf__page {
+  padding: 22px 20px 12px;
+  border: 1px solid color-mix(in srgb, var(--hl-accent) 35%, var(--hl-hairline));
+  border-radius: var(--hl-radius-lg);
+  background: var(--hl-paper, var(--hl-surface));
+  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--hl-accent) 8%, transparent);
+}
+.mushaf__bismillah {
+  margin: 0 0 12px;
+  font-size: calc(1.35em * var(--hl-scale-ar, 1));
+  text-align: center;
+}
+.mushaf__text {
+  margin: 0;
+  font-size: calc(1.55rem * var(--hl-scale-ar, 1));
+  line-height: 2.25;
+  text-align: justify;
+  text-align-last: center;
+}
+.mushaf__ayah {
+  scroll-margin-top: 96px;
+  border-radius: 6px;
+  transition: background var(--hl-motion-base) var(--hl-motion-ease);
+}
+.mushaf__ayah:target,
+.mushaf__ayah[data-playing] {
+  background: var(--hl-highlight-gold, var(--hl-accent-soft));
+}
+.mushaf__no {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.7em;
+  height: 1.7em;
+  padding: 0 0.2em;
+  border: 1.5px solid var(--hl-accent);
+  border-radius: 50%;
+  color: var(--hl-accent);
+  font-family: var(--hl-font-ui);
+  font-size: 0.55em;
+  line-height: 1;
+  vertical-align: middle;
+}
+.mushaf__pno {
+  margin: 14px 0 0;
+  color: var(--hl-ink-muted);
+  font-size: 12px;
+  text-align: center;
+}

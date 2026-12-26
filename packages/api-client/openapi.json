@@ -21138,6 +21138,36 @@
         }
       }
     },
+    "/v1/audio/tts/status": {
+      "get": {
+        "operationId": "getTtsStatus",
+        "summary": "Whether the server voice works right now (checked at most every few minutes)",
+        "tags": [
+          "audio"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "serverVoice": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "serverVoice"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/audio/{entityType}/{id}/tts": {
       "post": {
         "operationId": "requestTts",

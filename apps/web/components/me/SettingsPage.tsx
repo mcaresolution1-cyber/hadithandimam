@@ -7,6 +7,7 @@ import { LOCALES, translator, type Locale } from '@hl/shared';
 import { Downloads } from '../pwa/Downloads';
 import { PushToggle } from '../pwa/PushToggle';
 import { ReadingSettings } from '../ReaderControls';
+import { ClockSetting } from '../worship/SalahParts';
 
 const NAMES: Record<Locale, string> = { en: 'English', ur: 'اردو', ar: 'العربية' };
 
@@ -38,6 +39,12 @@ export function SettingsPage({ locale }: { locale: Locale }) {
         <h2>{t('onboarding.prefs')}</h2>
         <Card>
           <ReadingSettings locale={locale} />
+        </Card>
+      </section>
+      <section className="section">
+        <h2>{t('settings.time')}</h2>
+        <Card>
+          <ClockSetting locale={locale} />
         </Card>
       </section>
       <section className="section" id="storage">
