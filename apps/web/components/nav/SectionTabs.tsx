@@ -15,6 +15,7 @@ const GROUPS = {
     { path: '/quran', key: 'nav.quran' },
     { path: '/duas', key: 'duas.title' },
     { path: '/amaal', key: 'nav.amaal' },
+    { path: '/pilgrimage', key: 'pilgrim.short' },
   ],
   search: [
     { path: '/search', key: 'nav.search' },
@@ -40,6 +41,7 @@ export function SectionTabs({ locale, group }: { locale: Locale; group: keyof ty
   return (
     <nav
       className="section-tabs"
+      data-many={items.length > 3 || undefined}
       aria-label={t('nav.sections')}
       style={{ ['--n' as string]: items.length, ['--i' as string]: index }}
     >
