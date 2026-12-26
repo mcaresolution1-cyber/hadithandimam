@@ -83,7 +83,7 @@ permission to use. No covers are imported automatically.
 ## Prayer record, qadha, Salat al-Ayat and mushaf pages
 
 - **Rulings** shown on the prayer, qadha and Salat al-Ayat screens are short summaries, each
-  linked to the ruling it comes from in Ayatullah Sistani's *Islamic Laws* (English edition) on
+  linked to the ruling it comes from in Ayatullah Sistani's _Islamic Laws_ (English edition) on
   sistani.org: prayer times 717, 723, 726, 728; travel (qasr) 1258; Salat al-Ayat 1470, 1474,
   1478, 1486, 1487. The ruling text is not copied into the app. No "fadilah" (preferred) times
   are shown, because they are not stated in those chapters.
