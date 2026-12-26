@@ -96,3 +96,21 @@ permission to use. No covers are imported automatically.
   category and English title; nothing is added to the data.
 - The prayer record, travel setting and qadha counts are kept on the reader's device only
   (`localStorage`), like the reading streak.
+
+## Pilgrimage: ziyarat places, Hajj and Umrah
+
+- **Coordinates and Arabic names** of the shrines, the Hajj sites and the meqats come from
+  Wikidata (CC0, public domain). Each place keeps its Wikidata item id in
+  `apps/web/lib/holy-places.ts` so it can be checked. Urdu names are our own.
+- **Maps** are drawn on the device from those coordinates as SVG. No map tiles or map service
+  are used, so nothing is fetched and they work offline. "Open in maps" links to
+  openstreetmap.org at the place's coordinates.
+- **Steps of Umrah and Hajj** follow Ayatullah Sistani's _Hajj Rituals_ (English edition) on
+  sistani.org: Umrat al-Tamattu' (rule 148), Hajj al-Tamattu' (rule 149) and Umrat al-Mufradah
+  (rule 139). Saʿy is seven laps from Safa ending at Marwah (rule 335), and tawaf is seven
+  rounds from the Black Stone. The meqats come from the chapter "Meqats for wearing ihram".
+  Each step is a short summary in our own words, linked to its chapter. The ruling text is not
+  copied into the app.
+- **Ziyarat texts** linked from each shrine are the imported Zad al-Ma'ad ziyarat already in
+  the library; nothing is added to the data.
+- Hajj step ticks are kept on the reader's device only (`localStorage`, key `hl:hajj`).

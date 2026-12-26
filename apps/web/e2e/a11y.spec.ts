@@ -25,6 +25,9 @@ const PAGES = [
   '/en/welcome',
   '/ar/welcome?step=4',
   '/en/me/notifications',
+  '/en/pilgrimage',
+  '/en/pilgrimage/hajj',
+  '/ur/pilgrimage/hajj',
 ];
 const THEMES = ['light', 'sepia', 'dark'] as const;
 

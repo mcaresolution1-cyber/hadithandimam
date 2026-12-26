@@ -3873,3 +3873,322 @@ html[data-reader] .hl-mini {
   font-size: 12px;
   text-align: center;
 }
+
+/* Pilgrimage: ziyarat places, Hajj and Umrah. */
+.pilgrim-tabs {
+  margin-bottom: var(--hl-space-3);
+}
+.places-map {
+  margin: 0;
+}
+.places-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid var(--hl-border);
+  background: var(--hl-surface-muted);
+}
+.places-map__grid {
+  stroke: color-mix(in srgb, var(--hl-ink) 6%, transparent);
+  stroke-width: 1;
+}
+.places-map__route {
+  fill: none;
+  stroke: var(--hl-accent, var(--hl-primary));
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+  stroke-linejoin: round;
+  opacity: 0.8;
+}
+.places-map__pt {
+  cursor: default;
+}
+.places-map__pt[role='button'] {
+  cursor: pointer;
+}
+.places-map__pt:focus-visible {
+  outline: none;
+}
+.places-map__pt:focus-visible .places-map__halo {
+  stroke: var(--hl-primary);
+  stroke-width: 2;
+}
+.places-map__halo {
+  fill: color-mix(in srgb, var(--hl-primary) 18%, transparent);
+}
+.places-map__dot {
+  fill: var(--hl-primary);
+  stroke: var(--hl-surface);
+  stroke-width: 1.5;
+}
+.places-map__pt[data-active] .places-map__dot {
+  fill: var(--hl-accent, var(--hl-primary));
+}
+.places-map__label {
+  font-size: 11px;
+  fill: var(--hl-ink);
+  paint-order: stroke;
+  stroke: var(--hl-surface-muted);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.places-map__pt[data-active] .places-map__label {
+  font-weight: 600;
+}
+.places-map__north path {
+  fill: var(--hl-ink-muted);
+}
+.places-map__north text,
+.places-map__scale text {
+  font-size: 10px;
+  fill: var(--hl-ink-muted);
+}
+.places-map__scale line {
+  stroke: var(--hl-ink-muted);
+  stroke-width: 1.5;
+}
+.places-map__cap {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--hl-ink-muted);
+}
+.places-pick {
+  margin: 0;
+  display: flex;
+  gap: var(--hl-space-3);
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.places-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--hl-space-3);
+}
+.places-card {
+  padding: var(--hl-space-3) var(--hl-space-4);
+  border-radius: 14px;
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-border);
+  scroll-margin: 96px;
+  transition: border-color 200ms;
+}
+.places-card[data-active] {
+  border-color: var(--hl-primary);
+}
+.places-card__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--hl-space-3);
+  align-items: flex-start;
+}
+.places-card__name {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+.places-card__city {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--hl-ink-muted);
+}
+.places-card__ar {
+  font-family: var(--hl-font-arabic, inherit);
+}
+.places-card__far {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--hl-ink-muted);
+  white-space: nowrap;
+}
+.places-card__ziyarat {
+  margin: var(--hl-space-2) 0 0;
+  padding-inline-start: 1.1em;
+  font-size: 15px;
+  display: grid;
+  gap: 4px;
+}
+.places-card__actions {
+  margin: var(--hl-space-2) 0 0;
+  font-size: 14px;
+}
+.places-row__map {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.hajj__progress {
+  margin: 0;
+  font-size: 14px;
+  color: var(--hl-ink-muted);
+}
+.hajj-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--hl-border);
+}
+.hajj-step {
+  display: flex;
+  gap: var(--hl-space-3);
+  padding: var(--hl-space-3) var(--hl-space-4);
+  background: var(--hl-surface);
+}
+.hajj-step + .hajj-step {
+  border-top: 1px solid var(--hl-border);
+}
+.hajj-step > .prayed-tick {
+  flex: none;
+  margin-top: 2px;
+}
+.hajj-step__body {
+  flex: 1;
+  min-width: 0;
+}
+.hajj-step__title {
+  margin: 0;
+  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+.hajj-step[data-done] .hajj-step__title {
+  color: var(--hl-ink-muted);
+}
+.hajj-step__n {
+  color: var(--hl-ink-muted);
+  font-weight: 500;
+}
+.hajj-step__day {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--hl-primary) 12%, transparent);
+  color: var(--hl-primary);
+}
+.hajj-step__text {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.hajj-step__meta {
+  margin: 6px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  font-size: 14px;
+}
+.hajj-step__place,
+.hajj-step__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--hl-border);
+  background: var(--hl-surface-muted);
+  color: var(--hl-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.hajj-step__count[aria-expanded='true'] {
+  border-color: var(--hl-primary);
+}
+.round-counter {
+  margin-top: var(--hl-space-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hl-space-2);
+  align-items: center;
+}
+.round-counter__dots {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+.round-counter__dots li {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--hl-primary);
+}
+.round-counter__dots li[data-on] {
+  background: var(--hl-primary);
+}
+.round-counter__tap {
+  flex: 1 1 100%;
+  min-height: 88px;
+  border: none;
+  border-radius: 16px;
+  background: var(--hl-primary);
+  color: #fff;
+  display: grid;
+  place-content: center;
+  gap: 4px;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.round-counter__tap:disabled {
+  background: color-mix(in srgb, var(--hl-primary) 70%, var(--hl-ink));
+  cursor: default;
+}
+.round-counter__n {
+  font-size: 28px;
+  font-weight: 700;
+}
+.round-counter__hint {
+  font-size: 14px;
+}
+.round-counter__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--hl-border);
+  background: var(--hl-surface);
+  color: var(--hl-ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.round-counter__reset:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Four screens in one switch: smaller type so each fits a 360px phone. */
+.section-tabs[data-many] {
+  width: 100%;
+  max-width: 480px;
+}
+.section-tabs[data-many] .section-tabs__item {
+  font-size: 13px;
+  padding: 0 4px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.15;
+}
+.places-map__hit {
+  fill: transparent;
+}
+.places-map__pt[data-dim] {
+  opacity: 0.45;
+}

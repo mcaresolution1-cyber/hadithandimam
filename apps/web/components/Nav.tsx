@@ -15,7 +15,7 @@ const icon = { size: 22, strokeWidth: 1.5, 'aria-hidden': true } as const;
 export const TABS = {
   today: ['', '/prayer', '/qibla', '/calendar', '/tasbih', '/welcome'],
   library: ['/library', '/book', '/hadith', '/narrator', '/pdfs', '/pdf', '/sources', '/requests'],
-  worship: ['/quran', '/duas', '/amaal', '/sleep'],
+  worship: ['/quran', '/duas', '/amaal', '/pilgrimage', '/sleep'],
   search: ['/search', '/ask', '/dictionary'],
   me: ['/me', '/settings', '/explore', '/admin'],
 } as const;
