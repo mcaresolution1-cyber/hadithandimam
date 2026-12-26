@@ -302,6 +302,61 @@ export const audioRoutes: FastifyPluginAsync<AudioRouteOptions> = async (app, o)
   /** BCP-47 tags the browser's own voices use, for the last-resort fallback. */
   const BROWSER_LANG = { ar: 'ar-SA', ur: 'ur-PK', en: 'en-GB' } as const;
 
+  /**
+   * Whether the server can really speak right now. A free voice is tried with a short phrase,
+   * at most every few minutes; the web shows Listen on duas, hadith and books only when this is
+   * true, so a server that cannot reach its voice service shows no Listen button that would play
+   * nothing. (The Quran is recited from recordings and does not depend on it.)
+   */
+  let voiceCheck: { ok: boolean; at: number; pending?: Promise<boolean> } = { ok: false, at: 0 };
+  const VOICE_OK_TTL = 10 * 60_000;
+  const VOICE_FAIL_TTL = 2 * 60_000;
+  const serverVoice = async (): Promise<boolean> => {
+    if (!o.tts) return false;
+    if (!o.tts.free) return true; // a paid voice is queued for the workers; it does not fail fast
+    const age = Date.now() - voiceCheck.at;
+    if (voiceCheck.at && age < (voiceCheck.ok ? VOICE_OK_TTL : VOICE_FAIL_TTL))
+      return voiceCheck.ok;
+    voiceCheck.pending ??= (async () => {
+      let ok = false;
+      for (const engine of freeEngines()) {
+        try {
+          const timeout = new Promise<never>((_, no) =>
+            setTimeout(() => no(new Error('timeout')), 10_000),
+          );
+          const { wav } = await Promise.race([engine.synthesize('بسم الله', 'ar'), timeout]);
+          if (wav.length > 44) {
+            // more than a bare WAV header: some sound came back
+            ok = true;
+            break;
+          }
+        } catch (e) {
+          app.log.warn({ err: e, engine: engine.kind }, 'server voice check failed');
+        }
+      }
+      voiceCheck = { ok, at: Date.now() };
+      return ok;
+    })();
+    return voiceCheck.pending;
+  };
+
+  r.get(
+    '/audio/tts/status',
+    {
+      schema: {
+        tags: ['audio'],
+        operationId: 'getTtsStatus',
+        summary: 'Whether the server voice works right now (checked at most every few minutes)',
+        response: { 200: z.object({ serverVoice: z.boolean() }) },
+      },
+    },
+    async (_req, reply) => {
+      const ok = await serverVoice();
+      reply.header('cache-control', 'public, max-age=60');
+      return { serverVoice: ok };
+    },
+  );
+
   r.post(
     '/audio/:entityType/:id/tts',
     {
